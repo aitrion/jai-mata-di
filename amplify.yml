@@ -4,6 +4,19 @@ frontend:
     preBuild:
       commands:
         - npm ci
+        - echo "Environment variables check:"
+        - echo "MONGO_URI is set: $([ -z "$MONGO_URI" ] && echo 'NO' || echo 'YES')"
+        - echo "MONGO_DB_NAME is set: $([ -z "$MONGO_DB_NAME" ] && echo 'NO' || echo 'YES')"
+        # Export environment variables for Next.js build and runtime
+        # Next.js will automatically pick up these variables
+        - export MONGO_URI
+        - export MONGO_DB_NAME
+        - export APP_EMAIL_ID
+        - export APP_EMAIL_PWD
+        - export SMTP_HOST
+        - export SMTP_PORT
+        - export EMAIL_FROM
+        - export EMAIL_FROM_NAME
     build:
       commands:
         - npm run build
@@ -15,9 +28,3 @@ frontend:
     paths:
       - node_modules/**/*
       - .next/cache/**/*
-backend:
-  phases:
-    build:
-      commands:
-        - '# Amplify backend build phase (if needed)'
-
