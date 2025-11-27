@@ -4,6 +4,40 @@ frontend:
     preBuild:
       commands:
         - npm ci
+        # Create .env.production file for Next.js runtime access
+        # AWS Amplify env vars are available during build but need to be written to .env for runtime
+        - |
+          if [ ! -z "$MONGO_URI" ]; then
+            echo "MONGO_URI=$MONGO_URI" >> .env.production
+          fi
+        - |
+          if [ ! -z "$MONGO_DB_NAME" ]; then
+            echo "MONGO_DB_NAME=$MONGO_DB_NAME" >> .env.production
+          fi
+        - |
+          if [ ! -z "$APP_EMAIL_ID" ]; then
+            echo "APP_EMAIL_ID=$APP_EMAIL_ID" >> .env.production
+          fi
+        - |
+          if [ ! -z "$APP_EMAIL_PWD" ]; then
+            echo "APP_EMAIL_PWD=$APP_EMAIL_PWD" >> .env.production
+          fi
+        - |
+          if [ ! -z "$SMTP_HOST" ]; then
+            echo "SMTP_HOST=$SMTP_HOST" >> .env.production
+          fi
+        - |
+          if [ ! -z "$SMTP_PORT" ]; then
+            echo "SMTP_PORT=$SMTP_PORT" >> .env.production
+          fi
+        - |
+          if [ ! -z "$EMAIL_FROM" ]; then
+            echo "EMAIL_FROM=$EMAIL_FROM" >> .env.production
+          fi
+        - |
+          if [ ! -z "$EMAIL_FROM_NAME" ]; then
+            echo "EMAIL_FROM_NAME=$EMAIL_FROM_NAME" >> .env.production
+          fi
     build:
       commands:
         - npm run build
