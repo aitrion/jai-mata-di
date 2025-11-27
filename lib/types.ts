@@ -1,0 +1,81 @@
+export type Product = {
+	id: string;
+	name: string;
+	brand: string;
+	manufacturer: string;
+	pack_size: string;
+	mrp: number;
+	wholesale_price: number;
+	min_order_qty: number;
+	sku: string;
+	hsn_code: string;
+	description: string;
+	images: string[];
+	categories: string[];
+	createdAt: string;
+	updatedAt: string;
+	stock: number;
+};
+
+export type Shop = {
+	id: string;
+	name: string;
+	owner_name: string;
+	phone: string;
+	address: string;
+	gst_number?: string;
+	userId?: string; // Link to user account
+	email?: string; // User email for contact
+	joinedAt: string;
+};
+
+export type OrderItem = {
+	productId: string;
+	qty: number;
+	price: number;
+};
+
+export type Order = {
+	id: string;
+	shopId: string;
+	items: OrderItem[];
+	total: number;
+	status: "pending" | "confirmed" | "shipped" | "delivered" | "cancelled";
+	createdAt: string;
+};
+
+export type PaginatedResponse<T> = {
+	items: T[];
+	totalCount: number;
+	page: number;
+	pageSize: number;
+	totalPages: number;
+};
+
+export type BillItem = {
+	productId: string;
+	productName: string;
+	hsnCode: string;
+	qty: number;
+	rate: number;
+	amount: number;
+};
+
+export type Bill = {
+	id: string;
+	billNumber: string;
+	billDate: string;
+	customerName: string;
+	customerAddress: string;
+	customerPhone: string;
+	customerGST?: string;
+	items: BillItem[];
+	subtotal: number;
+	gstRate: number;
+	gstAmount: number;
+	total: number;
+	createdAt: string;
+	createdBy?: string;
+};
+
+
