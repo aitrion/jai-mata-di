@@ -51,6 +51,12 @@ export async function PUT(
 		if (body.images !== undefined) updates.images = Array.isArray(body.images) ? body.images : [];
 		if (body.categories !== undefined) updates.categories = Array.isArray(body.categories) ? body.categories : [];
 		if (body.stock !== undefined) updates.stock = Number(body.stock);
+		if (body.manufacturing_date !== undefined) {
+			updates.manufacturing_date = body.manufacturing_date ? String(body.manufacturing_date) : undefined;
+		}
+		if (body.expiry_date !== undefined) {
+			updates.expiry_date = body.expiry_date ? String(body.expiry_date) : undefined;
+		}
 
 		const updatedProduct = await updateProduct(id, updates);
 

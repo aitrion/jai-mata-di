@@ -12,6 +12,8 @@ export type Product = {
 	description: string;
 	images: string[];
 	categories: string[];
+	manufacturing_date?: string; // ISO date string
+	expiry_date?: string; // ISO date string
 	createdAt: string;
 	updatedAt: string;
 	stock: number;

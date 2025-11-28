@@ -41,6 +41,8 @@ export async function POST(req: NextRequest) {
 			images,
 			categories,
 			stock,
+			manufacturing_date,
+			expiry_date,
 		} = body;
 
 		// Validate required fields
@@ -65,6 +67,8 @@ export async function POST(req: NextRequest) {
 			images: Array.isArray(images) ? images : [],
 			categories: Array.isArray(categories) ? categories : [],
 			stock: Number(stock),
+			manufacturing_date: manufacturing_date ? String(manufacturing_date) : undefined,
+			expiry_date: expiry_date ? String(expiry_date) : undefined,
 		};
 
 		const newProduct = await createProduct(product);

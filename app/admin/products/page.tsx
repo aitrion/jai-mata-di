@@ -40,6 +40,8 @@ function AdminProductsContent() {
 		images: "",
 		categories: "",
 		stock: "",
+		manufacturing_date: "",
+		expiry_date: "",
 	});
 
 	const currentPage = Number(searchParams.get("page")) || 1;
@@ -100,6 +102,8 @@ function AdminProductsContent() {
 			images: "",
 			categories: "",
 			stock: "",
+			manufacturing_date: "",
+			expiry_date: "",
 		});
 		setShowModal(true);
 	}
@@ -107,6 +111,13 @@ function AdminProductsContent() {
 	function openEditModal(product: Product) {
 		setEditingProduct(product);
 		setUploadedImages(product.images || []);
+		// Format dates for date input (YYYY-MM-DD)
+		const formatDateForInput = (dateStr?: string) => {
+			if (!dateStr) return "";
+			const date = new Date(dateStr);
+			if (isNaN(date.getTime())) return "";
+			return date.toISOString().split("T")[0];
+		};
 		setFormData({
 			name: product.name,
 			brand: product.brand,
@@ -121,6 +132,8 @@ function AdminProductsContent() {
 			images: product.images.join(", "),
 			categories: product.categories.join(", "),
 			stock: product.stock.toString(),
+			manufacturing_date: formatDateForInput(product.manufacturing_date),
+			expiry_date: formatDateForInput(product.expiry_date),
 		});
 		setShowModal(true);
 	}
@@ -181,6 +194,8 @@ function AdminProductsContent() {
 				stock: Number(formData.stock),
 				images: allImages,
 				categories: formData.categories.split(",").map((s) => s.trim()).filter(Boolean),
+				manufacturing_date: formData.manufacturing_date || undefined,
+				expiry_date: formData.expiry_date || undefined,
 			};
 
 			let res;
@@ -422,6 +437,31 @@ function AdminProductsContent() {
 										type="text"
 										value={formData.pack_size}
 										onChange={(e) => setFormData({ ...formData, pack_size: e.target.value })}
+										className="w-full rounded-lg border-2 border-[--color-border-light] bg-white px-4 py-3 text-[--color-darktext] transition-all duration-200 focus:border-[--color-primary] focus:outline-none focus:ring-2 focus:ring-[--color-ring]"
+									/>
+								</div>
+							</div>
+
+							<div className="grid gap-5 sm:grid-cols-2">
+								<div className="space-y-2">
+									<label className="block text-sm font-semibold text-[--color-darktext]">
+										Manufacturing Date
+									</label>
+									<input
+										type="date"
+										value={formData.manufacturing_date}
+										onChange={(e) => setFormData({ ...formData, manufacturing_date: e.target.value })}
+										className="w-full rounded-lg border-2 border-[--color-border-light] bg-white px-4 py-3 text-[--color-darktext] transition-all duration-200 focus:border-[--color-primary] focus:outline-none focus:ring-2 focus:ring-[--color-ring]"
+									/>
+								</div>
+								<div className="space-y-2">
+									<label className="block text-sm font-semibold text-[--color-darktext]">
+										Expiry Date
+									</label>
+									<input
+										type="date"
+										value={formData.expiry_date}
+										onChange={(e) => setFormData({ ...formData, expiry_date: e.target.value })}
 										className="w-full rounded-lg border-2 border-[--color-border-light] bg-white px-4 py-3 text-[--color-darktext] transition-all duration-200 focus:border-[--color-primary] focus:outline-none focus:ring-2 focus:ring-[--color-ring]"
 									/>
 								</div>
