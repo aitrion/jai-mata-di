@@ -36,7 +36,7 @@ export default function Hero() {
 						<motion.p className="mt-4 sm:mt-6 max-w-2xl mx-auto lg:mx-0 text-lg sm:text-xl font-medium text-[--color-primary]" variants={item}>
 							Trusted by 500+ Clinics & Hospitals
 						</motion.p>
-						<motion.p className="mt-3 sm:mt-4 max-w-3xl mx-auto lg:mx-0 text-base sm:text-lg leading-relaxed text-[--color-muted]" variants={item}>
+						<motion.p className="mt-3 sm:mt-4 max-w-3xl mx-auto lg:mx-0 text-base sm:text-lg leading-relaxed text-black" variants={item}>
 							We purchase medicines directly from pharmaceutical manufacturers and supply them to local medical shops. Over 20+ medical shops already rely on our timely, cost-effective deliveries.
 						</motion.p>
 						

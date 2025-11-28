@@ -20,7 +20,7 @@ export default function ContactPage() {
 						transition={{ duration: 0.3 }}
 					>
 						<h1 className="heading-underline text-[--text-h1] font-bold tracking-wide text-[--color-darktext]">Contact Us</h1>
-						<p className="mt-4 max-w-2xl text-lg text-[--color-muted] leading-relaxed">
+						<p className="mt-4 max-w-2xl text-lg text-black leading-relaxed">
 							We'd love to hear from you. Send us a message for partnerships, wholesale pricing, and delivery schedules. 
 							Our team is ready to assist you with all your medical supply needs.
 						</p>

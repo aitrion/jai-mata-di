@@ -20,7 +20,7 @@ export default function ShopHero({ search }: { search?: string }) {
 					<h1 className="heading-underline text-[--text-h1] font-bold tracking-wide text-[--color-darktext] inline-block">
 						Our Product Catalog
 					</h1>
-					<p className="mt-6 text-lg text-[--color-muted] leading-relaxed">
+					<p className="mt-6 text-lg text-black leading-relaxed">
 						Browse our extensive collection of genuine medical supplies, pharmaceuticals, and healthcare products. 
 						All products are sourced directly from verified manufacturers.
 					</p>

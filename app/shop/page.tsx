@@ -51,7 +51,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
 						<div className="max-w-md mx-auto">
 							<div className="text-4xl sm:text-6xl mb-4">🔍</div>
 							<h2 className="text-xl sm:text-2xl font-bold text-[--color-darktext] mb-3">No products found</h2>
-							<p className="text-base sm:text-lg text-[--color-muted] mb-6 leading-relaxed">
+							<p className="text-base sm:text-lg text-black mb-6 leading-relaxed">
 								{data.totalCount === 0 && !sp.search && !sp.category
 									? "Unable to load products. Please check your database connection or contact support."
 									: "We couldn't find any products matching your search criteria. Try adjusting your filters or contact us for assistance."}

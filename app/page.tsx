@@ -165,9 +165,9 @@ export default function Home() {
 								transition={{ duration: 0.4, delay: idx * 0.1 }}
 								className="text-center"
 							>
-								<div className="text-4xl sm:text-5xl md:text-6xl font-bold mb-2 sm:mb-3 bg-gradient-to-r from-[--color-primary] to-[--color-secondary] bg-clip-text text-transparent">{stat.value}</div>
-								<div className="text-lg sm:text-xl font-semibold mb-1 sm:mb-2 text-[--color-darktext]">{stat.label}</div>
-								<div className="text-sm sm:text-base text-[--color-muted]">{stat.hint}</div>
+								<div className="text-4xl sm:text-5xl md:text-6xl font-bold mb-2 sm:mb-3 bg-gradient-to-r from-blue-600 to-cyan-500 bg-clip-text text-transparent">{stat.value}</div>
+								<div className="text-lg sm:text-xl font-semibold mb-1 sm:mb-2 text-black">{stat.label}</div>
+								<div className="text-sm sm:text-base text-black">{stat.hint}</div>
 							</motion.div>
 						))}
 					</div>
@@ -186,7 +186,7 @@ export default function Home() {
 					<h2 className="heading-underline text-3xl sm:text-4xl md:text-5xl font-bold text-[--color-darktext] inline-block">
 						Why Choose Us
 					</h2>
-					<p className="mt-4 sm:mt-6 text-base sm:text-lg md:text-xl text-[--color-muted] max-w-2xl mx-auto leading-relaxed">
+					<p className="mt-4 sm:mt-6 text-base sm:text-lg md:text-xl text-black max-w-2xl mx-auto leading-relaxed">
 						We are committed to providing the best wholesale medical supplies with unmatched service quality
 					</p>
 				</motion.div>
@@ -294,7 +294,7 @@ export default function Home() {
 						<h2 className="heading-underline text-3xl sm:text-4xl md:text-5xl font-bold text-[--color-darktext] inline-block">
 							Our Services
 						</h2>
-						<p className="mt-4 sm:mt-6 text-base sm:text-lg md:text-xl text-[--color-muted] max-w-2xl mx-auto leading-relaxed">
+						<p className="mt-4 sm:mt-6 text-base sm:text-lg md:text-xl text-black max-w-2xl mx-auto leading-relaxed">
 							Comprehensive wholesale medical supply solutions tailored for your business needs
 						</p>
 					</motion.div>

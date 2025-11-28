@@ -140,24 +140,24 @@ export default function Footer() {
 					<div className="font-bold text-base sm:text-lg text-[--color-darktext] mb-3 sm:mb-4 border-b border-[--border-light] sm:border-b-2 sm:border-[--border-dark] pb-2">Certifications</div>
 					<div className="space-y-2">
 						<div className="flex items-center gap-2 p-2 sm:p-2.5 rounded-lg border border-[--border-light] sm:border-2 sm:border-[--border-dark] hover:bg-[--surface-2] hover:shadow-sm transition-all bg-white">
-							<div className="h-7 w-7 sm:h-8 sm:w-8 rounded-lg bg-gradient-to-br from-[--color-primary] to-[--color-secondary] flex items-center justify-center shadow-sm flex-shrink-0">
-								<svg className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white" fill="currentColor" viewBox="0 0 20 20" style={{ color: '#ffffff' }}>
+							<div className="h-7 w-7 sm:h-8 sm:w-8 rounded-lg bg-gradient-to-br from-blue-600 to-cyan-500 flex items-center justify-center shadow-sm flex-shrink-0">
+								<svg className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
 									<path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
 								</svg>
 							</div>
 							<span className="font-semibold text-xs sm:text-sm text-[--color-darktext]">ISO Certified</span>
 						</div>
 						<div className="flex items-center gap-2 p-2 sm:p-2.5 rounded-lg border border-[--border-light] sm:border-2 sm:border-[--border-dark] hover:bg-[--surface-2] hover:shadow-sm transition-all bg-white">
-							<div className="h-7 w-7 sm:h-8 sm:w-8 rounded-lg bg-gradient-to-br from-[--color-primary] to-[--color-secondary] flex items-center justify-center shadow-sm flex-shrink-0">
-								<svg className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white" fill="currentColor" viewBox="0 0 20 20" style={{ color: '#ffffff' }}>
+							<div className="h-7 w-7 sm:h-8 sm:w-8 rounded-lg bg-gradient-to-br from-green-600 to-emerald-500 flex items-center justify-center shadow-sm flex-shrink-0">
+								<svg className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
 									<path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
 								</svg>
 							</div>
 							<span className="font-semibold text-xs sm:text-sm text-[--color-darktext]">GST Registered</span>
 						</div>
 						<div className="flex items-center gap-2 p-2 sm:p-2.5 rounded-lg border border-[--border-light] sm:border-2 sm:border-[--border-dark] hover:bg-[--surface-2] hover:shadow-sm transition-all bg-white">
-							<div className="h-7 w-7 sm:h-8 sm:w-8 rounded-lg bg-gradient-to-br from-[--color-primary] to-[--color-secondary] flex items-center justify-center shadow-sm flex-shrink-0">
-								<svg className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white" fill="currentColor" viewBox="0 0 20 20" style={{ color: '#ffffff' }}>
+							<div className="h-7 w-7 sm:h-8 sm:w-8 rounded-lg bg-gradient-to-br from-purple-600 to-pink-500 flex items-center justify-center shadow-sm flex-shrink-0">
+								<svg className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
 									<path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
 								</svg>
 							</div>

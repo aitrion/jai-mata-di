@@ -70,12 +70,12 @@ export default function AboutPage() {
 							<h1 className="heading-underline text-[--text-h1] font-bold tracking-tight text-[--color-darktext]">
 								About Jai Mata Di Enterprises
 							</h1>
-							<p className="mt-6 max-w-3xl text-lg leading-relaxed text-[--color-muted]">
+							<p className="mt-6 max-w-3xl text-lg leading-relaxed text-black">
 								Jai Mata Di Enterprises is a trusted wholesale medical supplier serving the Katihar region with genuine pharmaceutical products. 
 								Founded and led by <strong className="text-[--color-primary]">Mrs. Rani Kumari</strong>, we have built a reputation for authenticity, 
 								competitive pricing, and reliable service.
 							</p>
-							<p className="mt-4 max-w-3xl text-lg leading-relaxed text-[--color-muted]">
+							<p className="mt-4 max-w-3xl text-lg leading-relaxed text-black">
 								We purchase medicines directly from pharmaceutical manufacturers and supply them to local medical shops, ensuring 
 								<strong className="text-[--color-darktext]"> 20+ medical shops</strong> receive authentic products with prompt deliveries. 
 								Our commitment to quality and customer satisfaction has made us a preferred partner in the healthcare supply chain.
@@ -188,7 +188,7 @@ export default function AboutPage() {
 						<h2 className="heading-underline text-[--text-h2] font-bold text-[--color-darktext] inline-block">
 							Our Core Values
 						</h2>
-						<p className="mt-4 text-lg text-[--color-muted] max-w-2xl mx-auto">
+						<p className="mt-4 text-lg text-black max-w-2xl mx-auto">
 							The principles that guide everything we do
 						</p>
 					</motion.div>
