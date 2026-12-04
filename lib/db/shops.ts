@@ -1,4 +1,4 @@
-import { ObjectId } from "mongodb";
+import { ObjectId, type Document } from "mongodb";
 import { getDb } from "./mongodb";
 import { anyTermPattern } from "../utils/regex";
 import { Shop, PaginatedResponse } from "../types";
@@ -32,7 +32,7 @@ export async function listShops(query?: ShopQuery): Promise<PaginatedResponse<Sh
 	} = query || {};
 
 	// Build filter
-	const filter: any = {};
+	const filter: Document = {};
 	if (search) {
 		const pattern = anyTermPattern(search);
 		filter.$or = [

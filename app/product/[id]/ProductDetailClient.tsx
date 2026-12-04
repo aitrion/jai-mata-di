@@ -60,7 +60,7 @@ export default function ProductDetailClient({ product, imageUrl, related }: { pr
 					</p>
 					
 					{/* Price Highlight */}
-					<div className="mt-6 p-6 rounded-2xl bg-gradient-to-br from-[--color-primary]/10 to-[--color-secondary]/10 border-2 border-[--color-primary]/20">
+					<div className="mt-6 p-6 rounded-2xl bg-linear-to-br from-[--color-primary]/10 to-[--color-secondary]/10 border-2 border-[--color-primary]/20">
 						<div className="flex items-baseline gap-4">
 							<div>
 								<div className="text-sm text-[--color-muted] mb-1">Wholesale Price</div>
@@ -83,7 +83,7 @@ export default function ProductDetailClient({ product, imageUrl, related }: { pr
 						transition={{ duration: 0.3 }}
 					>
 							<div className="flex items-center gap-3 mb-2">
-								<div className="h-10 w-10 rounded-lg bg-gradient-to-br from-[--color-primary]/10 to-[--color-secondary]/10 flex items-center justify-center">
+								<div className="h-10 w-10 rounded-lg bg-linear-to-br from-[--color-primary]/10 to-[--color-secondary]/10 flex items-center justify-center">
 									<span className="text-xl">📦</span>
 								</div>
 								<div>
@@ -100,7 +100,7 @@ export default function ProductDetailClient({ product, imageUrl, related }: { pr
 						transition={{ duration: 0.3, delay: 0.05 }}
 					>
 							<div className="flex items-center gap-3 mb-2">
-								<div className="h-10 w-10 rounded-lg bg-gradient-to-br from-[--color-primary]/10 to-[--color-secondary]/10 flex items-center justify-center">
+								<div className="h-10 w-10 rounded-lg bg-linear-to-br from-[--color-primary]/10 to-[--color-secondary]/10 flex items-center justify-center">
 									<span className="text-xl">🔢</span>
 								</div>
 								<div>

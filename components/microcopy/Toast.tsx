@@ -25,7 +25,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
 	return (
 		<ToastCtx.Provider value={{ notify }}>
 			{children}
-			<div className="pointer-events-none fixed right-4 top-4 z-[60] space-y-2" role="status" aria-live="polite">
+			<div className="pointer-events-none fixed right-4 top-4 z-60 space-y-2" role="status" aria-live="polite">
 				<AnimatePresence initial={false}>
 					{items.map((t) => (
 						<motion.div
@@ -37,7 +37,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
 							className="pointer-events-auto rounded-xl border-2 border-[--border-light] bg-white px-5 py-3 text-sm font-medium text-[--color-darktext] shadow-xl backdrop-blur-sm"
 						>
 							<div className="flex items-center gap-2">
-								<svg className="w-5 h-5 text-[--color-success] flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+								<svg className="w-5 h-5 text-[--color-success] shrink-0" fill="currentColor" viewBox="0 0 20 20">
 									<path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
 								</svg>
 								<span>{t.text}</span>

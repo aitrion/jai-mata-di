@@ -54,7 +54,7 @@ export default function RegisterForm({ onSuccess }: RegisterFormProps) {
 				const error = await res.json();
 				notify(error.error || "Registration failed");
 			}
-		} catch (error) {
+		} catch {
 			notify("Error registering");
 		}
 	}

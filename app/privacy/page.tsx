@@ -56,7 +56,7 @@ export default function PrivacyPage() {
 					<motion.div variants={item} className="card p-6 sm:p-8 mb-6">
 						<h2 className="text-2xl font-bold text-[--color-darktext] mb-4">1. Introduction</h2>
 						<p className="text-[--color-muted] leading-relaxed mb-4">
-							Jai Mata Di Enterprises ("we," "us," or "our") is committed to protecting your privacy and ensuring the security of your personal information. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our website and services.
+							Jai Mata Di Enterprises (&quot;we,&quot; &quot;us,&quot; or &quot;our&quot;) is committed to protecting your privacy and ensuring the security of your personal information. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our website and services.
 						</p>
 						<p className="text-[--color-muted] leading-relaxed">
 							By using our website or services, you agree to the collection and use of information in accordance with this Privacy Policy. If you do not agree with our policies and practices, please do not use our services.
@@ -200,7 +200,7 @@ export default function PrivacyPage() {
 					</motion.div>
 
 					<motion.div variants={item} className="card p-6 sm:p-8 mb-6">
-						<h2 className="text-2xl font-bold text-[--color-darktext] mb-4">10. Children's Privacy</h2>
+						<h2 className="text-2xl font-bold text-[--color-darktext] mb-4">10. Children&apos;s Privacy</h2>
 						<p className="text-[--color-muted] leading-relaxed mb-4">
 							Our services are intended for business customers only and are not directed to individuals under the age of 18. We do not knowingly collect personal information from children. If we become aware that we have collected information from a child without parental consent, we will take steps to delete that information.
 						</p>
@@ -213,7 +213,7 @@ export default function PrivacyPage() {
 						</p>
 						<ul className="list-disc list-inside space-y-2 text-[--color-muted] leading-relaxed ml-4">
 							<li>Posting the updated policy on this page</li>
-							<li>Updating the "Last updated" date</li>
+							<li>Updating the &quot;Last updated&quot; date</li>
 							<li>Sending email notifications for significant changes (if applicable)</li>
 						</ul>
 						<p className="text-[--color-muted] leading-relaxed mt-4">
@@ -257,7 +257,7 @@ export default function PrivacyPage() {
 							</p>
 							<p className="mt-4">
 								<strong className="text-[--color-darktext]">Data Protection Officer:</strong><br />
-								For privacy-related inquiries, please use the contact information above and mention "Privacy Policy" in your subject line.
+								For privacy-related inquiries, please use the contact information above and mention &quot;Privacy Policy&quot; in your subject line.
 							</p>
 						</div>
 					</motion.div>
@@ -268,7 +268,7 @@ export default function PrivacyPage() {
 					variants={item}
 					className="mt-12 text-center"
 				>
-					<div className="card p-8 bg-gradient-to-br from-[--color-primary]/10 to-[--color-secondary]/10 border-2 border-[--color-primary]/20">
+					<div className="card p-8 bg-linear-to-br from-[--color-primary]/10 to-[--color-secondary]/10 border-2 border-[--color-primary]/20">
 						<h3 className="text-2xl font-bold text-[--color-darktext] mb-4">Questions About Your Privacy?</h3>
 						<p className="text-[--color-muted] mb-6 max-w-2xl mx-auto">
 							If you have any questions about how we handle your personal information or wish to exercise your privacy rights, please contact us.

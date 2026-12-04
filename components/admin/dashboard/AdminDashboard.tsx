@@ -26,7 +26,7 @@ export default function AdminDashboard({ data, greeting, dateLabel, actions }: P
 	return (
 		<div className="space-y-4 sm:space-y-6">
 			{/* Hero */}
-			<section className="dash-rise relative overflow-hidden rounded-3xl bg-gradient-to-br from-primary via-[#0b8bc8] to-secondary p-5 text-white shadow-[0_18px_40px_-18px_rgba(10,123,191,0.65)] sm:p-7 lg:p-8">
+			<section className="dash-rise relative overflow-hidden rounded-3xl bg-linear-to-br from-primary via-[#0b8bc8] to-secondary p-5 text-white shadow-[0_18px_40px_-18px_rgba(10,123,191,0.65)] sm:p-7 lg:p-8">
 				<div className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-white/10 blur-2xl" aria-hidden />
 				<div className="pointer-events-none absolute -bottom-24 left-1/3 h-56 w-56 rounded-full bg-cyan-200/20 blur-3xl" aria-hidden />
 				<div
@@ -45,7 +45,7 @@ export default function AdminDashboard({ data, greeting, dateLabel, actions }: P
 						<div className="mt-5 flex flex-wrap items-center gap-2">{actions}</div>
 					</div>
 
-					<div className="w-full rounded-2xl bg-white/[0.13] p-4 ring-1 ring-white/25 backdrop-blur-sm sm:p-5 md:w-[17rem] md:shrink-0 lg:w-[20rem]">
+					<div className="w-full rounded-2xl bg-white/13 p-4 ring-1 ring-white/25 backdrop-blur-sm sm:p-5 md:w-68 md:shrink-0 lg:w-[20rem]">
 						<div className="flex items-center justify-between gap-3">
 							<p className="text-xs font-semibold uppercase tracking-wider text-white/80">Today&apos;s sales</p>
 							<span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/20">
@@ -305,7 +305,7 @@ function Shortcut({ href, title, meta, icon, tone = "sky", primary = false, warn
 			href={href}
 			className={`group relative flex flex-col gap-2.5 overflow-hidden rounded-xl p-3 transition hover:-translate-y-0.5 sm:p-3.5 ${
 				primary
-					? "bg-gradient-to-br from-primary to-secondary text-white shadow-[0_8px_20px_-8px_rgba(10,123,191,0.7)] hover:shadow-[0_12px_24px_-8px_rgba(10,123,191,0.8)]"
+					? "bg-linear-to-br from-primary to-secondary text-white shadow-[0_8px_20px_-8px_rgba(10,123,191,0.7)] hover:shadow-[0_12px_24px_-8px_rgba(10,123,191,0.8)]"
 					: "border border-slate-200 bg-white hover:border-slate-300 hover:shadow-md"
 			}`}
 		>
@@ -409,7 +409,7 @@ function RankList({ rows }: { rows: { key: string; title: string; meta: string; 
 						</div>
 						<div className="mt-1.5 flex items-center gap-2">
 							<div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-100">
-								<div className="h-full rounded-full bg-gradient-to-r from-primary to-secondary" style={{ width: `${Math.max((r.amount / max) * 100, 3)}%` }} />
+								<div className="h-full rounded-full bg-linear-to-r from-primary to-secondary" style={{ width: `${Math.max((r.amount / max) * 100, 3)}%` }} />
 							</div>
 							<p className="shrink-0 text-[11px] text-slate-500">{r.meta}</p>
 						</div>
@@ -438,7 +438,7 @@ function Empty({ text, action, icon, compact = false }: { text: string; action?:
 	return (
 		<div className={`flex flex-col items-center text-center ${compact ? "mt-4 rounded-xl border border-dashed border-slate-200 bg-slate-50/60 px-4 py-5" : "px-6 py-10"}`}>
 			{icon && <span className="mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-white text-slate-400 shadow-sm">{icon}</span>}
-			<p className="max-w-[22rem] text-sm text-slate-500">{text}</p>
+			<p className="max-w-88 text-sm text-slate-500">{text}</p>
 			{action && (
 				<Link href={action.href} className="mt-3 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-dark">
 					{action.label}

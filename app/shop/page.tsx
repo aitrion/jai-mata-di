@@ -92,11 +92,11 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
 
 							<div className="mt-6 flex w-full flex-col justify-center gap-2.5 sm:w-auto sm:flex-row">
 								{filtered ? (
-									<Link href="/shop#products" className="inline-flex h-11 items-center justify-center rounded-xl bg-gradient-to-r from-primary to-secondary px-5 text-sm font-semibold text-white shadow-sm transition hover:shadow-md">
+									<Link href="/shop#products" className="inline-flex h-11 items-center justify-center rounded-xl bg-linear-to-r from-primary to-secondary px-5 text-sm font-semibold text-white shadow-sm transition hover:shadow-md">
 										View all products
 									</Link>
 								) : (
-									<Link href="/shop" className="inline-flex h-11 items-center justify-center rounded-xl bg-gradient-to-r from-primary to-secondary px-5 text-sm font-semibold text-white shadow-sm transition hover:shadow-md">
+									<Link href="/shop" className="inline-flex h-11 items-center justify-center rounded-xl bg-linear-to-r from-primary to-secondary px-5 text-sm font-semibold text-white shadow-sm transition hover:shadow-md">
 										Refresh
 									</Link>
 								)}

@@ -56,7 +56,7 @@ export default function TermsPage() {
 					<motion.div variants={item} className="card p-6 sm:p-8 mb-6">
 						<h2 className="text-2xl font-bold text-[--color-darktext] mb-4">1. Introduction</h2>
 						<p className="text-[--color-muted] leading-relaxed mb-4">
-							Welcome to Jai Mata Di Enterprises. These Terms and Conditions ("Terms") govern your use of our website and services. By accessing or using our services, you agree to be bound by these Terms.
+							Welcome to Jai Mata Di Enterprises. These Terms and Conditions (&quot;Terms&quot;) govern your use of our website and services. By accessing or using our services, you agree to be bound by these Terms.
 						</p>
 						<p className="text-[--color-muted] leading-relaxed">
 							Jai Mata Di Enterprises is a wholesale medical supplier located in Katihar, Bihar (854104), operating under GST number 10GZAPK5843L1ZB. We supply genuine pharmaceutical products directly from manufacturers to registered medical shops and healthcare institutions.
@@ -270,10 +270,10 @@ export default function TermsPage() {
 					variants={item}
 					className="mt-12 text-center"
 				>
-					<div className="card p-8 bg-gradient-to-br from-[--color-primary]/10 to-[--color-secondary]/10 border-2 border-[--color-primary]/20">
+					<div className="card p-8 bg-linear-to-br from-[--color-primary]/10 to-[--color-secondary]/10 border-2 border-[--color-primary]/20">
 						<h3 className="text-2xl font-bold text-[--color-darktext] mb-4">Have Questions?</h3>
 						<p className="text-[--color-muted] mb-6 max-w-2xl mx-auto">
-							If you have any questions about our terms and conditions or need clarification on any point, please don't hesitate to contact us.
+							If you have any questions about our terms and conditions or need clarification on any point, please don&apos;t hesitate to contact us.
 						</p>
 						<div className="flex flex-wrap justify-center gap-4">
 							<Link href="/contact" className="btn btn-primary shadow-glow-hover">

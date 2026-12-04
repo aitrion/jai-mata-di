@@ -68,7 +68,7 @@ export default function SalesChart({ daily, today }: Props) {
 			</div>
 
 			{/* Plot */}
-			<div className="relative mt-5 flex min-h-[11rem] flex-1 flex-col sm:min-h-[13rem]">
+			<div className="relative mt-5 flex min-h-44 flex-1 flex-col sm:min-h-52">
 				<div className="relative flex-1">
 					{/* guide lines */}
 					<div className="pointer-events-none absolute inset-0 flex flex-col justify-between" aria-hidden>
@@ -82,7 +82,7 @@ export default function SalesChart({ daily, today }: Props) {
 
 					{/* average line */}
 					{max > 0 && avg > 0 && (
-						<div className="pointer-events-none absolute inset-x-0 z-[1] border-t-2 border-dotted border-secondary/60" style={{ bottom: `${(avg / max) * 100}%` }} aria-hidden>
+						<div className="pointer-events-none absolute inset-x-0 z-1 border-t-2 border-dotted border-secondary/60" style={{ bottom: `${(avg / max) * 100}%` }} aria-hidden>
 							<span className="absolute -top-2.5 right-0 rounded bg-secondary px-1.5 text-[10px] font-semibold leading-4 text-white">avg</span>
 						</div>
 					)}
@@ -100,8 +100,8 @@ export default function SalesChart({ daily, today }: Props) {
 										className={`dash-bar relative w-full rounded-t-md transition-colors ${
 											d.amount > 0
 												? isToday
-													? "bg-gradient-to-t from-primary to-secondary shadow-[0_-4px_12px_-2px_rgba(14,158,196,0.45)]"
-													: "bg-gradient-to-t from-primary/45 to-secondary/35 group-hover:from-primary/75 group-hover:to-secondary/60"
+													? "bg-linear-to-t from-primary to-secondary shadow-[0_-4px_12px_-2px_rgba(14,158,196,0.45)]"
+													: "bg-linear-to-t from-primary/45 to-secondary/35 group-hover:from-primary/75 group-hover:to-secondary/60"
 												: "bg-slate-200"
 										}`}
 										style={{ height: d.amount > 0 ? `max(${pct}%, 6px)` : "3px", animationDelay: `${i * (range === 30 ? 12 : 25)}ms` }}

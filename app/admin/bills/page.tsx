@@ -385,7 +385,7 @@ export default function BillGeneratorPage() {
 	if (unauthorized) return <AccessDenied />;
 
 	return (
-		<div className="min-h-screen bg-gradient-to-b from-slate-50 to-white pb-16">
+		<div className="min-h-screen bg-linear-to-b from-slate-50 to-white pb-16">
 			<div className="max-w-wrap container-px pt-6 sm:pt-8">
 				{/* Page header */}
 				<div className="mb-6 flex flex-wrap items-center gap-3 sm:mb-8">
@@ -748,7 +748,7 @@ onSelect={(shop) => dispatch({ type: "linkShop", shop })}
 										onChange={(discount) => dispatch({ type: "discount", discount })}
 									/>
 
-									<div className="mt-4 rounded-2xl bg-gradient-to-br from-primary to-secondary p-4 text-white shadow-lg shadow-primary/25">
+									<div className="mt-4 rounded-2xl bg-linear-to-br from-primary to-secondary p-4 text-white shadow-lg shadow-primary/25">
 										<div className="flex items-baseline justify-between gap-3">
 											<span className="text-sm font-medium text-white/85">Total payable</span>
 											<span className="text-2xl font-bold tabular-nums sm:text-3xl">{formatINR(totals.total)}</span>
@@ -956,7 +956,7 @@ function Avatar({ name }: { name: string }) {
 		.map((w) => w[0]?.toUpperCase())
 		.join("");
 	return (
-		<span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-primary to-secondary text-xs font-bold text-white">
+		<span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-linear-to-br from-primary to-secondary text-xs font-bold text-white">
 			{initials || "?"}
 		</span>
 	);

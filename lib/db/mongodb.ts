@@ -7,17 +7,17 @@ let client: MongoClient | null = null;
 let clientPromise: Promise<MongoClient> | null = null;
 
 // MongoDB connection options for better reliability
-// Optimized for AWS Amplify (longer timeouts, better retry logic)
+// Generous timeouts and retries for serverless hosting (cold starts)
 const mongoOptions: MongoClientOptions = {
 	maxPoolSize: 10,
-	serverSelectionTimeoutMS: 30000, // Increased for AWS Amplify (30 seconds)
-	socketTimeoutMS: 60000, // Increased for AWS Amplify (60 seconds)
-	connectTimeoutMS: 30000, // Increased for AWS Amplify (30 seconds)
+	serverSelectionTimeoutMS: 30000, // Generous for serverless cold starts (30 seconds)
+	socketTimeoutMS: 60000, // Generous for serverless cold starts (60 seconds)
+	connectTimeoutMS: 30000, // Generous for serverless cold starts (30 seconds)
 	retryWrites: true,
 	retryReads: true,
 	// Add appName for better debugging
 	appName: "JaiMataDi-Enterprises",
-	// Additional options for AWS Amplify
+	// Additional options for serverless hosting
 	compressors: ["zlib"], // Enable compression
 	tls: true, // Ensure TLS for mongodb+srv://
 	tlsAllowInvalidCertificates: false, // Strict TLS validation
@@ -27,12 +27,12 @@ const mongoOptions: MongoClientOptions = {
 function getMongoClient(): Promise<MongoClient> {
 	if (!uri) {
 		console.error("[MongoDB] MONGO_URI is not set");
-		throw new Error("MONGO_URI environment variable is not set. Please configure it in your deployment environment (AWS Amplify Environment Variables).");
+		throw new Error("MONGO_URI environment variable is not set. Please configure it in your deployment environment (Netlify → Site configuration → Environment variables).");
 	}
 
 	if (!dbName) {
 		console.error("[MongoDB] MONGO_DB_NAME is not set");
-		throw new Error("MONGO_DB_NAME environment variable is not set. Please configure it in your deployment environment (AWS Amplify Environment Variables).");
+		throw new Error("MONGO_DB_NAME environment variable is not set. Please configure it in your deployment environment (Netlify → Site configuration → Environment variables).");
 	}
 
 	// Validate URI format
@@ -48,7 +48,7 @@ function getMongoClient(): Promise<MongoClient> {
 	if (process.env.NODE_ENV === "development") {
 		// In development mode, use a global variable so that the value
 		// is preserved across module reloads caused by HMR (Hot Module Replacement).
-		let globalWithMongo = global as typeof globalThis & {
+		const globalWithMongo = global as typeof globalThis & {
 			_mongoClientPromise?: Promise<MongoClient>;
 		};
 
@@ -62,8 +62,8 @@ function getMongoClient(): Promise<MongoClient> {
 				console.error("[MongoDB] Connection error:", {
 					name: errorName,
 					message: errorMessage,
-					code: (error as any)?.code,
-					errorLabels: (error as any)?.errorLabels,
+					code: (error as { code?: unknown })?.code,
+					errorLabels: (error as { errorLabels?: unknown })?.errorLabels,
 				});
 				
 				globalWithMongo._mongoClientPromise = undefined;
@@ -74,11 +74,11 @@ function getMongoClient(): Promise<MongoClient> {
 				if (errorMessage.includes("authentication") || errorMessage.includes("Authentication failed")) {
 					userMessage = "MongoDB authentication failed. Please check your username and password in the connection string.";
 				} else if (errorMessage.includes("ENOTFOUND") || errorMessage.includes("getaddrinfo") || errorMessage.includes("ENODATA")) {
-					userMessage = "MongoDB server not found. Please check your connection string and ensure MongoDB Atlas Network Access allows AWS Amplify IPs (add 0.0.0.0/0 to whitelist).";
+					userMessage = "MongoDB server not found. Please check your connection string and ensure MongoDB Atlas Network Access allows the hosting servers (add 0.0.0.0/0 to the IP access list).";
 				} else if (errorMessage.includes("timeout") || errorMessage.includes("ETIMEDOUT") || errorName === "MongoServerSelectionError") {
-					userMessage = "MongoDB connection timeout. Please check your network and MongoDB Atlas IP whitelist. Add 0.0.0.0/0 to allow all IPs or whitelist AWS Amplify IP ranges.";
+					userMessage = "MongoDB connection timeout. Please check your network and MongoDB Atlas IP whitelist. Add 0.0.0.0/0 to allow the hosting servers, whose IPs change.";
 				} else if (errorMessage.includes("ECONNREFUSED")) {
-					userMessage = "MongoDB connection refused. Please check your MongoDB Atlas Network Access settings and whitelist AWS Amplify IPs.";
+					userMessage = "MongoDB connection refused. Please check your MongoDB Atlas Network Access settings (IP access list).";
 				}
 				
 				const sanitizedError = new Error(userMessage);
@@ -99,8 +99,8 @@ function getMongoClient(): Promise<MongoClient> {
 				console.error("[MongoDB] Connection error:", {
 					name: errorName,
 					message: errorMessage,
-					code: (error as any)?.code,
-					errorLabels: (error as any)?.errorLabels,
+					code: (error as { code?: unknown })?.code,
+					errorLabels: (error as { errorLabels?: unknown })?.errorLabels,
 				});
 				
 				clientPromise = null;
@@ -111,11 +111,11 @@ function getMongoClient(): Promise<MongoClient> {
 				if (errorMessage.includes("authentication") || errorMessage.includes("Authentication failed")) {
 					userMessage = "MongoDB authentication failed. Please check your username and password in the connection string.";
 				} else if (errorMessage.includes("ENOTFOUND") || errorMessage.includes("getaddrinfo") || errorMessage.includes("ENODATA")) {
-					userMessage = "MongoDB server not found. Please check your connection string and ensure MongoDB Atlas Network Access allows AWS Amplify IPs (add 0.0.0.0/0 to whitelist).";
+					userMessage = "MongoDB server not found. Please check your connection string and ensure MongoDB Atlas Network Access allows the hosting servers (add 0.0.0.0/0 to the IP access list).";
 				} else if (errorMessage.includes("timeout") || errorMessage.includes("ETIMEDOUT") || errorName === "MongoServerSelectionError") {
-					userMessage = "MongoDB connection timeout. Please check your network and MongoDB Atlas IP whitelist. Add 0.0.0.0/0 to allow all IPs or whitelist AWS Amplify IP ranges.";
+					userMessage = "MongoDB connection timeout. Please check your network and MongoDB Atlas IP whitelist. Add 0.0.0.0/0 to allow the hosting servers, whose IPs change.";
 				} else if (errorMessage.includes("ECONNREFUSED")) {
-					userMessage = "MongoDB connection refused. Please check your MongoDB Atlas Network Access settings and whitelist AWS Amplify IPs.";
+					userMessage = "MongoDB connection refused. Please check your MongoDB Atlas Network Access settings (IP access list).";
 				}
 				
 				const sanitizedError = new Error(userMessage);

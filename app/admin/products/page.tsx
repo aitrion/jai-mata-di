@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState, Suspense } from "react";
+import { useEffect, useState, Suspense, useCallback } from "react";
 import CategoryPicker from "@/components/admin/CategoryPicker";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useToast } from "@/components/microcopy/Toast";
 import { Product } from "@/lib/types";
 import Pagination from "@/components/Pagination";
@@ -12,7 +12,6 @@ import PaginationInfo from "@/components/admin/PaginationInfo";
 import PageSizeSelector from "@/components/admin/PageSizeSelector";
 
 function AdminProductsContent() {
-	const router = useRouter();
 	const searchParams = useSearchParams();
 	const { notify } = useToast();
 	const [products, setProducts] = useState<Product[]>([]);
@@ -50,11 +49,8 @@ function AdminProductsContent() {
 	const currentSearch = searchParams.get("search") || "";
 	const currentCategory = searchParams.get("category") || "";
 
-	useEffect(() => {
-		fetchProducts();
-	}, [currentPage, currentPageSize, currentSearch, currentCategory]);
 
-	async function fetchProducts() {
+	const fetchProducts = useCallback(async () => {
 		try {
 			setLoading(true);
 			const params = new URLSearchParams({
@@ -77,12 +73,17 @@ function AdminProductsContent() {
 			} else {
 				notify("Failed to fetch products");
 			}
-		} catch (error) {
+		} catch {
 			notify("Error loading products");
 		} finally {
 			setLoading(false);
 		}
-	}
+	}, [currentPage, currentPageSize, currentSearch, currentCategory, notify]);
+
+	useEffect(() => {
+		// eslint-disable-next-line react-hooks/set-state-in-effect -- fetches data for the current URL; the loader shows a spinner, then fills the list
+		fetchProducts();
+	}, [fetchProducts]);
 
 	// Search handled by SearchBar component
 
@@ -222,7 +223,7 @@ function AdminProductsContent() {
 				const error = await res.json();
 				notify(error.error || "Failed to save product");
 			}
-		} catch (error) {
+		} catch {
 			notify("Error saving product");
 		}
 	}
@@ -241,7 +242,7 @@ function AdminProductsContent() {
 			} else {
 				notify("Failed to delete product");
 			}
-		} catch (error) {
+		} catch {
 			notify("Error deleting product");
 		}
 	}
@@ -375,7 +376,7 @@ function AdminProductsContent() {
 				<div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={() => setShowModal(false)}>
 					<div className="card max-h-[90vh] w-full max-w-2xl flex flex-col overflow-hidden" onClick={(e) => e.stopPropagation()}>
 						{/* Fixed Header */}
-						<div className="flex-shrink-0 mb-6 flex items-center justify-between p-6 sm:p-8 pb-0">
+						<div className="shrink-0 mb-6 flex items-center justify-between p-6 sm:p-8 pb-0">
 							<h2 className="text-2xl font-bold text-[--color-darktext]">
 								{editingProduct ? "Edit Product" : "Create Product"}
 							</h2>
@@ -570,6 +571,7 @@ function AdminProductsContent() {
 										<div className="grid grid-cols-3 gap-3">
 											{uploadedImages.map((url, index) => (
 												<div key={index} className="relative group">
+													{/* eslint-disable-next-line @next/next/no-img-element -- local preview of a just-picked image (data: URL); next/image can't optimise it */}
 													<img
 														src={url}
 														alt={`Upload ${index + 1}`}

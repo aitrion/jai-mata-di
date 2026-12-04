@@ -15,7 +15,7 @@ async function main() {
 	}
 
 	try {
-		const user = await createUser({
+		await createUser({
 			email,
 			password,
 			role: "admin",

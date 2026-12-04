@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from "next/server";
 import { getUserByEmail } from "@/lib/db/users";
 import { createOTP, OTPRateLimitError } from "@/lib/db/otp";
 import { email as asEmail } from "@/lib/validate";
-import { sendOTPEmail } from "@/lib/email";
 
 export async function POST(req: NextRequest) {
 	try {

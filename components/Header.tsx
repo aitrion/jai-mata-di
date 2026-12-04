@@ -32,7 +32,7 @@ export default function Header() {
 						alt="Jai Mata Di Enterprises logo"
 						width={36}
 						height={36}
-						className="sm:w-10 sm:h-10 rounded-xl ring-2 ring-[--color-primary]/20 shadow-sm flex-shrink-0"
+						className="sm:w-10 sm:h-10 rounded-xl ring-2 ring-[--color-primary]/20 shadow-sm shrink-0"
 						priority
 					/>
 					<span className="hidden sm:inline text-[--color-darktext]">Jai Mata Di Enterprises</span>

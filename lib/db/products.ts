@@ -1,4 +1,4 @@
-import { ObjectId } from "mongodb";
+import { ObjectId, type Document, type Sort } from "mongodb";
 import { getDb } from "./mongodb";
 import { anyTermPattern, escapeRegex } from "../utils/regex";
 import { Product, PaginatedResponse } from "../types";
@@ -40,7 +40,7 @@ export async function listProducts(query: ProductQuery): Promise<PaginatedRespon
 	} = query;
 
 	// Build filter
-	const filter: any = {};
+	const filter: Document = {};
 
 	if (search) {
 		const pattern = anyTermPattern(search);
@@ -65,7 +65,7 @@ export async function listProducts(query: ProductQuery): Promise<PaginatedRespon
 	}
 
 	// Build sort
-	let sortOption: any = {};
+	let sortOption: Sort = {};
 	switch (sort) {
 		case "price_asc":
 			sortOption = { wholesale_price: 1 };
@@ -136,7 +136,7 @@ export async function updateProduct(id: string, updates: Partial<Omit<Product, "
 		return null;
 	}
 
-	const updateDoc: any = {
+	const updateDoc: Document = {
 		...updates,
 		updatedAt: new Date().toISOString(),
 	};

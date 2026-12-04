@@ -65,7 +65,7 @@ export default function BillPreview({ billData, variant = "screen" }: BillPrevie
 					: "mx-auto max-w-4xl rounded-2xl border border-slate-200 shadow-xl shadow-slate-900/5 print:max-w-none print:rounded-none print:border-0 print:shadow-none"
 			}`}
 		>
-			<div className="h-1.5 bg-gradient-to-r from-primary to-secondary" />
+			<div className="h-1.5 bg-linear-to-r from-primary to-secondary" />
 
 			<div className="p-5 @min-[640px]:p-8 print:p-6">
 				{/* Seller + invoice meta */}
@@ -116,7 +116,7 @@ export default function BillPreview({ billData, variant = "screen" }: BillPrevie
 
 				{/* Items: scrolls sideways on narrow phones instead of squashing */}
 				<section className="-mx-5 overflow-x-auto px-5 py-6 @min-[640px]:mx-0 @min-[640px]:px-0 print:mx-0 print:overflow-visible print:px-0">
-					<table className="w-full min-w-[34rem] border-collapse text-sm">
+					<table className="w-full min-w-136 border-collapse text-sm">
 						<thead>
 							<tr className="border-y border-slate-200 bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
 								<th className="w-10 py-2.5 pl-3 pr-2">#</th>

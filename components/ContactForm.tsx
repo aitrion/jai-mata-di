@@ -68,12 +68,12 @@ export default function ContactForm() {
 	return (
 		<form className="card p-6 sm:p-8 space-y-6" onSubmit={handleSubmit}>
 			<div className="flex items-center gap-3 mb-2">
-				<div className="h-12 w-12 rounded-xl bg-gradient-to-br from-[--color-primary] to-[--color-secondary] flex items-center justify-center text-2xl shadow-lg">
+				<div className="h-12 w-12 rounded-xl bg-linear-to-br from-[--color-primary] to-[--color-secondary] flex items-center justify-center text-2xl shadow-lg">
 					✉️
 				</div>
 				<div>
 					<h2 className="text-2xl font-bold text-[--color-darktext]">Send us a Message</h2>
-					<p className="text-sm text-[--color-muted] mt-1">We'll get back to you within 2 hours</p>
+					<p className="text-sm text-[--color-muted] mt-1">We&apos;ll get back to you within 2 hours</p>
 				</div>
 			</div>
 			<div>

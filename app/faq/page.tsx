@@ -190,7 +190,7 @@ export default function FAQPage() {
 								}}
 								className={`px-4 py-2 rounded-lg font-semibold text-sm sm:text-base transition-all ${
 									selectedCategory === category.id
-										? "bg-gradient-to-r from-[--color-primary] to-[--color-secondary] text-white shadow-lg"
+										? "bg-linear-to-r from-[--color-primary] to-[--color-secondary] text-white shadow-lg"
 										: "bg-white text-[--color-darktext] border-2 border-[--border-light] hover:border-[--color-primary] hover:shadow-md"
 								}`}
 							>
@@ -221,7 +221,7 @@ export default function FAQPage() {
 									<motion.div
 										animate={{ rotate: openIndex === index ? 180 : 0 }}
 										transition={{ duration: 0.3 }}
-										className="flex-shrink-0"
+										className="shrink-0"
 									>
 										<svg
 											className="w-6 h-6 text-[--color-primary]"
@@ -267,10 +267,10 @@ export default function FAQPage() {
 					transition={{ duration: 0.6, delay: 0.3 }}
 					className="mt-12 text-center"
 				>
-					<div className="card p-8 bg-gradient-to-br from-[--color-primary]/10 to-[--color-secondary]/10 border-2 border-[--color-primary]/20">
+					<div className="card p-8 bg-linear-to-br from-[--color-primary]/10 to-[--color-secondary]/10 border-2 border-[--color-primary]/20">
 						<h3 className="text-2xl font-bold text-[--color-darktext] mb-4">Still Have Questions?</h3>
 						<p className="text-[--color-muted] mb-6 max-w-2xl mx-auto">
-							Can't find the answer you're looking for? Our team is here to help. Contact us and we'll respond within 2 hours.
+							Can&apos;t find the answer you&apos;re looking for? Our team is here to help. Contact us and we&apos;ll respond within 2 hours.
 						</p>
 						<div className="flex flex-wrap justify-center gap-4">
 							<Link href="/contact" className="btn btn-primary shadow-glow-hover">
