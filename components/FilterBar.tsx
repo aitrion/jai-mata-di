@@ -1,52 +1,62 @@
+"use client";
+
 type Props = {
 	search?: string;
 	category?: string;
 	sort?: string;
+	/** Categories that actually have products, with how many. */
+	categories: { name: string; count: number }[];
 };
 
-export default function FilterBar({ search, category, sort }: Props) {
+const selectArrow =
+	"appearance-none bg-[url('data:image/svg+xml;charset=UTF-8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%2364748b%22 stroke-width=%222%22%3E%3Cpath d=%22M6 9l6 6 6-6%22/%3E%3C/svg%3E')] bg-[length:18px] bg-[right_12px_center] bg-no-repeat pr-10";
+const field =
+	"h-12 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 sm:px-4 text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-primary focus:ring-4 focus:ring-primary/15 sm:text-base";
+
+export default function FilterBar({ search, category, sort, categories }: Props) {
+	const selectedMissing = category && !categories.some((c) => c.name.toLowerCase() === category.toLowerCase());
+	// Picking a category or sort order applies it straight away.
+	const submitOnChange = (e: React.ChangeEvent<HTMLSelectElement>) => e.currentTarget.form?.requestSubmit();
+
 	return (
-		<form className="mt-6 sm:mt-8 grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1fr_180px_180px_auto]">
-			<input
-				name="search"
-				defaultValue={search}
-				placeholder="Search products, brands..."
-				className="w-full rounded-lg border border-[--border-light] bg-white px-4 py-3 text-sm sm:text-base text-[--color-darktext] placeholder:text-[--color-muted] outline-none focus:border-[--color-primary] focus:ring-2 focus:ring-[--color-primary]/10 transition-all shadow-sm"
-			/>
-			<select 
-				name="category" 
-				defaultValue={category ?? ""} 
-				className="w-full rounded-lg border border-[--border-light] bg-white px-4 py-3 text-sm sm:text-base text-[--color-darktext] outline-none focus:border-[--color-primary] focus:ring-2 focus:ring-[--color-primary]/10 transition-all shadow-sm cursor-pointer appearance-none bg-[url('data:image/svg+xml;charset=UTF-8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22currentColor%22 stroke-width=%222%22%3E%3Cpath d=%22M6 9l6 6 6-6%22/%3E%3C/svg%3E')] bg-[length:20px] bg-[right_12px_center] bg-no-repeat pr-10"
-			>
-				<option value="">All Categories</option>
-				<option>Antibiotic</option>
-				<option>Analgesic</option>
-				<option>Antacid</option>
-				<option>Antihistamine</option>
-				<option>Vitamin</option>
-				<option>Diabetic Care</option>
-				<option>Cardiac Care</option>
-				<option>Dermatology</option>
-			</select>
-			<select 
-				name="sort" 
-				defaultValue={sort ?? "relevance"} 
-				className="w-full rounded-lg border border-[--border-light] bg-white px-4 py-3 text-sm sm:text-base text-[--color-darktext] outline-none focus:border-[--color-primary] focus:ring-2 focus:ring-[--color-primary]/10 transition-all shadow-sm cursor-pointer appearance-none bg-[url('data:image/svg+xml;charset=UTF-8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22currentColor%22 stroke-width=%222%22%3E%3Cpath d=%22M6 9l6 6 6-6%22/%3E%3C/svg%3E')] bg-[length:20px] bg-[right_12px_center] bg-no-repeat pr-10"
-			>
-				<option value="relevance">Relevance</option>
-				<option value="price_asc">Price: Low to High</option>
-				<option value="price_desc">Price: High to Low</option>
-				<option value="newest">Newest</option>
-			</select>
-			<button type="submit" className="btn btn-primary w-full sm:w-auto px-4 sm:px-6 justify-center">
-				<svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-					<path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+		<form action="/shop" className="mt-6 grid grid-cols-2 gap-3 sm:mt-8 sm:gap-4 lg:grid-cols-[1fr_220px_200px_auto]">
+			<label className="relative col-span-2 lg:col-span-1">
+				<span className="sr-only">Search</span>
+				<svg className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2} aria-hidden>
+					<path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-4.35-4.35M17 10.5a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z" />
 				</svg>
-				<span className="hidden sm:inline">Filter</span>
-				<span className="sm:hidden">Search</span>
+				<input name="search" type="search" defaultValue={search} placeholder="Search products, brands…" className={`${field} pl-11`} />
+			</label>
+			<label>
+				<span className="sr-only">Category</span>
+				<select name="category" defaultValue={category ?? ""} onChange={submitOnChange} className={`${field} cursor-pointer ${selectArrow}`}>
+					<option value="">All categories</option>
+					{categories.map((c) => (
+						<option key={c.name} value={c.name}>
+							{c.name} ({c.count})
+						</option>
+					))}
+					{selectedMissing && <option value={category}>{category} (0)</option>}
+				</select>
+			</label>
+			<label>
+				<span className="sr-only">Sort by</span>
+				<select name="sort" defaultValue={sort ?? "relevance"} onChange={submitOnChange} className={`${field} cursor-pointer ${selectArrow}`}>
+					<option value="relevance">Relevance</option>
+					<option value="price_asc">Price: Low to High</option>
+					<option value="price_desc">Price: High to Low</option>
+					<option value="newest">Newest first</option>
+				</select>
+			</label>
+			<button
+				type="submit"
+				className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-primary to-secondary px-6 text-sm font-semibold text-white shadow-sm transition hover:shadow-md col-span-2 sm:text-base lg:col-span-1"
+			>
+				<svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2} aria-hidden>
+					<path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-4.35-4.35M17 10.5a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z" />
+				</svg>
+				Search
 			</button>
 		</form>
 	);
 }
-
-

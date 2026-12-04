@@ -1,24 +1,26 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getUserByEmail } from "@/lib/db/users";
-import { createOTP } from "@/lib/db/otp";
+import { createOTP, OTPRateLimitError } from "@/lib/db/otp";
+import { email as asEmail } from "@/lib/validate";
 import { sendOTPEmail } from "@/lib/email";
 
 export async function POST(req: NextRequest) {
 	try {
-		const { email } = await req.json();
-
+		const body = await req.json().catch(() => null);
+		const email = asEmail(body?.email);
 		if (!email) {
-			return NextResponse.json({ error: "Email is required" }, { status: 400 });
+			return NextResponse.json({ error: "Enter a valid email" }, { status: 400 });
 		}
 
 		// Check if user exists
 		const user = await getUserByEmail(email);
-		if (!user) {
-			return NextResponse.json({ error: "User not found" }, { status: 404 });
+		if (!user || user.emailVerified) {
+			// Same answer either way, so this can't be used to find out who has an account.
+			return NextResponse.json({ ok: true, message: "If this email needs verifying, a new code has been sent." });
 		}
 
 		// Generate and send OTP
-		const otp = await createOTP(email);
+		const otp = await createOTP(email, "verify");
 
 		// Send email (only if email credentials are configured)
 		if (process.env.APP_EMAIL_ID && process.env.APP_EMAIL_PWD) {
@@ -40,6 +42,7 @@ export async function POST(req: NextRequest) {
 			...(process.env.NODE_ENV === "development" && { otp }),
 		});
 	} catch (error) {
+		if (error instanceof OTPRateLimitError) return NextResponse.json({ error: error.message }, { status: 429 });
 		console.error("Send OTP error:", error);
 		return NextResponse.json({ error: "Failed to send OTP" }, { status: 500 });
 	}

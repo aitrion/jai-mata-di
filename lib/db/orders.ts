@@ -1,6 +1,6 @@
 import { ObjectId } from "mongodb";
 import { getDb } from "./mongodb";
-import { Order, PaginatedResponse } from "../types";
+import { Order, OrderItem, PaginatedResponse } from "../types";
 
 interface OrderDocument extends Omit<Order, "id"> {
 	_id?: ObjectId;
@@ -106,7 +106,7 @@ export async function updateOrder(id: string, updates: Partial<Omit<Order, "id" 
 
 	const result = await collection.findOneAndUpdate(
 		{ _id: new ObjectId(id) },
-		{ $set: updates },
+		{ $set: { ...updates, updatedAt: new Date().toISOString() } },
 		{ returnDocument: "after" }
 	);
 
@@ -129,3 +129,34 @@ export async function deleteOrder(id: string): Promise<boolean> {
 	return result.deletedCount > 0;
 }
 
+
+export const ORDER_STATUSES: Order["status"][] = ["pending", "confirmed", "shipped", "delivered", "cancelled"];
+
+/**
+ * Turns `[{ productId, qty }]` from a request into priced order lines using the product's current
+ * wholesale price from the database (a price sent by the browser is ignored), plus the total.
+ */
+export async function priceOrderItems(raw: unknown): Promise<{ items: OrderItem[]; total: number } | { error: string }> {
+	if (!Array.isArray(raw) || raw.length === 0 || raw.length > 200) return { error: "Add at least one item" };
+	const lines: { productId: string; qty: number }[] = [];
+	for (const r of raw as { productId?: unknown; qty?: unknown }[]) {
+		const productId = typeof r?.productId === "string" ? r.productId : "";
+		const qty = Number(r?.qty);
+		if (!ObjectId.isValid(productId)) return { error: "Unknown product in the order" };
+		if (!Number.isInteger(qty) || qty < 1 || qty > 100000) return { error: "Quantities must be whole numbers of 1 or more" };
+		lines.push({ productId, qty });
+	}
+	const db = await getDb();
+	const products = await db
+		.collection("products")
+		.find({ _id: { $in: lines.map((l) => new ObjectId(l.productId)) } }, { projection: { wholesale_price: 1 } })
+		.toArray();
+	const price = new Map(products.map((p) => [p._id.toString(), Number(p.wholesale_price) || 0]));
+	const items: OrderItem[] = [];
+	for (const l of lines) {
+		if (!price.has(l.productId)) return { error: "A product in the order no longer exists" };
+		items.push({ productId: l.productId, qty: l.qty, price: price.get(l.productId)! });
+	}
+	const total = Math.round(items.reduce((s, i) => s + i.price * i.qty, 0) * 100) / 100;
+	return { items, total };
+}

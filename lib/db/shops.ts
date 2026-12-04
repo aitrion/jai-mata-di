@@ -1,5 +1,6 @@
 import { ObjectId } from "mongodb";
 import { getDb } from "./mongodb";
+import { anyTermPattern } from "../utils/regex";
 import { Shop, PaginatedResponse } from "../types";
 
 interface ShopDocument extends Omit<Shop, "id"> {
@@ -33,12 +34,12 @@ export async function listShops(query?: ShopQuery): Promise<PaginatedResponse<Sh
 	// Build filter
 	const filter: any = {};
 	if (search) {
-		const terms = search.trim().toLowerCase().split(/\s+/).filter(Boolean);
+		const pattern = anyTermPattern(search);
 		filter.$or = [
-			{ name: { $regex: terms.join("|"), $options: "i" } },
-			{ owner_name: { $regex: terms.join("|"), $options: "i" } },
-			{ phone: { $regex: terms.join("|"), $options: "i" } },
-			{ address: { $regex: terms.join("|"), $options: "i" } },
+			{ name: { $regex: pattern, $options: "i" } },
+			{ owner_name: { $regex: pattern, $options: "i" } },
+			{ phone: { $regex: pattern, $options: "i" } },
+			{ address: { $regex: pattern, $options: "i" } },
 		];
 	}
 
@@ -108,7 +109,7 @@ export async function updateShop(id: string, updates: Partial<Omit<Shop, "id" | 
 
 	const result = await collection.findOneAndUpdate(
 		{ _id: new ObjectId(id) },
-		{ $set: updates },
+		{ $set: { ...updates, updatedAt: new Date().toISOString() } },
 		{ returnDocument: "after" }
 	);
 

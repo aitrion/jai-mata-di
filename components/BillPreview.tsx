@@ -1,72 +1,7 @@
 "use client";
 
 import Image from "next/image";
-
-// Function to convert number to words in Indian format
-function numberToWords(amount: number): string {
-	const ones = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen"];
-	const tens = ["", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"];
-
-	function convertHundreds(num: number): string {
-		let result = "";
-		if (num >= 100) {
-			result += ones[Math.floor(num / 100)] + " Hundred ";
-			num %= 100;
-		}
-		if (num >= 20) {
-			result += tens[Math.floor(num / 10)] + " ";
-			num %= 10;
-		}
-		if (num > 0) {
-			result += ones[num] + " ";
-		}
-		return result.trim();
-	}
-
-	function convertNumber(num: number): string {
-		if (num === 0) return "Zero";
-		
-		let result = "";
-		const crores = Math.floor(num / 10000000);
-		if (crores > 0) {
-			result += convertHundreds(crores) + " Crore ";
-		}
-		num %= 10000000;
-
-		const lakhs = Math.floor(num / 100000);
-		if (lakhs > 0) {
-			result += convertHundreds(lakhs) + " Lakh ";
-		}
-		num %= 100000;
-
-		const thousands = Math.floor(num / 1000);
-		if (thousands > 0) {
-			result += convertHundreds(thousands) + " Thousand ";
-		}
-		num %= 1000;
-
-		if (num > 0) {
-			result += convertHundreds(num);
-		}
-
-		return result.trim();
-	}
-
-	const rupees = Math.floor(amount);
-	const paise = Math.round((amount - rupees) * 100);
-
-	let words = convertNumber(rupees);
-	if (words) {
-		words += " Rupees";
-	}
-	if (paise > 0) {
-		if (words) words += " and ";
-		words += convertNumber(paise) + " Paise";
-	}
-	if (!words) words = "Zero Rupees";
-
-	return words + " Only";
-}
+import { amountInWords, formatINR } from "@/lib/billing";
 
 interface BillItem {
 	productId: string;
@@ -88,136 +23,177 @@ interface BillData {
 	subtotal: number;
 	gstRate: number;
 	gstAmount: number;
+	discountType?: "amount" | "percent" | null;
+	discountValue?: number | null;
+	discountAmount?: number | null;
 	total: number;
 }
 
 interface BillPreviewProps {
 	billData: BillData;
+	/** "pdf" renders the clean A4 version used for the downloadable / WhatsApp PDF. */
+	variant?: "screen" | "pdf";
 }
 
-export default function BillPreview({ billData }: BillPreviewProps) {
-	const companyDetails = {
-		name: "Jai Mata Di Enterprises",
-		proprietor: "Rani Kumari",
-		gst: "10GZAPK5843L1ZB",
-		address: "Katihar, Bihar (854104)",
-		phone: "+91 87898 53926",
-	};
+const COMPANY = {
+	name: "Jai Mata Di Enterprises",
+	tagline: "Medical Wholesaler",
+	proprietor: "Rani Kumari",
+	gst: "10GZAPK5843L1ZB",
+	address: "Katihar, Bihar (854104)",
+	phone: "+91 87898 53926",
+};
+
+function formatDate(value: string) {
+	const d = new Date(value);
+	return Number.isNaN(d.getTime()) ? value : d.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+}
+
+export default function BillPreview({ billData, variant = "screen" }: BillPreviewProps) {
+	const pdf = variant === "pdf";
+	const discount = Number(billData.discountAmount) > 0 ? Number(billData.discountAmount) : 0;
+	const totalQty = billData.items.reduce((s, i) => s + (Number(i.qty) || 0), 0);
 
 	return (
-		<div className="card p-8 bg-white print:p-4" id="bill-preview">
-			{/* Header with Logo */}
-			<div className="text-center mb-8 border-b-4 border-black pb-6 relative">
-				<div className="flex items-center justify-center gap-4 mb-4">
-					<Image
-						src="/logo.png"
-						alt="Jai Mata Di Enterprises Logo"
-						width={80}
-						height={80}
-						className="rounded-full border-4 border-black"
-					/>
-				</div>
-				<h1 className="text-3xl font-bold text-black mb-2">{companyDetails.name}</h1>
-				<p className="text-sm text-black font-semibold">Proprietor: {companyDetails.proprietor}</p>
-				<p className="text-sm text-black mt-1">GST: {companyDetails.gst} | Phone: {companyDetails.phone}</p>
-				<p className="text-sm text-black mt-1">{companyDetails.address}</p>
-			</div>
+		// Layout responds to the invoice's own width (container queries), not the screen's,
+		// so an A4-wide copy rendered on a phone looks exactly like the printed bill.
+		<article
+			id={pdf ? undefined : "bill-preview"}
+			className={`@container w-full overflow-hidden bg-white text-slate-900 ${
+				pdf
+					? ""
+					: "mx-auto max-w-4xl rounded-2xl border border-slate-200 shadow-xl shadow-slate-900/5 print:max-w-none print:rounded-none print:border-0 print:shadow-none"
+			}`}
+		>
+			<div className="h-1.5 bg-gradient-to-r from-primary to-secondary" />
 
-			{/* Bill Info */}
-			<div className="grid grid-cols-2 gap-8 mb-8">
-				<div className="text-left">
-					<h2 className="text-2xl font-bold text-black mb-4">TAX INVOICE</h2>
-					<div className="space-y-2">
-						<p className="text-sm text-black"><strong>Bill No:</strong> {billData.billNumber}</p>
-						<p className="text-sm text-black"><strong>Date:</strong> {new Date(billData.billDate).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}</p>
-					</div>
-				</div>
-				<div className="text-right">
-					<h3 className="font-bold text-black mb-2">Bill To:</h3>
-					<div className="text-sm text-black space-y-1">
-						<p className="font-semibold">{billData.customerName}</p>
-						<p>{billData.customerAddress}</p>
-						<p>Phone: {billData.customerPhone}</p>
-						{billData.customerGST && <p>GST: {billData.customerGST}</p>}
-					</div>
-				</div>
-			</div>
-
-			{/* Items Table */}
-			<div className="mb-6">
-				<table className="w-full border-collapse border-2 border-black">
-					<thead>
-						<tr className="bg-black text-white">
-							<th className="border-2 border-black p-3 text-left font-bold">S.No</th>
-							<th className="border-2 border-black p-3 text-left font-bold">Product Name</th>
-							<th className="border-2 border-black p-3 text-left font-bold">HSN Code</th>
-							<th className="border-2 border-black p-3 text-center font-bold">Qty</th>
-							<th className="border-2 border-black p-3 text-right font-bold">Rate</th>
-							<th className="border-2 border-black p-3 text-right font-bold">Amount</th>
-						</tr>
-					</thead>
-					<tbody>
-						{billData.items.map((item, index) => (
-							<tr key={index} className="border-2 border-black">
-								<td className="border-2 border-black p-3 text-black">{index + 1}</td>
-								<td className="border-2 border-black p-3 text-black">{item.productName}</td>
-								<td className="border-2 border-black p-3 text-black">{item.hsnCode}</td>
-								<td className="border-2 border-black p-3 text-center text-black">{item.qty}</td>
-								<td className="border-2 border-black p-3 text-right text-black">₹{item.rate.toFixed(2)}</td>
-								<td className="border-2 border-black p-3 text-right text-black">₹{item.amount.toFixed(2)}</td>
-							</tr>
-						))}
-					</tbody>
-				</table>
-			</div>
-
-			{/* Totals */}
-			<div className="flex justify-end mb-8">
-				<div className="w-80 space-y-2">
-					<div className="flex justify-between text-black">
-						<span>Subtotal:</span>
-						<span>₹{billData.subtotal.toFixed(2)}</span>
-					</div>
-					<div className="flex justify-between text-black">
-						<span>GST ({billData.gstRate}%):</span>
-						<span>₹{billData.gstAmount.toFixed(2)}</span>
-					</div>
-					<div className="flex justify-between text-black pt-2 border-t-2 border-black font-bold text-lg">
-						<span>Total:</span>
-						<span>₹{billData.total.toFixed(2)}</span>
-					</div>
-					<div className="pt-3 border-t-2 border-black">
-						<p className="text-sm text-black font-semibold">
-							<strong>Amount in Words:</strong> {numberToWords(billData.total)}
-						</p>
-					</div>
-				</div>
-			</div>
-
-			{/* Footer */}
-			<div className="border-t-2 border-black pt-6 mt-8">
-				<div className="grid grid-cols-2 gap-8 mb-6">
-					<div>
-						<p className="font-semibold text-black mb-2">Terms & Conditions:</p>
-						<ul className="text-xs text-black space-y-1 list-disc list-inside">
-							<li>Goods once sold will not be taken back</li>
-							<li>Payment should be made within the due date</li>
-							<li>Subject to Katihar jurisdiction</li>
-						</ul>
-					</div>
-					<div className="text-right">
-						<p className="font-semibold text-black mb-4">For {companyDetails.name}</p>
-						<div className="border-t-2 border-black pt-2 inline-block">
-							<p className="text-xs text-black">Authorized Signatory</p>
+			<div className="p-5 @min-[640px]:p-8 print:p-6">
+				{/* Seller + invoice meta */}
+				<div className="flex flex-col gap-6 border-b border-slate-200 pb-6 @min-[640px]:flex-row @min-[640px]:items-start @min-[640px]:justify-between print:flex-row print:items-start print:justify-between">
+					<div className="flex items-start gap-4">
+						<Image src="/logo.png" alt="" width={64} height={64} priority={pdf} className="h-14 w-14 shrink-0 rounded-full ring-2 ring-slate-200 @min-[640px]:h-16 @min-[640px]:w-16" />
+						<div className="min-w-0">
+							<p className="text-xl font-bold leading-tight @min-[640px]:text-2xl">{COMPANY.name}</p>
+							<p className="text-sm font-medium text-primary">{COMPANY.tagline}</p>
+							<div className="mt-2 space-y-0.5 text-xs leading-relaxed text-slate-600 @min-[640px]:text-sm">
+								<p>Prop. {COMPANY.proprietor} · {COMPANY.address}</p>
+								<p>Phone {COMPANY.phone}</p>
+								<p>GSTIN <span className="font-mono">{COMPANY.gst}</span></p>
+							</div>
 						</div>
 					</div>
+
+					<div className="rounded-xl bg-slate-50 p-4 @min-[640px]:min-w-56 @min-[640px]:text-right print:min-w-56 print:bg-transparent print:p-0 print:text-right">
+						<p className="text-xs font-bold uppercase tracking-[0.2em] text-primary">Tax Invoice</p>
+						<p className="mt-2 font-mono text-base font-semibold @min-[640px]:text-lg">{billData.billNumber}</p>
+						<p className="mt-0.5 text-sm text-slate-600">Date: {formatDate(billData.billDate)}</p>
+					</div>
 				</div>
-				<div className="text-center text-sm text-black border-t-2 border-black pt-4">
-					<p className="font-semibold mb-2">Thank you for your business!</p>
-					<p>This is a computer-generated invoice.</p>
+
+				{/* Buyer */}
+				<section className="grid gap-4 border-b border-slate-200 py-6 @min-[640px]:grid-cols-2 print:grid-cols-2">
+					<div>
+						<p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Bill to</p>
+						<p className="mt-1.5 text-base font-semibold">{billData.customerName}</p>
+						<p className="mt-0.5 whitespace-pre-line text-sm text-slate-600">{billData.customerAddress}</p>
+						<p className="mt-1 text-sm text-slate-600">Phone {billData.customerPhone}</p>
+						{billData.customerGST && (
+							<p className="text-sm text-slate-600">
+								GSTIN <span className="font-mono">{billData.customerGST}</span>
+							</p>
+						)}
+					</div>
+					<div className="flex items-end @min-[640px]:justify-end print:justify-end">
+						<div className="w-full rounded-xl border border-slate-200 p-4 @min-[640px]:w-auto @min-[640px]:min-w-56 @min-[640px]:text-right print:w-auto print:min-w-56 print:text-right">
+							<p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Amount due</p>
+							<p className="mt-1 text-2xl font-bold tabular-nums text-slate-900">{formatINR(billData.total)}</p>
+							<p className="mt-0.5 text-xs text-slate-500">
+								{billData.items.length} item{billData.items.length === 1 ? "" : "s"} · {totalQty} qty
+							</p>
+						</div>
+					</div>
+				</section>
+
+				{/* Items: scrolls sideways on narrow phones instead of squashing */}
+				<section className="-mx-5 overflow-x-auto px-5 py-6 @min-[640px]:mx-0 @min-[640px]:px-0 print:mx-0 print:overflow-visible print:px-0">
+					<table className="w-full min-w-[34rem] border-collapse text-sm">
+						<thead>
+							<tr className="border-y border-slate-200 bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
+								<th className="w-10 py-2.5 pl-3 pr-2">#</th>
+								<th className="py-2.5 pr-3">Item</th>
+								<th className="py-2.5 pr-3">HSN</th>
+								<th className="py-2.5 pr-3 text-center">Qty</th>
+								<th className="py-2.5 pr-3 text-right">Rate</th>
+								<th className="py-2.5 pr-3 text-right">Amount</th>
+							</tr>
+						</thead>
+						<tbody>
+							{billData.items.map((item, index) => (
+								<tr key={`${item.productId}-${index}`} className="border-b border-slate-100 align-top">
+									<td className="py-3 pl-3 pr-2 text-slate-500">{index + 1}</td>
+									<td className="py-3 pr-3 font-medium">{item.productName}</td>
+									<td className="py-3 pr-3 font-mono text-xs text-slate-600">{item.hsnCode}</td>
+									<td className="py-3 pr-3 text-center tabular-nums">{item.qty}</td>
+									<td className="py-3 pr-3 text-right tabular-nums">{formatINR(item.rate)}</td>
+									<td className="py-3 pr-3 text-right font-semibold tabular-nums">{formatINR(item.amount)}</td>
+								</tr>
+							))}
+						</tbody>
+					</table>
+				</section>
+
+				{/* Totals */}
+				<section className="flex flex-col gap-4 @min-[640px]:flex-row @min-[640px]:items-start @min-[640px]:justify-between print:flex-row print:justify-between">
+					<div className="rounded-xl bg-slate-50 p-4 text-sm @min-[640px]:max-w-[24rem] @min-[640px]:flex-1 print:max-w-[24rem] print:flex-1 print:bg-transparent print:p-0">
+						<p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Amount in words</p>
+						<p className="mt-1 font-medium leading-snug">{amountInWords(billData.total)}</p>
+					</div>
+					<dl className="w-full space-y-2 text-sm @min-[640px]:w-72 @min-[640px]:shrink-0 print:w-72 print:shrink-0">
+						<div className="flex justify-between">
+							<dt className="text-slate-600">Subtotal</dt>
+							<dd className="tabular-nums">{formatINR(billData.subtotal)}</dd>
+						</div>
+						<div className="flex justify-between">
+							<dt className="text-slate-600">GST ({billData.gstRate}%)</dt>
+							<dd className="tabular-nums">{formatINR(billData.gstAmount)}</dd>
+						</div>
+						{discount > 0 && (
+							<>
+								<div className="flex justify-between border-t border-slate-200 pt-2">
+									<dt className="text-slate-600">Total</dt>
+									<dd className="tabular-nums">{formatINR(billData.total + discount)}</dd>
+								</div>
+								<div className="flex justify-between text-emerald-700">
+									<dt>Discount{billData.discountType === "percent" && billData.discountValue ? ` (${billData.discountValue}%)` : ""}</dt>
+									<dd className="tabular-nums">−{formatINR(discount)}</dd>
+								</div>
+							</>
+						)}
+						<div className="flex items-baseline justify-between border-t-2 border-slate-900 pt-2.5">
+							<dt className="text-base font-bold">{discount > 0 ? "Amount payable" : "Total"}</dt>
+							<dd className="text-lg font-bold tabular-nums">{formatINR(billData.total)}</dd>
+						</div>
+					</dl>
+				</section>
+
+				{/* Footer */}
+				<div className="mt-8 grid gap-6 border-t border-slate-200 pt-6 @min-[640px]:grid-cols-2 print:grid-cols-2">
+					<div>
+						<p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Terms &amp; conditions</p>
+						<ul className="mt-2 list-inside list-disc space-y-0.5 text-xs text-slate-600">
+							<li>Goods once sold will not be taken back.</li>
+							<li>Payment is due by the agreed date.</li>
+							<li>Subject to Katihar jurisdiction.</li>
+						</ul>
+					</div>
+					<div className="flex flex-col items-start @min-[640px]:items-end print:items-end">
+						<p className="text-sm font-semibold">For {COMPANY.name}</p>
+						<div className="mt-12 w-48 border-t border-slate-400 pt-1.5 text-center text-xs text-slate-500">Authorised signatory</div>
+					</div>
 				</div>
+
+				<p className="mt-8 text-center text-xs text-slate-400">Thank you for your business! · This is a computer-generated invoice.</p>
 			</div>
-		</div>
+		</article>
 	);
 }
-

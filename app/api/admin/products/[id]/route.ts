@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getProductById, updateProduct, deleteProduct } from "@/lib/db/products";
 import { requireAdmin } from "../../_guard";
 import { Product } from "@/lib/types";
+import { num, str } from "@/lib/validate";
 
 export async function GET(
 	req: NextRequest,
@@ -36,21 +37,41 @@ export async function PUT(
 		const { id } = await params;
 		const body = await req.json();
 
-		const updates: Partial<Omit<Product, "id" | "createdAt">> = {};
+		const existing = await getProductById(id);
+		if (!existing) {
+			return NextResponse.json({ error: "Product not found" }, { status: 404 });
+		}
 
-		if (body.name !== undefined) updates.name = String(body.name);
-		if (body.brand !== undefined) updates.brand = String(body.brand);
-		if (body.manufacturer !== undefined) updates.manufacturer = String(body.manufacturer);
-		if (body.pack_size !== undefined) updates.pack_size = String(body.pack_size);
-		if (body.mrp !== undefined) updates.mrp = Number(body.mrp);
-		if (body.wholesale_price !== undefined) updates.wholesale_price = Number(body.wholesale_price);
-		if (body.min_order_qty !== undefined) updates.min_order_qty = Number(body.min_order_qty);
-		if (body.sku !== undefined) updates.sku = String(body.sku);
-		if (body.hsn_code !== undefined) updates.hsn_code = String(body.hsn_code);
-		if (body.description !== undefined) updates.description = String(body.description);
-		if (body.images !== undefined) updates.images = Array.isArray(body.images) ? body.images : [];
-		if (body.categories !== undefined) updates.categories = Array.isArray(body.categories) ? body.categories : [];
-		if (body.stock !== undefined) updates.stock = Number(body.stock);
+		const updates: Partial<Omit<Product, "id" | "createdAt">> = {};
+		const text = (key: "name" | "brand" | "manufacturer", max: number) => {
+			if (body[key] === undefined) return true;
+			const v = str(body[key], { max });
+			if (v) updates[key] = v;
+			return !!v;
+		};
+		const number = (key: "mrp" | "wholesale_price" | "stock" | "min_order_qty", opts: { min?: number; integer?: boolean }) => {
+			if (body[key] === undefined) return true;
+			const v = num(body[key], opts);
+			if (v !== null) updates[key] = v;
+			return v !== null;
+		};
+		if (!text("name", 200) || !text("brand", 120) || !text("manufacturer", 120)) {
+			return NextResponse.json({ error: "Name, brand and manufacturer can't be empty." }, { status: 400 });
+		}
+		if (!number("mrp", { min: 0 }) || !number("wholesale_price", { min: 0 }) || !number("stock", { min: 0, integer: true }) || !number("min_order_qty", { min: 1, integer: true })) {
+			return NextResponse.json({ error: "Prices and stock must be numbers of 0 or more (minimum order 1 or more)." }, { status: 400 });
+		}
+		if ((updates.wholesale_price ?? existing.wholesale_price) > (updates.mrp ?? existing.mrp)) {
+			return NextResponse.json({ error: "Wholesale price can't be more than MRP." }, { status: 400 });
+		}
+		if (body.pack_size !== undefined) updates.pack_size = String(body.pack_size ?? "").trim();
+		if (body.sku !== undefined) updates.sku = String(body.sku ?? "").trim();
+		if (body.hsn_code !== undefined) updates.hsn_code = String(body.hsn_code ?? "").trim();
+		if (body.description !== undefined) updates.description = String(body.description ?? "");
+		if (body.images !== undefined) updates.images = Array.isArray(body.images) ? body.images.filter((i: unknown) => typeof i === "string") : [];
+		if (body.categories !== undefined) {
+			updates.categories = Array.isArray(body.categories) ? body.categories.filter((c: unknown) => typeof c === "string" && c.trim()).map((c: string) => c.trim()) : [];
+		}
 		if (body.manufacturing_date !== undefined) {
 			updates.manufacturing_date = body.manufacturing_date ? String(body.manufacturing_date) : undefined;
 		}

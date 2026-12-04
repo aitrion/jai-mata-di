@@ -1,123 +1,80 @@
-import { cookies } from "next/headers";
-import { getUserById } from "@/lib/db/users";
-import DashboardStats from "@/components/admin/dashboard/DashboardStats";
-import QuickActions, { QuickAction } from "@/components/admin/QuickActions";
+import Link from "next/link";
+import { getAdminUser } from "@/lib/auth/session";
+import { getDashboardData, type DashboardData } from "@/lib/db/dashboard";
+import AdminDashboard from "@/components/admin/dashboard/AdminDashboard";
+import RefreshButton from "@/components/admin/dashboard/RefreshButton";
 import LogoutButton from "@/components/LogoutButton";
 import AccessDenied from "@/components/admin/AccessDenied";
 
 export const metadata = { title: "Admin" };
 
+const TIME_ZONE = "Asia/Kolkata";
+
+function greeting(now: Date) {
+	const hour = Number(new Intl.DateTimeFormat("en-IN", { hour: "numeric", hourCycle: "h23", timeZone: TIME_ZONE }).format(now));
+	if (hour < 12) return "Good morning";
+	if (hour < 17) return "Good afternoon";
+	return "Good evening";
+}
+
 export default async function AdminPage() {
-	const cookiesList = await cookies();
-	const userId = cookiesList.get("userId")?.value;
-	const role = cookiesList.get("role")?.value;
-
-	// Verify user exists and is admin
-	if (!userId || role !== "admin") {
+	// Signed session, re-checked against the database.
+	const user = await getAdminUser();
+	if (!user) {
 		return <AccessDenied />;
 	}
 
-	// Double-check in database
-	const user = await getUserById(userId);
-	if (!user || user.role !== "admin") {
-		return <AccessDenied />;
+	let data: DashboardData | null = null;
+	try {
+		data = await getDashboardData();
+	} catch (error) {
+		console.error("Failed to load dashboard:", error);
 	}
 
-	const quickActions: QuickAction[] = [
-		{
-			title: "Products",
-			description: "Create, update, and remove products from your catalog.",
-			href: "/admin/products",
-			icon: (
-				<svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-					<path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-				</svg>
-			),
-			gradient: "from-blue-500 to-cyan-500",
-			bgGradient: "from-blue-50 to-cyan-50",
-		},
-		{
-			title: "Inventory",
-			description: "View stock levels, inventory value, and manage quantities.",
-			href: "/admin/inventory",
-			icon: (
-				<svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-					<path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
-				</svg>
-			),
-			gradient: "from-green-500 to-emerald-500",
-			bgGradient: "from-green-50 to-emerald-50",
-		},
-		{
-			title: "Shops",
-			description: "Manage registered shops, contacts, and customer information.",
-			href: "/admin/shops",
-			icon: (
-				<svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-					<path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-				</svg>
-			),
-			gradient: "from-purple-500 to-pink-500",
-			bgGradient: "from-purple-50 to-pink-50",
-		},
-		{
-			title: "Orders",
-			description: "Review, update order statuses, and track deliveries.",
-			href: "/admin/orders",
-			icon: (
-				<svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-					<path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
-				</svg>
-			),
-			gradient: "from-orange-500 to-red-500",
-			bgGradient: "from-orange-50 to-red-50",
-		},
-		{
-			title: "Bill Generator",
-			description: "Create and print professional invoices with GST calculations.",
-			href: "/admin/bills",
-			icon: (
-				<svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-					<path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-				</svg>
-			),
-			gradient: "from-teal-500 to-cyan-500",
-			bgGradient: "from-teal-50 to-cyan-50",
-		},
-		{
-			title: "All Bills",
-			description: "View, search, and manage all generated invoices and bills.",
-			href: "/admin/bills/list",
-			icon: (
-				<svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-					<path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-				</svg>
-			),
-			gradient: "from-indigo-500 to-violet-500",
-			bgGradient: "from-indigo-50 to-violet-50",
-		},
-	];
+	const now = new Date();
+	const firstName = user.name?.trim().split(/\s+/)[0];
+	const dateLabel = new Intl.DateTimeFormat("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: TIME_ZONE }).format(now);
+
+	const hello = `${greeting(now)}${firstName ? `, ${firstName}` : ""}`;
+
+	if (!data) {
+		return (
+			<div className="max-w-wrap container-px py-6 sm:py-10">
+				<div className="flex flex-col items-center rounded-2xl border border-red-200 bg-red-50 px-6 py-12 text-center">
+					<p className="font-semibold text-red-800">Couldn&apos;t load the dashboard numbers.</p>
+					<p className="mt-1 text-sm text-red-700">Check the internet / database connection, then try again.</p>
+					<RefreshButton label="Try again" className="mt-4" />
+				</div>
+			</div>
+		);
+	}
 
 	return (
-		<div className="max-w-wrap container-px py-8 sm:py-12">
-			{/* Header */}
-			<div className="mb-8 sm:mb-12 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-				<div>
-					<h1 className="heading-underline text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-black mb-3">
-						Admin Panel
-					</h1>
-					<p className="mt-2 text-base sm:text-lg text-black font-medium max-w-2xl">
-						Manage your business operations and track performance metrics in real-time.
-					</p>
-				</div>
-				<LogoutButton />
-			</div>
-
-			{/* Dashboard Stats */}
-			<DashboardStats />
-
-			{/* Quick Actions */}
-			<QuickActions actions={quickActions} />
+		<div className="max-w-wrap container-px py-5 sm:py-8">
+			<AdminDashboard
+				data={data}
+				greeting={hello}
+				dateLabel={dateLabel}
+				actions={
+					<>
+						<Link
+							href="/admin/bills"
+							className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-xl bg-white px-4 text-sm font-semibold text-primary shadow-sm transition hover:-translate-y-0.5 hover:shadow-md sm:flex-none"
+						>
+							<span className="text-lg leading-none">+</span> New bill
+						</Link>
+						<Link
+							href="/admin/bills/list"
+							className="hidden h-10 items-center justify-center rounded-xl bg-white/15 px-4 text-sm font-semibold text-white ring-1 ring-inset ring-white/30 transition hover:bg-white/25 sm:inline-flex"
+						>
+							All bills
+						</Link>
+						<RefreshButton variant="glass" label="" className="w-10 px-0" />
+						{/* On laptops the site header already has Logout. */}
+						<LogoutButton className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-white/15 px-3 text-sm font-semibold text-white ring-1 ring-inset ring-white/30 transition hover:bg-white/25 disabled:cursor-not-allowed disabled:opacity-50 lg:hidden [&>svg]:h-4 [&>svg]:w-4" />
+					</>
+				}
+			/>
 		</div>
 	);
 }

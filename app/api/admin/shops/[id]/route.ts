@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getShopById, updateShop, deleteShop } from "@/lib/db/shops";
 import { requireAdmin } from "../../_guard";
+import { gstin, phone, str } from "@/lib/validate";
 import { Shop } from "@/lib/types";
 
 export async function GET(
@@ -38,11 +39,23 @@ export async function PUT(
 
 		const updates: Partial<Omit<Shop, "id" | "joinedAt">> = {};
 
-		if (body.name !== undefined) updates.name = String(body.name);
-		if (body.owner_name !== undefined) updates.owner_name = String(body.owner_name);
-		if (body.phone !== undefined) updates.phone = String(body.phone);
-		if (body.address !== undefined) updates.address = String(body.address);
-		if (body.gst_number !== undefined) updates.gst_number = body.gst_number ? String(body.gst_number) : undefined;
+		const fail = (error: string) => NextResponse.json({ error }, { status: 400 });
+		for (const [key, max] of [["name", 160], ["owner_name", 120], ["address", 500]] as const) {
+			if (body[key] === undefined) continue;
+			const v = str(body[key], { max });
+			if (!v) return fail("Shop name, owner name and address can't be empty");
+			updates[key] = v;
+		}
+		if (body.phone !== undefined) {
+			const v = phone(body.phone);
+			if (!v) return fail("Enter a valid 10-digit phone number");
+			updates.phone = v;
+		}
+		if (body.gst_number !== undefined) {
+			const v = gstin(body.gst_number);
+			if (v === null) return fail("GSTIN should be 15 characters, e.g. 10ABCDE1234F1Z5");
+			updates.gst_number = v || undefined;
+		}
 
 		const updatedShop = await updateShop(id, updates);
 

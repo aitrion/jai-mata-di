@@ -1,5 +1,6 @@
 import { ObjectId } from "mongodb";
 import { getDb } from "./mongodb";
+import { anyTermPattern } from "../utils/regex";
 import { PaginatedResponse } from "../types";
 
 export type BillItem = {
@@ -23,8 +24,13 @@ export type Bill = {
 	subtotal: number;
 	gstRate: number;
 	gstAmount: number;
+	/** Optional discount taken off the total after GST (older bills have none). */
+	discountType?: "amount" | "percent";
+	discountValue?: number;
+	discountAmount?: number;
 	total: number;
 	createdAt: string;
+	updatedAt?: string;
 	createdBy?: string; // userId of admin who created the bill
 };
 
@@ -66,11 +72,11 @@ export async function listBills(query?: BillQuery): Promise<PaginatedResponse<Bi
 	const filter: any = {};
 
 	if (search) {
-		const terms = search.trim().toLowerCase().split(/\s+/).filter(Boolean);
+		const pattern = anyTermPattern(search);
 		filter.$or = [
-			{ billNumber: { $regex: terms.join("|"), $options: "i" } },
-			{ customerName: { $regex: terms.join("|"), $options: "i" } },
-			{ customerPhone: { $regex: terms.join("|"), $options: "i" } },
+			{ billNumber: { $regex: pattern, $options: "i" } },
+			{ customerName: { $regex: pattern, $options: "i" } },
+			{ customerPhone: { $regex: pattern, $options: "i" } },
 		];
 	}
 
@@ -155,7 +161,7 @@ export async function updateBill(id: string, updates: Partial<Omit<Bill, "id" | 
 
 	const result = await collection.findOneAndUpdate(
 		{ _id: new ObjectId(id) },
-		{ $set: updates },
+		{ $set: { ...updates, updatedAt: new Date().toISOString() } },
 		{ returnDocument: "after" }
 	);
 

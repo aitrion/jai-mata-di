@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "../../_guard";
-import { getOrderById, updateOrder, updateOrderStatus, deleteOrder } from "@/lib/db/orders";
-import { Order, OrderItem } from "@/lib/types";
+import { getOrderById, updateOrder, updateOrderStatus, deleteOrder, ORDER_STATUSES, priceOrderItems } from "@/lib/db/orders";
+import { Order } from "@/lib/types";
 
 export async function GET(
 	req: NextRequest,
@@ -34,32 +34,34 @@ export async function PUT(
 	if (guard) return guard;
 
 		const { id } = await params;
-	const body = await req.json();
+		const body = await req.json().catch(() => null);
+		if (!body || typeof body !== "object") return NextResponse.json({ error: "Invalid request" }, { status: 400 });
 
-		// If status is provided, update status
-		if (body.status) {
+		// Status change only
+		if (body.status !== undefined) {
+			if (!ORDER_STATUSES.includes(body.status)) {
+				return NextResponse.json({ error: `Status must be one of: ${ORDER_STATUSES.join(", ")}` }, { status: 400 });
+			}
 			const updated = await updateOrderStatus(id, body.status);
 			if (!updated) {
 				return NextResponse.json({ error: "Order not found" }, { status: 404 });
 			}
-	return Response.json(updated);
+			return Response.json(updated);
 		}
 
-		// Otherwise, update other fields
+		// Otherwise shop and/or items. The total is always recalculated from database prices;
+		// a total sent in the request is ignored.
 		const updates: Partial<Omit<Order, "id" | "createdAt">> = {};
-
-		if (body.shopId !== undefined) updates.shopId = String(body.shopId);
-		if (body.items !== undefined) {
-			const mappedItems: OrderItem[] = body.items.map((item: any) => ({
-				productId: String(item.productId),
-				qty: Number(item.qty),
-				price: Number(item.price),
-			}));
-			updates.items = mappedItems;
-			// Recalculate total if items changed
-			updates.total = mappedItems.reduce((sum: number, item: OrderItem) => sum + (item.price * item.qty), 0);
+		if (body.shopId !== undefined) {
+			if (typeof body.shopId !== "string" || !body.shopId) return NextResponse.json({ error: "Invalid shop" }, { status: 400 });
+			updates.shopId = body.shopId;
 		}
-		if (body.total !== undefined) updates.total = Number(body.total);
+		if (body.items !== undefined) {
+			const priced = await priceOrderItems(body.items);
+			if ("error" in priced) return NextResponse.json({ error: priced.error }, { status: 400 });
+			updates.items = priced.items;
+			updates.total = priced.total;
+		}
 
 		const updatedOrder = await updateOrder(id, updates);
 

@@ -29,6 +29,7 @@ export type Shop = {
 	userId?: string; // Link to user account
 	email?: string; // User email for contact
 	joinedAt: string;
+	updatedAt?: string;
 };
 
 export type OrderItem = {
@@ -44,6 +45,7 @@ export type Order = {
 	total: number;
 	status: "pending" | "confirmed" | "shipped" | "delivered" | "cancelled";
 	createdAt: string;
+	updatedAt?: string;
 };
 
 export type PaginatedResponse<T> = {
@@ -75,8 +77,13 @@ export type Bill = {
 	subtotal: number;
 	gstRate: number;
 	gstAmount: number;
+	/** Optional discount taken off the total after GST (older bills have none). */
+	discountType?: "amount" | "percent";
+	discountValue?: number;
+	discountAmount?: number;
 	total: number;
 	createdAt: string;
+	updatedAt?: string;
 	createdBy?: string;
 };
 

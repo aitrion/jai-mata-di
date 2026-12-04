@@ -9,6 +9,8 @@ import PageHeader from "@/components/admin/PageHeader";
 import SearchBar from "@/components/admin/SearchBar";
 import PaginationInfo from "@/components/admin/PaginationInfo";
 import PageSizeSelector from "@/components/admin/PageSizeSelector";
+import { useToast } from "@/components/microcopy/Toast";
+import { useInvoicePdf } from "@/components/bills/useInvoicePdf";
 
 interface BillItem {
 	productId: string;
@@ -41,6 +43,8 @@ function BillsListContent() {
 	const [bills, setBills] = useState<Bill[]>([]);
 	const [loading, setLoading] = useState(true);
 	const [selectedBill, setSelectedBill] = useState<Bill | null>(null);
+	const { notify } = useToast();
+	const invoicePdf = useInvoicePdf(selectedBill, notify);
 	const [pagination, setPagination] = useState({
 		page: 1,
 		pageSize: 20,
@@ -92,17 +96,8 @@ function BillsListContent() {
 		}, 100);
 	};
 
-	const handleWhatsApp = (bill: Bill) => {
-		const phone = bill.customerPhone.replace(/[^0-9]/g, "");
-		const message = encodeURIComponent(
-			`Hello! Please find the invoice details:\n\n` +
-			`Bill No: ${bill.billNumber}\n` +
-			`Date: ${new Date(bill.billDate).toLocaleDateString("en-IN")}\n` +
-			`Total Amount: ₹${bill.total.toFixed(2)}\n\n` +
-			`Please print the bill from the preview and share it with us. Thank you!`
-		);
-		window.open(`https://wa.me/${phone}?text=${message}`, "_blank");
-	};
+	// Sends the invoice PDF (same as the printed A4 bill), not a text summary.
+	const handleWhatsApp = (bill: Bill) => invoicePdf.share(bill);
 
 	const handleDelete = async (bill: Bill) => {
 		if (!confirm(`Are you sure you want to delete bill ${bill.billNumber}? This action cannot be undone.`)) {
@@ -130,7 +125,7 @@ function BillsListContent() {
 	if (selectedBill) {
 		return (
 			<div className="max-w-wrap container-px py-12">
-				<div className="mb-4 flex gap-4">
+				<div className="mb-4 flex flex-wrap gap-3">
 					<button
 						onClick={() => setSelectedBill(null)}
 						className="btn btn-outline"
@@ -145,9 +140,17 @@ function BillsListContent() {
 					</button>
 					<button
 						onClick={() => handleWhatsApp(selectedBill)}
+						disabled={invoicePdf.busy !== null}
 						className="btn btn-primary"
 					>
-						📱 Share via WhatsApp
+						{invoicePdf.busy === "share" ? "Preparing PDF…" : "📱 Send PDF on WhatsApp"}
+					</button>
+					<button
+						onClick={() => invoicePdf.download(selectedBill)}
+						disabled={invoicePdf.busy !== null}
+						className="btn btn-outline"
+					>
+						{invoicePdf.busy === "download" ? "Preparing PDF…" : "⬇️ Download PDF"}
 					</button>
 				</div>
 				<BillPreview billData={selectedBill} />

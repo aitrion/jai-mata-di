@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { listProducts, createProduct } from "@/lib/db/products";
 import { requireAdmin } from "../_guard";
 import { Product } from "@/lib/types";
+import { num, str } from "@/lib/validate";
 
 export async function GET(req: NextRequest) {
 	try {
@@ -9,11 +10,19 @@ export async function GET(req: NextRequest) {
 	if (guard) return guard;
 	const { searchParams } = new URL(req.url);
 	const page = Number(searchParams.get("page") || "1");
-		const pageSize = Number(searchParams.get("pageSize") || "50");
+		const pageSize = Math.min(Math.max(Number(searchParams.get("pageSize")) || 50, 1), 10000);
 	const search = searchParams.get("search") || undefined;
 	const category = searchParams.get("category") || undefined;
 	const sort = (searchParams.get("sort") || "relevance") as any;
 		const data = await listProducts({ page, pageSize, search, category, sort });
+	// ?lite=1 drops images/description (images are base64 and can be megabytes each);
+	// used by pickers such as the bill generator that only need name, price and stock.
+	if (searchParams.get("lite") === "1") {
+		return Response.json({
+			...data,
+			items: data.items.map((p) => ({ ...p, images: [], description: "" })),
+		});
+	}
 	return Response.json(data);
 	} catch (error) {
 		console.error("Error fetching products:", error);
@@ -45,28 +54,34 @@ export async function POST(req: NextRequest) {
 			expiry_date,
 		} = body;
 
-		// Validate required fields
-		if (!name || !brand || !manufacturer || !mrp || !wholesale_price || !stock) {
-			return NextResponse.json(
-				{ error: "Missing required fields" },
-				{ status: 400 }
-			);
+		// Validate: required text, real non-negative numbers, wholesale price not above MRP.
+		const mrpN = num(mrp, { min: 0 });
+		const priceN = num(wholesale_price, { min: 0 });
+		const stockN = num(stock, { min: 0, integer: true });
+		const moqN = min_order_qty === undefined || min_order_qty === "" ? 1 : num(min_order_qty, { min: 1, integer: true });
+		const nameS = str(name, { max: 200 });
+		const brandS = str(brand, { max: 120 });
+		const makerS = str(manufacturer, { max: 120 });
+		if (!nameS || !brandS || !makerS || mrpN === null || priceN === null || stockN === null) {
+			return NextResponse.json({ error: "Name, brand, manufacturer, MRP, wholesale price and stock are required (numbers can't be negative)." }, { status: 400 });
 		}
+		if (moqN === null) return NextResponse.json({ error: "Minimum order quantity must be a whole number of 1 or more." }, { status: 400 });
+		if (priceN > mrpN) return NextResponse.json({ error: "Wholesale price can't be more than MRP." }, { status: 400 });
 
 		const product: Omit<Product, "id" | "createdAt" | "updatedAt"> = {
-			name: String(name),
-			brand: String(brand),
-			manufacturer: String(manufacturer),
-			pack_size: String(pack_size || ""),
-			mrp: Number(mrp),
-			wholesale_price: Number(wholesale_price),
-			min_order_qty: Number(min_order_qty || 1),
-			sku: String(sku || ""),
-			hsn_code: String(hsn_code || ""),
-			description: String(description || ""),
-			images: Array.isArray(images) ? images : [],
-			categories: Array.isArray(categories) ? categories : [],
-			stock: Number(stock),
+			name: nameS,
+			brand: brandS,
+			manufacturer: makerS,
+			pack_size: String(pack_size ?? "").trim(),
+			mrp: mrpN,
+			wholesale_price: priceN,
+			min_order_qty: moqN,
+			sku: String(sku ?? "").trim(),
+			hsn_code: String(hsn_code ?? "").trim(),
+			description: String(description ?? ""),
+			images: Array.isArray(images) ? images.filter((i: unknown) => typeof i === "string") : [],
+			categories: Array.isArray(categories) ? categories.filter((c: unknown) => typeof c === "string" && c.trim()).map((c: string) => c.trim()) : [],
+			stock: stockN,
 			manufacturing_date: manufacturing_date ? String(manufacturing_date) : undefined,
 			expiry_date: expiry_date ? String(expiry_date) : undefined,
 		};

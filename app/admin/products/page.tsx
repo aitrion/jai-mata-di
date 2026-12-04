@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, Suspense } from "react";
+import CategoryPicker from "@/components/admin/CategoryPicker";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useToast } from "@/components/microcopy/Toast";
 import { Product } from "@/lib/types";
@@ -606,14 +607,8 @@ function AdminProductsContent() {
 							</div>
 
 							<div className="space-y-2">
-								<label className="block text-sm font-semibold text-[--color-darktext]">Categories (comma-separated)</label>
-								<input
-									type="text"
-									value={formData.categories}
-									onChange={(e) => setFormData({ ...formData, categories: e.target.value })}
-									placeholder="Category1, Category2"
-									className="w-full rounded-lg border-2 border-[--color-border-light] bg-white px-4 py-3 text-[--color-darktext] transition-all duration-200 focus:border-[--color-primary] focus:outline-none focus:ring-2 focus:ring-[--color-ring]"
-								/>
+								<p className="block text-sm font-semibold text-[--color-darktext]">Categories</p>
+								<CategoryPicker value={formData.categories} onChange={(categories) => setFormData({ ...formData, categories })} />
 							</div>
 
 							<div className="space-y-2">

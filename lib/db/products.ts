@@ -1,5 +1,6 @@
 import { ObjectId } from "mongodb";
 import { getDb } from "./mongodb";
+import { anyTermPattern, escapeRegex } from "../utils/regex";
 import { Product, PaginatedResponse } from "../types";
 
 export type ProductQuery = {
@@ -42,20 +43,21 @@ export async function listProducts(query: ProductQuery): Promise<PaginatedRespon
 	const filter: any = {};
 
 	if (search) {
-		const terms = search.trim().toLowerCase().split(/\s+/).filter(Boolean);
+		const pattern = anyTermPattern(search);
 		filter.$or = [
-			{ name: { $regex: terms.join("|"), $options: "i" } },
-			{ brand: { $regex: terms.join("|"), $options: "i" } },
-			{ manufacturer: { $regex: terms.join("|"), $options: "i" } },
+			{ name: { $regex: pattern, $options: "i" } },
+			{ brand: { $regex: pattern, $options: "i" } },
+			{ manufacturer: { $regex: pattern, $options: "i" } },
 		];
 	}
 
 	if (category) {
-		filter.categories = { $in: [new RegExp(category, "i")] };
+		// Whole-name match (case-insensitive), so "Pharma" doesn't also pick up "Pharmacy".
+		filter.categories = { $regex: `^\\s*${escapeRegex(category.trim())}\\s*$`, $options: "i" };
 	}
 
 	if (manufacturer) {
-		filter.manufacturer = { $regex: manufacturer, $options: "i" };
+		filter.manufacturer = { $regex: escapeRegex(manufacturer), $options: "i" };
 	}
 
 	if (typeof min_order_qty === "number") {
@@ -160,3 +162,19 @@ export async function deleteProduct(id: string): Promise<boolean> {
 	return result.deletedCount > 0;
 }
 
+
+/** How many products carry each category, e.g. [{ name: "Pharma", count: 12 }], biggest first. */
+export async function getCategoryCounts(): Promise<{ name: string; count: number }[]> {
+	const db = await getDb();
+	const rows = await db
+		.collection<ProductDocument>("products")
+		.aggregate<{ _id: string; count: number }>([
+			{ $unwind: "$categories" },
+			{ $project: { c: { $trim: { input: { $toString: "$categories" } } } } },
+			{ $match: { c: { $ne: "" } } },
+			{ $group: { _id: { $toLower: "$c" }, name: { $first: "$c" }, count: { $sum: 1 } } },
+			{ $project: { _id: "$name", count: 1 } },
+		])
+		.toArray();
+	return rows.map((r) => ({ name: r._id, count: r.count })).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+}
