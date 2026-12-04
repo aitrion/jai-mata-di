@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState, Suspense } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useState, Suspense, useCallback } from "react";
+import { useSearchParams } from "next/navigation";
 import { useToast } from "@/components/microcopy/Toast";
 import { Shop } from "@/lib/types";
 import Pagination from "@/components/Pagination";
@@ -11,7 +11,6 @@ import PaginationInfo from "@/components/admin/PaginationInfo";
 import PageSizeSelector from "@/components/admin/PageSizeSelector";
 
 function AdminShopsContent() {
-	const router = useRouter();
 	const searchParams = useSearchParams();
 	const { notify } = useToast();
 	const [shops, setShops] = useState<Shop[]>([]);
@@ -36,11 +35,8 @@ function AdminShopsContent() {
 	const currentPageSize = Number(searchParams.get("pageSize")) || 20;
 	const currentSearch = searchParams.get("search") || "";
 
-	useEffect(() => {
-		fetchShops();
-	}, [currentPage, currentPageSize, currentSearch]);
 
-	async function fetchShops() {
+	const fetchShops = useCallback(async () => {
 		try {
 			setLoading(true);
 			const params = new URLSearchParams({
@@ -62,12 +58,17 @@ function AdminShopsContent() {
 			} else {
 				notify("Failed to fetch shops");
 			}
-		} catch (error) {
+		} catch {
 			notify("Error loading shops");
 		} finally {
 			setLoading(false);
 		}
-	}
+	}, [currentPage, currentPageSize, currentSearch, notify]);
+
+	useEffect(() => {
+		// eslint-disable-next-line react-hooks/set-state-in-effect -- fetches data for the current URL; the loader shows a spinner, then fills the list
+		fetchShops();
+	}, [fetchShops]);
 
 	// Search handled by SearchBar component
 
@@ -121,7 +122,7 @@ function AdminShopsContent() {
 				const error = await res.json();
 				notify(error.error || "Failed to save shop");
 			}
-		} catch (error) {
+		} catch {
 			notify("Error saving shop");
 	}
 	}
@@ -140,7 +141,7 @@ function AdminShopsContent() {
 			} else {
 				notify("Failed to delete shop");
 			}
-		} catch (error) {
+		} catch {
 			notify("Error deleting shop");
 		}
 	}

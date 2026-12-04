@@ -1,4 +1,4 @@
-import { ObjectId } from "mongodb";
+import { ObjectId, type Document } from "mongodb";
 import { getDb } from "./mongodb";
 import bcrypt from "bcryptjs";
 
@@ -98,7 +98,7 @@ export async function updateUser(id: string, updates: Partial<Omit<User, "id" | 
 		return null;
 	}
 
-	const updateDoc: any = {
+	const updateDoc: Document = {
 		...updates,
 		updatedAt: new Date().toISOString(),
 	};

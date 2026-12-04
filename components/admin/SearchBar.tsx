@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 
 interface SearchBarProps {
@@ -45,17 +45,16 @@ export default function SearchBar({
 	const urlFilter = filterOptions ? (searchParams.get(filterKey) || "") : "";
 	const [filter, setFilter] = useState(currentFilter !== undefined ? currentFilter : urlFilter);
 
-	useEffect(() => {
-		setSearch(currentSearch);
-	}, [currentSearch]);
-
-	useEffect(() => {
-		if (currentFilter !== undefined) {
-			setFilter(currentFilter);
-		} else if (filterOptions) {
-			setFilter(urlFilter);
-		}
-	}, [currentFilter, urlFilter, filterOptions]);
+	// When the URL (or the parent) changes the search/filter, e.g. on Back or "Clear", show the new
+	// values. Done while rendering rather than in an effect, as React recommends for syncing state
+	// from props; the typed text is only replaced when the value from outside actually changes.
+	const externalFilter = currentFilter !== undefined ? currentFilter : urlFilter;
+	const [synced, setSynced] = useState({ search: currentSearch, filter: externalFilter });
+	if (synced.search !== currentSearch || synced.filter !== externalFilter) {
+		if (synced.search !== currentSearch) setSearch(currentSearch);
+		if (synced.filter !== externalFilter) setFilter(externalFilter);
+		setSynced({ search: currentSearch, filter: externalFilter });
+	}
 
 	const handleSearch = () => {
 		const params = new URLSearchParams();

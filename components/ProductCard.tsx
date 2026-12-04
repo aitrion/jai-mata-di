@@ -50,7 +50,7 @@ export default function ProductCard({ id, name, brand, price, image = "/b.png" }
 			transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
 		>
 			<Link href={`/product/${id}`} className="block h-full flex flex-col" aria-label={`${name} by ${brand}. Wholesale ₹${price.toFixed(2)}.`}>
-				<div className="relative overflow-hidden bg-gradient-to-br from-[--surface-2] to-white aspect-[4/3]">
+				<div className="relative overflow-hidden bg-linear-to-br from-[--surface-2] to-white aspect-4/3">
 					<Image
 						src={imageUrl}
 						alt={`${name} product image`}
@@ -59,7 +59,7 @@ export default function ProductCard({ id, name, brand, price, image = "/b.png" }
 						className="object-cover transition-transform duration-500 group-hover:scale-110"
 						loading="lazy"
 					/>
-					<div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+					<div className="absolute inset-0 bg-linear-to-t from-black/20 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
 					{/* Badge */}
 					<div className="absolute top-2 right-2 sm:top-3 sm:right-3 bg-white/95 backdrop-blur-sm px-2 py-1 rounded-lg text-xs font-semibold text-[--color-primary] shadow-sm">
 						New
@@ -76,7 +76,7 @@ export default function ProductCard({ id, name, brand, price, image = "/b.png" }
 							<span className="text-lg sm:text-xl font-bold text-[--color-primary]">₹{price.toFixed(2)}</span>
 						</div>
 						<button 
-							className="px-3 sm:px-4 py-2 bg-gradient-to-r from-[--color-primary] to-[--color-secondary] text-white text-xs sm:text-sm font-semibold rounded-lg hover:shadow-lg transition-all transform hover:scale-105 active:scale-95 whitespace-nowrap"
+							className="px-3 sm:px-4 py-2 bg-linear-to-r from-[--color-primary] to-[--color-secondary] text-white text-xs sm:text-sm font-semibold rounded-lg hover:shadow-lg transition-all transform hover:scale-105 active:scale-95 whitespace-nowrap"
 							onClick={(e) => e.preventDefault()}
 						>
 							<span className="hidden sm:inline">View Details</span>

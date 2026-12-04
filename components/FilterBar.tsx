@@ -9,7 +9,7 @@ type Props = {
 };
 
 const selectArrow =
-	"appearance-none bg-[url('data:image/svg+xml;charset=UTF-8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%2364748b%22 stroke-width=%222%22%3E%3Cpath d=%22M6 9l6 6 6-6%22/%3E%3C/svg%3E')] bg-[length:18px] bg-[right_12px_center] bg-no-repeat pr-10";
+	"appearance-none bg-[url('data:image/svg+xml;charset=UTF-8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%2364748b%22 stroke-width=%222%22%3E%3Cpath d=%22M6 9l6 6 6-6%22/%3E%3C/svg%3E')] bg-size-[18px] bg-position-[right_12px_center] bg-no-repeat pr-10";
 const field =
 	"h-12 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 sm:px-4 text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-primary focus:ring-4 focus:ring-primary/15 sm:text-base";
 
@@ -50,7 +50,7 @@ export default function FilterBar({ search, category, sort, categories }: Props)
 			</label>
 			<button
 				type="submit"
-				className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-primary to-secondary px-6 text-sm font-semibold text-white shadow-sm transition hover:shadow-md col-span-2 sm:text-base lg:col-span-1"
+				className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-linear-to-r from-primary to-secondary px-6 text-sm font-semibold text-white shadow-sm transition hover:shadow-md col-span-2 sm:text-base lg:col-span-1"
 			>
 				<svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2} aria-hidden>
 					<path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-4.35-4.35M17 10.5a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z" />

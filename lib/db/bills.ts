@@ -1,4 +1,4 @@
-import { ObjectId } from "mongodb";
+import { ObjectId, type Document } from "mongodb";
 import { getDb } from "./mongodb";
 import { anyTermPattern } from "../utils/regex";
 import { PaginatedResponse } from "../types";
@@ -69,7 +69,7 @@ export async function listBills(query?: BillQuery): Promise<PaginatedResponse<Bi
 	} = query || {};
 
 	// Build filter
-	const filter: any = {};
+	const filter: Document = {};
 
 	if (search) {
 		const pattern = anyTermPattern(search);

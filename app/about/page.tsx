@@ -96,14 +96,14 @@ export default function AboutPage() {
 							{ icon: "🏥", label: "Medical Shops", value: "20+", desc: "Served", gradient: "from-blue-500 to-cyan-500" },
 							{ icon: "⚡", label: "Turnaround", value: "Same-Day", desc: "Dispatch", gradient: "from-cyan-500 to-teal-500" },
 							{ icon: "✅", label: "Assurance", value: "100%", desc: "Genuine Products", gradient: "from-teal-500 to-blue-500" },
-						].map((stat, idx) => (
+						].map((stat) => (
 							<motion.div
 								key={stat.label}
 								variants={item}
 								whileHover={{ y: -8, scale: 1.02 }}
 								className="card p-6 group"
 							>
-								<div className={`h-16 w-16 rounded-2xl bg-gradient-to-br ${stat.gradient} flex items-center justify-center text-3xl mb-4 shadow-lg group-hover:scale-110 transition-transform`}>
+								<div className={`h-16 w-16 rounded-2xl bg-linear-to-br ${stat.gradient} flex items-center justify-center text-3xl mb-4 shadow-lg group-hover:scale-110 transition-transform`}>
 									{stat.icon}
 								</div>
 								<div className="text-sm font-semibold text-[--color-primary] mb-1">{stat.label}</div>
@@ -157,10 +157,10 @@ export default function AboutPage() {
 								whileHover={{ y: -8, scale: 1.02 }}
 								className="card p-8 relative overflow-hidden group"
 							>
-								<div className={`absolute top-0 right-0 w-32 h-32 bg-gradient-to-br ${step.color} opacity-10 rounded-full blur-2xl`}></div>
+								<div className={`absolute top-0 right-0 w-32 h-32 bg-linear-to-br ${step.color} opacity-10 rounded-full blur-2xl`}></div>
 								<div className="relative">
 									<div className="flex items-center gap-4 mb-4">
-										<div className={`h-14 w-14 rounded-xl bg-gradient-to-br ${step.color} flex items-center justify-center text-2xl shadow-lg`}>
+										<div className={`h-14 w-14 rounded-xl bg-linear-to-br ${step.color} flex items-center justify-center text-2xl shadow-lg`}>
 											{step.icon}
 										</div>
 										<div>
@@ -177,7 +177,7 @@ export default function AboutPage() {
 			</section>
 
 			{/* Values Section */}
-			<section className="bg-gradient-to-br from-[--surface-2] to-white py-16">
+			<section className="bg-linear-to-br from-[--surface-2] to-white py-16">
 				<div className="max-w-wrap container-px">
 					<motion.div
 						initial={{ opacity: 0, y: 20 }}
@@ -234,7 +234,7 @@ export default function AboutPage() {
 				</motion.div>
 				<div className="relative">
 					{/* Timeline line */}
-					<div className="absolute left-8 top-0 bottom-0 w-0.5 bg-gradient-to-b from-[--color-primary] to-[--color-secondary] hidden sm:block"></div>
+					<div className="absolute left-8 top-0 bottom-0 w-0.5 bg-linear-to-b from-[--color-primary] to-[--color-secondary] hidden sm:block"></div>
 					<div className="space-y-8">
 						{[
 							{
@@ -265,8 +265,8 @@ export default function AboutPage() {
 								transition={{ duration: 0.5, delay: idx * 0.2 }}
 								className="relative flex gap-6 items-start"
 							>
-								<div className="flex-shrink-0">
-									<div className="h-16 w-16 rounded-full bg-gradient-to-br from-[--color-primary] to-[--color-secondary] flex items-center justify-center text-2xl shadow-lg relative z-10">
+								<div className="shrink-0">
+									<div className="h-16 w-16 rounded-full bg-linear-to-br from-[--color-primary] to-[--color-secondary] flex items-center justify-center text-2xl shadow-lg relative z-10">
 										{milestone.icon}
 									</div>
 								</div>

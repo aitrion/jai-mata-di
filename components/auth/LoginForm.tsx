@@ -42,7 +42,7 @@ export default function LoginForm({ onForgotPassword }: LoginFormProps) {
 				const error = await res.json();
 				notify(error.error || "Invalid credentials");
 			}
-		} catch (error) {
+		} catch {
 			notify("Error logging in");
 		}
 	}

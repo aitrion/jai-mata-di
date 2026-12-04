@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { listProducts } from "@/lib/db/products";
+import { listProducts, type ProductQuery } from "@/lib/db/products";
 
 export async function GET(req: NextRequest) {
 	try {
@@ -10,8 +10,8 @@ export async function GET(req: NextRequest) {
 	const category = searchParams.get("category") || undefined;
 	const manufacturer = searchParams.get("manufacturer") || undefined;
 	const min_order_qty = searchParams.get("min_order_qty");
-	const sortParam = (searchParams.get("sort") || "relevance") as any;
-	const sort = ["relevance", "price_asc", "price_desc", "newest"].includes(sortParam) ? sortParam : "relevance";
+	const sortParam = searchParams.get("sort") || "relevance";
+	const sort: ProductQuery["sort"] = (["relevance", "price_asc", "price_desc", "newest"] as const).includes(sortParam as never) ? (sortParam as ProductQuery["sort"]) : "relevance";
 
 		const data = await listProducts({
 		page: Number.isFinite(page) ? page : 1,

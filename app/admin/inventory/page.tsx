@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState, Suspense } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useState, Suspense, useCallback } from "react";
+import { useSearchParams } from "next/navigation";
 import { useToast } from "@/components/microcopy/Toast";
 import { Product } from "@/lib/types";
 import Pagination from "@/components/Pagination";
@@ -10,7 +10,6 @@ import PaginationInfo from "@/components/admin/PaginationInfo";
 import PageSizeSelector from "@/components/admin/PageSizeSelector";
 
 function AdminInventoryContent() {
-	const router = useRouter();
 	const searchParams = useSearchParams();
 	const { notify } = useToast();
 	const [products, setProducts] = useState<Product[]>([]);
@@ -31,16 +30,9 @@ function AdminInventoryContent() {
 	const currentPage = Number(searchParams.get("page")) || 1;
 	const currentPageSize = Number(searchParams.get("pageSize")) || 20;
 
-	useEffect(() => {
-		fetchInventory();
-	}, [currentPage, currentPageSize]);
 
-	// Fetch stats separately (all products for accurate stats)
-	useEffect(() => {
-		fetchStats();
-	}, []);
 
-	async function fetchStats() {
+	const fetchStats = useCallback(async () => {
 		try {
 			const res = await fetch("/api/admin/products?pageSize=10000");
 			if (res.ok) {
@@ -63,9 +55,14 @@ function AdminInventoryContent() {
 		} catch (error) {
 			console.error("Failed to fetch stats:", error);
 		}
-	}
+	}, []);
 
-	async function fetchInventory() {
+	useEffect(() => {
+		// eslint-disable-next-line react-hooks/set-state-in-effect -- fetches data for the current URL; the loader shows a spinner, then fills the list
+		fetchStats();
+	}, [fetchStats]);
+
+	const fetchInventory = useCallback(async () => {
 		try {
 			setLoading(true);
 			const params = new URLSearchParams({
@@ -86,12 +83,17 @@ function AdminInventoryContent() {
 			} else {
 				notify("Failed to fetch inventory");
 			}
-		} catch (error) {
+		} catch {
 			notify("Error loading inventory");
 		} finally {
 			setLoading(false);
 		}
-	}
+	}, [currentPage, currentPageSize, notify]);
+
+	useEffect(() => {
+		// eslint-disable-next-line react-hooks/set-state-in-effect -- fetches data for the current URL; the loader shows a spinner, then fills the list
+		fetchInventory();
+	}, [fetchInventory]);
 
 	return (
 		<div className="max-w-wrap container-px py-12">

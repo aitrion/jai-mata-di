@@ -49,7 +49,7 @@ function Modal({
 	return createPortal(
 		<AnimatePresence>
 			{open && (
-				<div className="fixed inset-0 z-[70] flex items-end justify-center sm:items-center sm:p-6">
+				<div className="fixed inset-0 z-70 flex items-end justify-center sm:items-center sm:p-6">
 					<motion.div
 						className="absolute inset-0 bg-slate-900/50 backdrop-blur-[2px]"
 						initial={{ opacity: 0 }}
@@ -66,7 +66,7 @@ function Modal({
 						animate={{ opacity: 1, y: 0 }}
 						exit={{ opacity: 0, y: 40 }}
 						transition={{ type: "spring", damping: 30, stiffness: 380 }}
-						className="relative flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:max-w-[36rem] sm:rounded-2xl"
+						className="relative flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:max-w-xl sm:rounded-2xl"
 					>
 						<div className="mx-auto mt-2.5 h-1.5 w-10 rounded-full bg-slate-200 sm:hidden" aria-hidden />
 						<div className="flex items-start gap-3 border-b border-slate-100 px-5 pb-4 pt-3 sm:px-6 sm:pt-5">
@@ -157,7 +157,7 @@ function ModalForm({
 				>
 					Cancel
 				</button>
-				<button type="submit" disabled={saving} className="btn btn-primary h-12 min-h-0 flex-[2] text-base sm:ml-auto sm:flex-none sm:px-6">
+				<button type="submit" disabled={saving} className="btn btn-primary h-12 min-h-0 flex-2 text-base sm:ml-auto sm:flex-none sm:px-6">
 					{saving && <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" aria-hidden />}
 					{saving ? "Saving…" : submitLabel}
 				</button>

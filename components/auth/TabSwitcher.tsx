@@ -24,7 +24,7 @@ export default function TabSwitcher({ activeTab, onTabChange }: TabSwitcherProps
 			>
 				Login
 				{activeTab === "login" && (
-					<span className="absolute bottom-0 left-0 right-0 h-0.5 bg-gradient-to-r from-[--color-secondary] to-[--color-primary]" />
+					<span className="absolute bottom-0 left-0 right-0 h-0.5 bg-linear-to-r from-[--color-secondary] to-[--color-primary]" />
 				)}
 			</button>
 			<button
@@ -38,7 +38,7 @@ export default function TabSwitcher({ activeTab, onTabChange }: TabSwitcherProps
 			>
 				Register
 				{activeTab === "register" && (
-					<span className="absolute bottom-0 left-0 right-0 h-0.5 bg-gradient-to-r from-[--color-secondary] to-[--color-primary]" />
+					<span className="absolute bottom-0 left-0 right-0 h-0.5 bg-linear-to-r from-[--color-secondary] to-[--color-primary]" />
 				)}
 			</button>
 		</div>

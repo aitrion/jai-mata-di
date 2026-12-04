@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import { listProducts, createProduct } from "@/lib/db/products";
+import { listProducts, createProduct, type ProductQuery } from "@/lib/db/products";
 import { requireAdmin } from "../_guard";
 import { Product } from "@/lib/types";
 import { num, str } from "@/lib/validate";
+
+const SORTS = ["relevance", "price_asc", "price_desc", "newest"] as const;
 
 export async function GET(req: NextRequest) {
 	try {
@@ -13,7 +15,8 @@ export async function GET(req: NextRequest) {
 		const pageSize = Math.min(Math.max(Number(searchParams.get("pageSize")) || 50, 1), 10000);
 	const search = searchParams.get("search") || undefined;
 	const category = searchParams.get("category") || undefined;
-	const sort = (searchParams.get("sort") || "relevance") as any;
+	const sortParam = searchParams.get("sort");
+	const sort: ProductQuery["sort"] = SORTS.includes(sortParam as never) ? (sortParam as ProductQuery["sort"]) : "relevance";
 		const data = await listProducts({ page, pageSize, search, category, sort });
 	// ?lite=1 drops images/description (images are base64 and can be megabytes each);
 	// used by pickers such as the bill generator that only need name, price and stock.

@@ -3,8 +3,8 @@
 export function ProductCardSkeleton() {
 	return (
 		<div className="card overflow-hidden h-full flex flex-col animate-pulse">
-			<div className="relative overflow-hidden bg-[--surface-2] aspect-[4/3]">
-				<div className="h-full w-full bg-gradient-to-br from-[--surface-2] to-[--border-light]"></div>
+			<div className="relative overflow-hidden bg-[--surface-2] aspect-4/3">
+				<div className="h-full w-full bg-linear-to-br from-[--surface-2] to-[--border-light]"></div>
 			</div>
 			<div className="p-4 sm:p-5 flex-1 flex flex-col">
 				<div className="h-5 bg-[--surface-2] rounded mb-2 w-3/4"></div>

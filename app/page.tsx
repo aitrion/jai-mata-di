@@ -4,7 +4,6 @@ import Hero from "@/components/Hero";
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import Stats from "@/components/Stats";
 import Testimonials from "@/components/Testimonials";
 import { MAIN_CATEGORIES } from "@/lib/categories";
 
@@ -25,7 +24,7 @@ export default function Home() {
 					transition={{ duration: 0.6 }}
 					whileHover={{ scale: 1.01 }}
 				>
-					<div className="absolute inset-0 z-10 bg-gradient-to-r from-[--color-primary]/40 via-[--color-secondary]/30 to-transparent" aria-hidden="true" />
+					<div className="absolute inset-0 z-10 bg-linear-to-r from-[--color-primary]/40 via-[--color-secondary]/30 to-transparent" aria-hidden="true" />
 					<Image src="/a.png" alt="Medicines banner" width={1600} height={500} className="h-48 sm:h-64 md:h-72 w-full object-cover transition-transform duration-700 hover:scale-110" priority />
 					<div className="absolute inset-0 z-20 flex items-center justify-center p-4 sm:p-6 md:p-8">
 						<div className="text-center text-white drop-shadow-2xl max-w-2xl">
@@ -95,7 +94,7 @@ export default function Home() {
 									viewport={{ once: true, amount: 0.1 }}
 									transition={{ duration: 0.4, delay: idx * 0.1 }}
 								>
-									<div className={`h-16 w-16 sm:h-20 sm:w-20 rounded-2xl bg-gradient-to-br ${cat.color} flex items-center justify-center text-3xl sm:text-4xl mb-4 shadow-lg group-hover:scale-110 group-hover:rotate-3 transition-all duration-300 flex-shrink-0`}>
+									<div className={`h-16 w-16 sm:h-20 sm:w-20 rounded-2xl bg-linear-to-br ${cat.color} flex items-center justify-center text-3xl sm:text-4xl mb-4 shadow-lg group-hover:scale-110 group-hover:rotate-3 transition-all duration-300 shrink-0`}>
 										{cat.icon}
 									</div>
 									<h3 className="text-lg sm:text-xl font-bold text-[--color-darktext] group-hover:text-[--color-primary] transition-colors leading-tight mb-2">
@@ -128,7 +127,7 @@ export default function Home() {
 							viewport={{ once: true, amount: 0.1 }}
 							transition={{ duration: 0.4, delay: idx * 0.1 }}
 						>
-							<div className="h-14 w-14 sm:h-16 sm:w-16 rounded-xl bg-gradient-to-br from-[--color-primary] to-[--color-secondary] flex items-center justify-center text-2xl sm:text-3xl mb-4 shadow-md group-hover:scale-110 group-hover:rotate-3 transition-all duration-300">
+							<div className="h-14 w-14 sm:h-16 sm:w-16 rounded-xl bg-linear-to-br from-[--color-primary] to-[--color-secondary] flex items-center justify-center text-2xl sm:text-3xl mb-4 shadow-md group-hover:scale-110 group-hover:rotate-3 transition-all duration-300">
 								{feature.icon}
 							</div>
 							<h3 className="text-lg sm:text-xl font-bold text-[--color-darktext] group-hover:text-[--color-primary] transition-colors mb-2">
@@ -147,7 +146,7 @@ export default function Home() {
 					whileInView={{ opacity: 1, y: 0 }}
 					viewport={{ once: true, amount: 0.1 }}
 					transition={{ duration: 0.6 }}
-					className="card p-8 sm:p-10 md:p-12 bg-gradient-to-br from-white to-[--surface-2] border-2 border-[--color-primary]/20 shadow-xl-enhanced"
+					className="card p-8 sm:p-10 md:p-12 bg-linear-to-br from-white to-[--surface-2] border-2 border-[--color-primary]/20 shadow-xl-enhanced"
 				>
 					<div className="grid gap-8 sm:gap-10 sm:grid-cols-3">
 						{[
@@ -164,7 +163,7 @@ export default function Home() {
 								transition={{ duration: 0.4, delay: idx * 0.1 }}
 								className="text-center"
 							>
-								<div className="text-4xl sm:text-5xl md:text-6xl font-bold mb-2 sm:mb-3 bg-gradient-to-r from-blue-600 to-cyan-500 bg-clip-text text-transparent">{stat.value}</div>
+								<div className="text-4xl sm:text-5xl md:text-6xl font-bold mb-2 sm:mb-3 bg-linear-to-r from-blue-600 to-cyan-500 bg-clip-text text-transparent">{stat.value}</div>
 								<div className="text-lg sm:text-xl font-semibold mb-1 sm:mb-2 text-black">{stat.label}</div>
 								<div className="text-sm sm:text-base text-black">{stat.hint}</div>
 							</motion.div>
@@ -206,7 +205,7 @@ export default function Home() {
 							viewport={{ once: true, amount: 0.1 }}
 							transition={{ duration: 0.5, delay: idx * 0.1 }}
 						>
-							<div className={`h-20 w-20 sm:h-24 sm:w-24 mx-auto rounded-2xl bg-gradient-to-br ${item.color} flex items-center justify-center text-4xl sm:text-5xl mb-4 sm:mb-5 shadow-lg group-hover:scale-110 group-hover:rotate-6 transition-all duration-300`}>
+							<div className={`h-20 w-20 sm:h-24 sm:w-24 mx-auto rounded-2xl bg-linear-to-br ${item.color} flex items-center justify-center text-4xl sm:text-5xl mb-4 sm:mb-5 shadow-lg group-hover:scale-110 group-hover:rotate-6 transition-all duration-300`}>
 								{item.icon}
 							</div>
 							<h3 className="text-lg sm:text-xl font-bold text-[--color-darktext] mb-2 sm:mb-3 group-hover:text-[--color-primary] transition-colors">
@@ -232,7 +231,7 @@ export default function Home() {
 				>
 					<div className="relative h-64 overflow-hidden">
 						<Image src="/b.png" alt="Pharmaceuticals" width={800} height={600} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-125" loading="lazy" />
-						<div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+						<div className="absolute inset-0 bg-linear-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
 						<div className="absolute bottom-4 left-4 right-4 text-white opacity-0 group-hover:opacity-100 transition-opacity duration-300">
 							<h3 className="font-bold text-lg mb-1">Pharmaceuticals</h3>
 							<p className="text-sm">Wide range of medicines</p>
@@ -249,7 +248,7 @@ export default function Home() {
 				>
 					<div className="relative h-64 overflow-hidden">
 						<Image src="/c.png" alt="Assorted medicines" width={800} height={600} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-125" loading="lazy" />
-						<div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+						<div className="absolute inset-0 bg-linear-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
 						<div className="absolute bottom-4 left-4 right-4 text-white opacity-0 group-hover:opacity-100 transition-opacity duration-300">
 							<h3 className="font-bold text-lg mb-1">Medical Supplies</h3>
 							<p className="text-sm">Quality assured products</p>
@@ -266,7 +265,7 @@ export default function Home() {
 				>
 					<div className="relative h-64 overflow-hidden">
 						<Image src="/a.png" alt="Medical supplies" width={800} height={600} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-125" loading="lazy" />
-						<div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+						<div className="absolute inset-0 bg-linear-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
 						<div className="absolute bottom-4 left-4 right-4 text-white opacity-0 group-hover:opacity-100 transition-opacity duration-300">
 							<h3 className="font-bold text-lg mb-1">Healthcare Solutions</h3>
 							<p className="text-sm">Comprehensive medical range</p>
@@ -280,7 +279,7 @@ export default function Home() {
 				<Testimonials />
 			</section>
 			{/* Services Section */}
-			<section className="bg-gradient-to-br from-[--surface-2] to-white mt-16 sm:mt-20 md:mt-24 py-12 sm:py-16 md:py-20">
+			<section className="bg-linear-to-br from-[--surface-2] to-white mt-16 sm:mt-20 md:mt-24 py-12 sm:py-16 md:py-20">
 				<div className="max-w-wrap container-px">
 					<motion.div
 						initial={{ opacity: 0, y: 20 }}
@@ -316,7 +315,7 @@ export default function Home() {
 								viewport={{ once: true, amount: 0.1 }}
 								transition={{ duration: 0.5, delay: idx * 0.1 }}
 							>
-								<div className={`h-16 w-16 sm:h-20 sm:w-20 rounded-xl bg-gradient-to-br ${service.gradient} flex items-center justify-center text-3xl sm:text-4xl mb-4 sm:mb-5 shadow-lg group-hover:scale-110 group-hover:rotate-6 transition-all duration-300`}>
+								<div className={`h-16 w-16 sm:h-20 sm:w-20 rounded-xl bg-linear-to-br ${service.gradient} flex items-center justify-center text-3xl sm:text-4xl mb-4 sm:mb-5 shadow-lg group-hover:scale-110 group-hover:rotate-6 transition-all duration-300`}>
 									{service.icon}
 								</div>
 								<h3 className="text-xl sm:text-2xl font-bold text-[--color-darktext] mb-2 sm:mb-3 group-hover:text-[--color-primary] transition-colors">
@@ -341,7 +340,7 @@ export default function Home() {
 					transition={{ duration: 0.6 }}
 				>
 					<div className="flex items-center gap-3 sm:gap-4 mb-4 sm:mb-6">
-						<div className="h-12 w-12 sm:h-14 sm:w-14 rounded-xl bg-gradient-to-br from-[--color-primary] to-[--color-secondary] flex items-center justify-center text-2xl sm:text-3xl shadow-lg">
+						<div className="h-12 w-12 sm:h-14 sm:w-14 rounded-xl bg-linear-to-br from-[--color-primary] to-[--color-secondary] flex items-center justify-center text-2xl sm:text-3xl shadow-lg">
 							📞
 						</div>
 						<h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-[--color-darktext]">Get in touch</h2>
@@ -354,7 +353,7 @@ export default function Home() {
 						>
 							+91 87898 53926
 						</a>{" "}
-						or drop us a message. We're here to help with all your medical supply needs.
+						or drop us a message. We&apos;re here to help with all your medical supply needs.
 					</p>
 					<div className="mt-6 sm:mt-8 flex flex-wrap gap-3 sm:gap-4">
 						<a className="btn btn-primary shadow-glow-hover text-sm sm:text-base" href="/contact">Contact Form</a>

@@ -52,7 +52,7 @@ export default function Pagination({ page, totalPages, basePath, params = {} }: 
 	);
 }
 
-function qs(obj: Record<string, any>) {
+function qs(obj: Record<string, string | number | null | undefined>) {
 	// Build a URLSearchParams string while excluding undefined/empty values
 	return new URLSearchParams(Object.entries(obj).reduce((acc, [k, v]) => {
 		if (v !== undefined && v !== null && String(v).length) acc[k] = String(v);

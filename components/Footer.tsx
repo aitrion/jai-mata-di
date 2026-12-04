@@ -1,14 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import { motion } from "framer-motion";
 
 export default function Footer() {
 	const currentYear = new Date().getFullYear();
 	
 	return (
-		<footer className="mt-12 sm:mt-16 md:mt-20 border-t border-[--border-light] bg-gradient-to-b from-white via-[--surface-2] to-[--surface-2] py-8 sm:py-12 text-sm relative overflow-hidden">
+		<footer className="mt-12 sm:mt-16 md:mt-20 border-t border-[--border-light] bg-linear-to-b from-white via-[--surface-2] to-[--surface-2] py-8 sm:py-12 text-sm relative overflow-hidden">
 			{/* Decorative background */}
 			<div className="absolute inset-0 overflow-hidden pointer-events-none">
 				<div className="absolute bottom-0 left-0 w-64 sm:w-96 h-64 sm:h-96 bg-[--color-primary]/3 rounded-full blur-3xl"></div>
@@ -42,7 +41,7 @@ export default function Footer() {
 							href="tel:+918789853926"
 							className="inline-flex items-center gap-2 px-3 sm:px-4 py-2 sm:py-2.5 border border-[--border-light] sm:border-2 sm:border-[--border-dark] text-[--color-darktext] bg-white rounded-lg text-xs sm:text-sm font-semibold hover:bg-(--color-primary) hover:text-white transition-all shadow-sm hover:shadow-md w-full sm:w-auto justify-center"
 						>
-							<svg className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+							<svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 								<path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
 							</svg>
 							<span className="font-semibold">+91 87898 53926</span>
@@ -140,7 +139,7 @@ export default function Footer() {
 					<div className="font-bold text-base sm:text-lg text-[--color-darktext] mb-3 sm:mb-4 border-b border-[--border-light] sm:border-b-2 sm:border-[--border-dark] pb-2">Certifications</div>
 					<div className="space-y-2">
 						<div className="flex items-center gap-2 p-2 sm:p-2.5 rounded-lg border border-[--border-light] sm:border-2 sm:border-[--border-dark] hover:bg-[--surface-2] hover:shadow-sm transition-all bg-white">
-							<div className="h-7 w-7 sm:h-8 sm:w-8 rounded-lg bg-gradient-to-br from-blue-600 to-cyan-500 flex items-center justify-center shadow-sm flex-shrink-0">
+							<div className="h-7 w-7 sm:h-8 sm:w-8 rounded-lg bg-linear-to-br from-blue-600 to-cyan-500 flex items-center justify-center shadow-sm shrink-0">
 								<svg className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
 									<path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
 								</svg>
@@ -148,7 +147,7 @@ export default function Footer() {
 							<span className="font-semibold text-xs sm:text-sm text-[--color-darktext]">ISO Certified</span>
 						</div>
 						<div className="flex items-center gap-2 p-2 sm:p-2.5 rounded-lg border border-[--border-light] sm:border-2 sm:border-[--border-dark] hover:bg-[--surface-2] hover:shadow-sm transition-all bg-white">
-							<div className="h-7 w-7 sm:h-8 sm:w-8 rounded-lg bg-gradient-to-br from-green-600 to-emerald-500 flex items-center justify-center shadow-sm flex-shrink-0">
+							<div className="h-7 w-7 sm:h-8 sm:w-8 rounded-lg bg-linear-to-br from-green-600 to-emerald-500 flex items-center justify-center shadow-sm shrink-0">
 								<svg className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
 									<path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
 								</svg>
@@ -156,7 +155,7 @@ export default function Footer() {
 							<span className="font-semibold text-xs sm:text-sm text-[--color-darktext]">GST Registered</span>
 						</div>
 						<div className="flex items-center gap-2 p-2 sm:p-2.5 rounded-lg border border-[--border-light] sm:border-2 sm:border-[--border-dark] hover:bg-[--surface-2] hover:shadow-sm transition-all bg-white">
-							<div className="h-7 w-7 sm:h-8 sm:w-8 rounded-lg bg-gradient-to-br from-purple-600 to-pink-500 flex items-center justify-center shadow-sm flex-shrink-0">
+							<div className="h-7 w-7 sm:h-8 sm:w-8 rounded-lg bg-linear-to-br from-purple-600 to-pink-500 flex items-center justify-center shadow-sm shrink-0">
 								<svg className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
 									<path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
 								</svg>

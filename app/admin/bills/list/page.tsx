@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, useEffect, Suspense } from "react";
+import { useState, useEffect, Suspense, useCallback } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import BillPreview from "@/components/BillPreview";
 import Pagination from "@/components/Pagination";
 import PageHeader from "@/components/admin/PageHeader";
@@ -38,7 +38,6 @@ interface Bill {
 }
 
 function BillsListContent() {
-	const router = useRouter();
 	const searchParams = useSearchParams();
 	const [bills, setBills] = useState<Bill[]>([]);
 	const [loading, setLoading] = useState(true);
@@ -56,11 +55,8 @@ function BillsListContent() {
 	const currentPageSize = Number(searchParams.get("pageSize")) || 20;
 	const currentSearch = searchParams.get("search") || "";
 
-	useEffect(() => {
-		fetchBills();
-	}, [currentPage, currentPageSize, currentSearch]);
 
-	const fetchBills = async () => {
+	const fetchBills = useCallback(async () => {
 		try {
 			setLoading(true);
 			const params = new URLSearchParams({
@@ -85,7 +81,12 @@ function BillsListContent() {
 		} finally {
 			setLoading(false);
 		}
-	};
+	}, [currentPage, currentPageSize, currentSearch]);
+
+	useEffect(() => {
+		// eslint-disable-next-line react-hooks/set-state-in-effect -- fetches data for the current URL; the loader shows a spinner, then fills the list
+		fetchBills();
+	}, [fetchBills]);
 
 	// Search handled by SearchBar component
 

@@ -21,7 +21,7 @@ export default function ContactPage() {
 					>
 						<h1 className="heading-underline text-[--text-h1] font-bold tracking-wide text-[--color-darktext]">Contact Us</h1>
 						<p className="mt-4 max-w-2xl text-lg text-black leading-relaxed">
-							We'd love to hear from you. Send us a message for partnerships, wholesale pricing, and delivery schedules. 
+							We&apos;d love to hear from you. Send us a message for partnerships, wholesale pricing, and delivery schedules. 
 							Our team is ready to assist you with all your medical supply needs.
 						</p>
 					</motion.div>
@@ -48,7 +48,7 @@ export default function ContactPage() {
 						>
 							<div className="card p-6 sm:p-8 group hover-lift flex-1">
 								<div className="flex items-center gap-4">
-									<div className="h-14 w-14 rounded-xl bg-gradient-to-br from-[--color-primary] to-[--color-secondary] flex items-center justify-center text-2xl shadow-lg flex-shrink-0">
+									<div className="h-14 w-14 rounded-xl bg-linear-to-br from-[--color-primary] to-[--color-secondary] flex items-center justify-center text-2xl shadow-lg shrink-0">
 										⏰
 									</div>
 									<div>
@@ -59,7 +59,7 @@ export default function ContactPage() {
 							</div>
 							<div className="card p-6 sm:p-8 group hover-lift flex-1">
 								<div className="flex items-center gap-4">
-									<div className="h-14 w-14 rounded-xl bg-gradient-to-br from-[--color-primary] to-[--color-secondary] flex items-center justify-center text-2xl shadow-lg flex-shrink-0">
+									<div className="h-14 w-14 rounded-xl bg-linear-to-br from-[--color-primary] to-[--color-secondary] flex items-center justify-center text-2xl shadow-lg shrink-0">
 										⚡
 									</div>
 									<div>
@@ -81,7 +81,7 @@ export default function ContactPage() {
 							transition={{ duration: 0.4, delay: 0.1 }}
 						>
 							<div className="flex items-center gap-3 mb-6">
-								<div className="h-12 w-12 rounded-xl bg-gradient-to-br from-[--color-primary] to-[--color-secondary] flex items-center justify-center text-2xl shadow-lg">
+								<div className="h-12 w-12 rounded-xl bg-linear-to-br from-[--color-primary] to-[--color-secondary] flex items-center justify-center text-2xl shadow-lg">
 									🏢
 								</div>
 								<h2 className="text-2xl font-bold text-[--color-darktext]">Company Info</h2>
@@ -99,7 +99,7 @@ export default function ContactPage() {
 									<div className="text-sm text-black mt-1">Proprietor: <strong className="text-black">Rani Kumari</strong></div>
 								</div>
 								<div className="flex items-start gap-3">
-									<div className="h-10 w-10 rounded-lg bg-gradient-to-br from-[--color-primary]/10 to-[--color-secondary]/10 flex items-center justify-center flex-shrink-0">
+									<div className="h-10 w-10 rounded-lg bg-linear-to-br from-[--color-primary]/10 to-[--color-secondary]/10 flex items-center justify-center shrink-0">
 										<span className="text-lg">📋</span>
 									</div>
 									<div>
@@ -108,7 +108,7 @@ export default function ContactPage() {
 									</div>
 								</div>
 								<div className="flex items-start gap-3">
-									<div className="h-10 w-10 rounded-lg bg-gradient-to-br from-[--color-primary]/10 to-[--color-secondary]/10 flex items-center justify-center flex-shrink-0">
+									<div className="h-10 w-10 rounded-lg bg-linear-to-br from-[--color-primary]/10 to-[--color-secondary]/10 flex items-center justify-center shrink-0">
 										<span className="text-lg">📍</span>
 									</div>
 									<div>
@@ -117,7 +117,7 @@ export default function ContactPage() {
 									</div>
 								</div>
 								<div className="flex items-start gap-3">
-									<div className="h-10 w-10 rounded-lg bg-gradient-to-br from-[--color-primary]/10 to-[--color-secondary]/10 flex items-center justify-center flex-shrink-0">
+									<div className="h-10 w-10 rounded-lg bg-linear-to-br from-[--color-primary]/10 to-[--color-secondary]/10 flex items-center justify-center shrink-0">
 										<span className="text-lg">📞</span>
 									</div>
 									<div>

@@ -1,4 +1,4 @@
-import { ObjectId } from "mongodb";
+import { ObjectId, type Document } from "mongodb";
 import { getDb } from "./mongodb";
 import { Order, OrderItem, PaginatedResponse } from "../types";
 
@@ -33,7 +33,7 @@ export async function listOrders(query?: OrderQuery): Promise<PaginatedResponse<
 	} = query || {};
 
 	// Build filter
-	const filter: any = {};
+	const filter: Document = {};
 	if (status) {
 		filter.status = status;
 	}

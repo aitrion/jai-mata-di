@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState, Suspense } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useState, Suspense, useCallback } from "react";
+import { useSearchParams } from "next/navigation";
 import { useToast } from "@/components/microcopy/Toast";
 import { Order, Shop, Product } from "@/lib/types";
 import Pagination from "@/components/Pagination";
@@ -11,7 +11,6 @@ import PaginationInfo from "@/components/admin/PaginationInfo";
 import PageSizeSelector from "@/components/admin/PageSizeSelector";
 
 function AdminOrdersContent() {
-	const router = useRouter();
 	const searchParams = useSearchParams();
 	const { notify } = useToast();
 	const [orders, setOrders] = useState<Order[]>([]);
@@ -36,11 +35,8 @@ function AdminOrdersContent() {
 	const currentPageSize = Number(searchParams.get("pageSize")) || 20;
 	const currentStatus = searchParams.get("status") as Order["status"] | null;
 
-	useEffect(() => {
-		fetchData();
-	}, [currentPage, currentPageSize, currentStatus]);
 
-	async function fetchData() {
+	const fetchData = useCallback(async () => {
 		try {
 			setLoading(true);
 			const params = new URLSearchParams({
@@ -75,12 +71,17 @@ function AdminOrdersContent() {
 				const productsData = await productsRes.json();
 				setProducts(productsData.items || []);
 			}
-		} catch (error) {
+		} catch {
 			notify("Error loading data");
 		} finally {
 			setLoading(false);
 		}
-	}
+	}, [currentPage, currentPageSize, currentStatus, notify]);
+
+	useEffect(() => {
+		// eslint-disable-next-line react-hooks/set-state-in-effect -- fetches data for the current URL; the loader shows a spinner, then fills the list
+		fetchData();
+	}, [fetchData]);
 
 	// Filter handled by SearchBar component
 
@@ -89,10 +90,6 @@ function AdminOrdersContent() {
 		return shop ? shop.name : shopId;
 	}
 
-	function getProductName(productId: string) {
-		const product = products.find((p) => p.id === productId);
-		return product ? product.name : productId;
-	}
 
 	function openCreateModal() {
 		setEditingOrder(null);
@@ -182,7 +179,7 @@ function AdminOrdersContent() {
 				const error = await res.json();
 				notify(error.error || "Failed to save order");
 			}
-		} catch (error) {
+		} catch {
 			notify("Error saving order");
 		}
 	}
@@ -201,7 +198,7 @@ function AdminOrdersContent() {
 			} else {
 				notify("Failed to update order status");
 			}
-		} catch (error) {
+		} catch {
 			notify("Error updating order status");
 		}
 	}
@@ -220,7 +217,7 @@ function AdminOrdersContent() {
 			} else {
 				notify("Failed to delete order");
 			}
-		} catch (error) {
+		} catch {
 			notify("Error deleting order");
 		}
 	}
