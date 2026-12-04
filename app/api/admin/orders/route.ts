@@ -1,5 +1,5 @@
 import { requireAdmin } from "../_guard";
-import { listOrders, createOrder } from "@/lib/db/orders";
+import { listOrders, createOrder, priceOrderItems } from "@/lib/db/orders";
 import { NextRequest, NextResponse } from "next/server";
 import { Order } from "@/lib/types";
 
@@ -33,23 +33,14 @@ export async function POST(req: NextRequest) {
 	const guard = await requireAdmin();
 	if (guard) return guard;
 
-		const body = await req.json();
-		if (!body?.shopId || !body?.items || !Array.isArray(body.items) || body.items.length === 0) {
-			return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
+		const body = await req.json().catch(() => null);
+		if (typeof body?.shopId !== "string" || !body.shopId) {
+			return NextResponse.json({ error: "Pick a shop for the order" }, { status: 400 });
 		}
+		const priced = await priceOrderItems(body.items);
+		if ("error" in priced) return NextResponse.json({ error: priced.error }, { status: 400 });
 
-		// Calculate total
-		const total = body.items.reduce((sum: number, item: any) => sum + (item.price * item.qty), 0);
-
-		const order: Omit<Order, "id" | "createdAt" | "status"> = {
-			shopId: String(body.shopId),
-			items: body.items.map((item: any) => ({
-				productId: String(item.productId),
-				qty: Number(item.qty),
-				price: Number(item.price),
-			})),
-			total: total,
-		};
+		const order: Omit<Order, "id" | "createdAt" | "status"> = { shopId: body.shopId, items: priced.items, total: priced.total };
 
 		const created = await createOrder(order);
 		return Response.json(created, { status: 201 });

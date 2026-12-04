@@ -20,8 +20,8 @@ export default function Header() {
 	const [isAdmin, setIsAdmin] = useState(false);
 
 	useEffect(() => {
-		const role = getCookie("role");
-		setIsAdmin(role === "admin");
+		// "jmd_ui" is a display-only hint set at login (the real session cookie is HttpOnly).
+		setIsAdmin(getCookie("jmd_ui") === "admin");
 	}, [pathname]);
 
 	return (

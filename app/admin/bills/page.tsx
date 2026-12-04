@@ -1,636 +1,1061 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { ReactNode, useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { AnimatePresence, motion } from "framer-motion";
 import { Product, Shop } from "@/lib/types";
 import BillPreview from "@/components/BillPreview";
-import { motion } from "framer-motion";
+import AccessDenied from "@/components/admin/AccessDenied";
+import SearchCombobox from "@/components/bills/SearchCombobox";
+import BillItemsEditor, { DraftItem } from "@/components/bills/BillItemsEditor";
+import { useToast } from "@/components/microcopy/Toast";
+import { useInvoicePdf } from "@/components/bills/useInvoicePdf";
+import { AddCustomerModal, AddProductModal } from "@/components/bills/QuickAddModals";
+import DiscountEditor from "@/components/bills/DiscountEditor";
+import {
+	DEFAULT_GST_RATE,
+	Discount,
+	NO_DISCOUNT,
+	GST_PRESETS,
+	amountInWords,
+	computeTotals,
+	formatINR,
+	generateBillNumber,
+	lineAmount,
+} from "@/lib/billing";
 
-interface BillItem {
-	productId: string;
-	productName: string;
-	hsnCode: string;
-	qty: number;
-	rate: number;
-	amount: number;
-}
+/* ------------------------------------------------------------------ */
+/* State                                                               */
+/* ------------------------------------------------------------------ */
 
-interface BillData {
+type Customer = { name: string; phone: string; address: string; gst: string };
+
+type FormState = {
+	ready: boolean;
+	restored: boolean;
 	billNumber: string;
 	billDate: string;
-	customerName: string;
-	customerAddress: string;
-	customerPhone: string;
-	customerGST?: string;
-	items: BillItem[];
-	subtotal: number;
+	customer: Customer;
+	linkedShop: { id: string; name: string } | null;
+	items: DraftItem[];
 	gstRate: number;
-	gstAmount: number;
-	total: number;
+	discount: Discount;
+	savedId: string | null;
+	savedSnapshot: string | null;
+};
+
+type Action =
+	| { type: "init"; draft: FormState | null; billNumber: string; billDate: string }
+	| { type: "meta"; patch: Partial<Pick<FormState, "billNumber" | "billDate">> }
+	| { type: "customer"; patch: Partial<Customer> }
+	| { type: "linkShop"; shop: Shop }
+	| { type: "unlinkShop" }
+	| { type: "addProduct"; product: Product; key: string }
+	| { type: "addCustom"; name: string; key: string }
+	| { type: "updateItem"; key: string; patch: Partial<DraftItem> }
+	| { type: "removeItem"; key: string }
+	| { type: "gst"; rate: number }
+	| { type: "discount"; discount: Discount }
+	| { type: "saved"; id: string; snapshot: string; billNumber: string }
+	| { type: "dismissRestored" }
+	| { type: "reset"; billNumber: string; billDate: string };
+
+const DRAFT_KEY = "jmd-bill-draft-v1";
+const EMPTY_CUSTOMER: Customer = { name: "", phone: "", address: "", gst: "" };
+
+const newKey = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+const today = () => {
+	const d = new Date();
+	return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
+
+function blankState(billNumber: string, billDate: string): FormState {
+	return {
+		ready: true,
+		restored: false,
+		billNumber,
+		billDate,
+		customer: EMPTY_CUSTOMER,
+		linkedShop: null,
+		items: [],
+		gstRate: DEFAULT_GST_RATE,
+		discount: NO_DISCOUNT,
+		savedId: null,
+		savedSnapshot: null,
+	};
 }
+
+function reducer(state: FormState, action: Action): FormState {
+	switch (action.type) {
+		case "init":
+			return action.draft
+				? { ...action.draft, discount: action.draft.discount ?? NO_DISCOUNT, ready: true, restored: true }
+				: blankState(action.billNumber, action.billDate);
+		case "meta":
+			return { ...state, ...action.patch };
+		case "customer":
+			return { ...state, customer: { ...state.customer, ...action.patch } };
+		case "linkShop":
+			return {
+				...state,
+				linkedShop: { id: action.shop.id, name: action.shop.name },
+				customer: {
+					name: action.shop.name,
+					phone: action.shop.phone || "",
+					address: action.shop.address || "",
+					gst: action.shop.gst_number || "",
+				},
+			};
+		case "unlinkShop":
+			return { ...state, linkedShop: null, customer: EMPTY_CUSTOMER };
+		case "addProduct": {
+			const p = action.product;
+			const existing = state.items.find((i) => !i.custom && i.productId === p.id);
+			if (existing) {
+				return {
+					...state,
+					items: state.items.map((i) => (i.key === existing.key ? { ...i, qty: (i.qty || 0) + 1 } : i)),
+				};
+			}
+			const item: DraftItem = {
+				key: action.key,
+				productId: p.id,
+				productName: p.pack_size ? `${p.name} (${p.pack_size})` : p.name,
+				hsnCode: p.hsn_code || "N/A",
+				qty: Math.max(1, p.min_order_qty || 1),
+				rate: p.wholesale_price,
+				amount: 0,
+				stock: p.stock,
+			};
+			return { ...state, items: [...state.items, item] };
+		}
+		case "addCustom":
+			return {
+				...state,
+				items: [
+					...state.items,
+					{ key: action.key, productId: "", productName: action.name, hsnCode: "N/A", qty: 1, rate: 0, amount: 0, custom: true },
+				],
+			};
+		case "updateItem":
+			return { ...state, items: state.items.map((i) => (i.key === action.key ? { ...i, ...action.patch } : i)) };
+		case "removeItem":
+			return { ...state, items: state.items.filter((i) => i.key !== action.key) };
+		case "discount":
+			return { ...state, discount: action.discount };
+		case "gst":
+			return { ...state, gstRate: action.rate };
+		case "saved":
+			return { ...state, savedId: action.id, savedSnapshot: action.snapshot, billNumber: action.billNumber };
+		case "dismissRestored":
+			return { ...state, restored: false };
+		case "reset":
+			return blankState(action.billNumber, action.billDate);
+	}
+}
+
+function toPayload(s: FormState) {
+	return {
+		billNumber: s.billNumber.trim(),
+		billDate: s.billDate,
+		customerName: s.customer.name.trim(),
+		customerPhone: s.customer.phone.trim(),
+		customerAddress: s.customer.address.trim(),
+		customerGST: s.customer.gst.trim(),
+		gstRate: s.gstRate,
+		discountType: s.discount.type,
+		discountValue: s.discount.value,
+		items: s.items.map((i) => ({
+			productId: i.productId,
+			productName: i.productName.trim(),
+			hsnCode: i.hsnCode.trim() || "N/A",
+			qty: i.qty,
+			rate: i.rate,
+			amount: lineAmount(i.qty, i.rate),
+		})),
+	};
+}
+
+type SaveState = "idle" | "saving" | "saved" | "error";
+
+/* ------------------------------------------------------------------ */
+/* Page                                                                */
+/* ------------------------------------------------------------------ */
 
 export default function BillGeneratorPage() {
 	const router = useRouter();
-	const [products, setProducts] = useState<Product[]>([]);
-	const [shops, setShops] = useState<Shop[]>([]);
-	const [selectedShop, setSelectedShop] = useState<string>("");
-	const [selectedProduct, setSelectedProduct] = useState<string>("");
-	const [billItems, setBillItems] = useState<BillItem[]>([]);
-	const [billData, setBillData] = useState<BillData>({
-		billNumber: "",
-		billDate: new Date().toISOString().split("T")[0],
-		customerName: "",
-		customerAddress: "",
-		customerPhone: "",
-		customerGST: "",
-		items: [],
-		subtotal: 0,
-		gstRate: 18,
-		gstAmount: 0,
-		total: 0,
-	});
-	const [showPreview, setShowPreview] = useState(false);
+	const { notify } = useToast();
+	const [state, dispatch] = useReducer(reducer, null, () => ({ ...blankState("", ""), ready: false }));
+	const [view, setView] = useState<"edit" | "preview">("edit");
+	const [saveState, setSaveState] = useState<SaveState>("idle");
+	const [showErrors, setShowErrors] = useState(false);
+	const [unauthorized, setUnauthorized] = useState(false);
+	const productInputRef = useRef<HTMLInputElement>(null);
+	const [highlightKey, setHighlightKey] = useState<string | null>(null);
+	const [quickAdd, setQuickAdd] = useState<{ type: "customer" | "product"; query: string } | null>(null);
 
+	/** Opens the "add new customer / product" pop-up from a search box's footer. */
+	const openQuickAdd = (type: "customer" | "product", query: string, closeList: () => void) => {
+		closeList();
+		(document.activeElement as HTMLElement | null)?.blur();
+		setQuickAdd({ type, query });
+	};
+
+	// After adding an item, bring it into view and flash it so it's obvious what changed.
 	useEffect(() => {
-		fetchProducts();
-		fetchShops();
-		generateBillNumber();
+		if (!highlightKey) return;
+		const row = document.querySelector<HTMLElement>(`[data-item-key="${highlightKey}"]`);
+		row?.scrollIntoView({ behavior: "smooth", block: "center" });
+		const t = setTimeout(() => setHighlightKey(null), 1800);
+		return () => clearTimeout(t);
+	}, [highlightKey]);
+
+	const addProduct = (product: Product) => {
+		const existing = state.items.find((i) => !i.custom && i.productId === product.id);
+		const key = existing?.key ?? newKey();
+		dispatch({ type: "addProduct", product, key });
+		setHighlightKey(key);
+		notify(existing ? `${product.name}: qty now ${existing.qty + 1}` : `Added ${product.name}`);
+	};
+
+	const addCustomItem = (name: string) => {
+		const key = newKey();
+		dispatch({ type: "addCustom", name, key });
+		setHighlightKey(key);
+	};
+
+	const openProductSearch = () => {
+		const input = productInputRef.current;
+		if (!input) return;
+		input.blur(); // re-focusing re-opens the list even if it was just closed
+		input.focus();
+	};
+
+	// Restore an unfinished bill (or start a fresh one) once we're in the browser.
+	useEffect(() => {
+		let draft: FormState | null = null;
+		try {
+			const raw = localStorage.getItem(DRAFT_KEY);
+			const parsed = raw ? (JSON.parse(raw) as FormState) : null;
+			if (parsed && Array.isArray(parsed.items) && (parsed.items.length > 0 || parsed.customer?.name)) draft = parsed;
+		} catch {
+			/* ignore a corrupt draft */
+		}
+		dispatch({ type: "init", draft, billNumber: generateBillNumber(), billDate: today() });
 	}, []);
 
+	// Autosave the draft so a refresh or a dropped connection never loses work.
 	useEffect(() => {
-		calculateTotals();
-	}, [billItems, billData.gstRate]);
-
-	const fetchProducts = async () => {
+		if (!state.ready) return;
 		try {
-			const res = await fetch("/api/products");
-			const data = await res.json();
-			setProducts(data.items || data || []);
-		} catch (error) {
-			console.error("Failed to fetch products:", error);
+			localStorage.setItem(DRAFT_KEY, JSON.stringify(state));
+		} catch {
+			/* storage full or disabled */
 		}
-	};
+	}, [state]);
 
-	const fetchShops = async () => {
-		try {
-			const res = await fetch("/api/admin/shops");
-			if (res.ok) {
-				const data = await res.json();
-				setShops(data.items || data || []);
-			}
-		} catch (error) {
-			console.error("Failed to fetch shops:", error);
-		}
-	};
+	// Admin check (the APIs reject non-admins; show a clear message instead of empty pickers).
+	useEffect(() => {
+		fetch("/api/admin/shops?pageSize=10")
+			.then((res) => setUnauthorized(res.status === 401))
+			.catch(() => {});
+	}, []);
 
-	const handleShopSelect = (shopId: string) => {
-		const shop = shops.find((s) => s.id === shopId);
-		if (shop) {
-			setSelectedShop(shopId);
-			setBillData({
-				...billData,
-				customerName: shop.name,
-				customerAddress: shop.address,
-				customerPhone: shop.phone,
-				customerGST: shop.gst_number || "",
-			});
-		}
-	};
+	const totals = useMemo(() => computeTotals(state.items, state.gstRate, state.discount), [state.items, state.gstRate, state.discount]);
+	const payload = useMemo(() => toPayload(state), [state]);
+	const snapshot = useMemo(() => JSON.stringify(payload), [payload]);
+	const isDirty = snapshot !== state.savedSnapshot;
+	const totalQty = state.items.reduce((s, i) => s + (i.qty || 0), 0);
 
-	const generateBillNumber = () => {
-		const date = new Date();
-		const year = date.getFullYear();
-		const month = String(date.getMonth() + 1).padStart(2, "0");
-		const random = Math.floor(Math.random() * 10000).toString().padStart(4, "0");
-		setBillData((prev) => ({
-			...prev,
-			billNumber: `BILL-${year}${month}-${random}`,
-		}));
-	};
-
-	const addItem = () => {
-		if (!selectedProduct) return;
-
-		const product = products.find((p) => p.id === selectedProduct);
-		if (!product) return;
-
-		const newItem: BillItem = {
-			productId: product.id,
-			productName: product.name,
-			hsnCode: product.hsn_code || "N/A",
-			qty: 1,
-			rate: product.wholesale_price,
-			amount: product.wholesale_price,
+	const errors = useMemo(() => {
+		const c = state.customer;
+		return {
+			name: !c.name.trim() ? "Enter the customer or shop name" : "",
+			phone: c.phone.replace(/\D/g, "").length < 10 ? "Enter a valid phone number" : "",
+			address: !c.address.trim() ? "Enter the address" : "",
+			billNumber: !state.billNumber.trim() ? "Bill number is required" : "",
+			items:
+				state.items.length === 0
+					? "Add at least one item"
+					: state.items.some((i) => !(i.qty > 0) || !i.productName.trim())
+						? "Check item names and quantities"
+						: "",
 		};
+	}, [state.customer, state.billNumber, state.items]);
+	const customerDone = !errors.name && !errors.phone && !errors.address;
+	const itemsDone = !errors.items;
+	const isValid = customerDone && itemsDone && !errors.billNumber;
 
-		setBillItems([...billItems, newItem]);
-		setSelectedProduct("");
-	};
+	/* ---------------- data loaders for the pickers ---------------- */
 
-	const updateItem = (index: number, field: keyof BillItem, value: number | string) => {
-		const updated = [...billItems];
-		updated[index] = { ...updated[index], [field]: value };
-		if (field === "qty" || field === "rate") {
-			updated[index].amount = Number(updated[index].qty) * Number(updated[index].rate);
+	const fetchShops = useCallback(async (q: string, signal: AbortSignal): Promise<Shop[]> => {
+		const params = new URLSearchParams({ pageSize: "10" });
+		if (q) params.set("search", q);
+		const res = await fetch(`/api/admin/shops?${params}`, { signal });
+		if (res.status === 401) setUnauthorized(true);
+		if (!res.ok) throw new Error("Failed to load shops");
+		return (await res.json()).items ?? [];
+	}, []);
+
+	const fetchProducts = useCallback(async (q: string, signal: AbortSignal): Promise<Product[]> => {
+		const params = new URLSearchParams({ pageSize: "20", lite: "1" });
+		if (q) params.set("search", q);
+		const res = await fetch(`/api/admin/products?${params}`, { signal });
+		if (res.status === 401) setUnauthorized(true);
+		if (!res.ok) throw new Error("Failed to load products");
+		return (await res.json()).items ?? [];
+	}, []);
+
+	/* ---------------- save / preview ---------------- */
+
+	const saveBill = useCallback(async () => {
+		setSaveState("saving");
+		let body = payload;
+		try {
+			const send = (b: typeof payload) =>
+				fetch(state.savedId ? `/api/admin/bills/${state.savedId}` : "/api/admin/bills", {
+					method: state.savedId ? "PUT" : "POST",
+					headers: { "Content-Type": "application/json" },
+					body: JSON.stringify(b),
+				});
+
+			let res = await send(body);
+
+			// A new bill whose auto-generated number is taken: pick a fresh number and retry once.
+			if (res.status === 409 && !state.savedId) {
+				const fresh = generateBillNumber();
+				notify(`Bill no. ${body.billNumber} was already used, so it is now ${fresh}`);
+				body = { ...body, billNumber: fresh };
+				res = await send(body);
+			}
+
+			if (!res.ok) {
+				const err = await res.json().catch(() => ({}));
+				throw new Error(err.error || "Could not save the bill");
+			}
+			const saved = await res.json();
+			dispatch({ type: "saved", id: saved.id, snapshot: JSON.stringify(body), billNumber: body.billNumber });
+			setSaveState("saved");
+		} catch (e) {
+			setSaveState("error");
+			notify((e as Error).message || "Could not save the bill");
 		}
-		setBillItems(updated);
-	};
+	}, [payload, state.savedId, notify]);
 
-	const removeItem = (index: number) => {
-		setBillItems(billItems.filter((_, i) => i !== index));
-	};
-
-	const calculateTotals = () => {
-		const subtotal = billItems.reduce((sum, item) => sum + item.amount, 0);
-		const gstAmount = (subtotal * billData.gstRate) / 100;
-		const total = subtotal + gstAmount;
-
-		setBillData((prev) => ({
-			...prev,
-			items: billItems,
-			subtotal,
-			gstAmount,
-			total,
-		}));
-	};
-
-	const handlePreview = async () => {
-		if (!billData.customerName || billItems.length === 0) {
-			alert("Please fill customer details and add at least one item");
+	const goToPreview = () => {
+		if (!isValid) {
+			setShowErrors(true);
+			notify(errors.items && customerDone ? errors.items : "Please complete the highlighted fields");
+			requestAnimationFrame(() => {
+				const el = document.querySelector<HTMLElement>("[aria-invalid='true']");
+				el?.scrollIntoView({ behavior: "smooth", block: "center" });
+				el?.focus({ preventScroll: true });
+			});
 			return;
 		}
-		
-		// Save bill to database
-		try {
-			const response = await fetch("/api/admin/bills", {
-				method: "POST",
-				headers: { "Content-Type": "application/json" },
-				body: JSON.stringify({
-					...billData,
-					items: billItems,
-				}),
-			});
-
-			if (!response.ok) {
-				const error = await response.json();
-				if (error.error?.includes("already exists")) {
-					// Bill number exists, but still show preview
-					console.warn("Bill number already exists, showing preview anyway");
-				} else {
-					throw new Error(error.error || "Failed to save bill");
-				}
-			}
-		} catch (error) {
-			console.error("Error saving bill:", error);
-			// Still show preview even if save fails
-		}
-		
-		setShowPreview(true);
+		setView("preview");
+		window.scrollTo({ top: 0, behavior: "smooth" });
+		if (isDirty) void saveBill();
+		else setSaveState("saved");
 	};
 
-	const handlePrint = () => {
+	const startNewBill = () => {
+		if (state.items.length > 0 && !state.savedId && !window.confirm("Discard this unsaved bill and start a new one?")) return;
+		localStorage.removeItem(DRAFT_KEY);
+		dispatch({ type: "reset", billNumber: generateBillNumber(), billDate: today() });
+		setShowErrors(false);
+		setSaveState("idle");
+		setView("edit");
+		window.scrollTo({ top: 0, behavior: "smooth" });
+	};
+
+	const printBill = () => {
+		const prev = document.title;
+		document.title = `Invoice ${state.billNumber} - ${state.customer.name}`; // becomes the PDF file name
+		window.addEventListener("afterprint", () => (document.title = prev), { once: true });
 		window.print();
 	};
 
-	const handleDownloadPDF = () => {
-		// Use browser's print to PDF functionality
-		window.print();
-	};
+	/* ---------------- render ---------------- */
 
-	const handleWhatsAppShare = () => {
-		if (!billData.customerPhone) return;
-		const phone = billData.customerPhone.replace(/[^0-9]/g, "");
-		const message = encodeURIComponent(
-			`Hello! Please find the invoice details:\n\n` +
-			`Bill No: ${billData.billNumber}\n` +
-			`Date: ${new Date(billData.billDate).toLocaleDateString("en-IN")}\n` +
-			`Total Amount: ₹${billData.total.toFixed(2)}\n\n` +
-			`Please print the bill from the preview and share it with us. Thank you!`
-		);
-		window.open(`https://wa.me/${phone}?text=${message}`, "_blank");
-	};
+	const billData = useMemo(() => ({ ...payload, customerGST: payload.customerGST || undefined, ...totals }), [payload, totals]);
+	const invoicePdf = useInvoicePdf(view === "preview" ? billData : null, notify);
+
+	if (unauthorized) return <AccessDenied />;
 
 	return (
-		<div className="max-w-wrap container-px py-12">
-			<div className="mb-8 flex items-center justify-between">
-				<div className="flex items-center gap-4">
+		<div className="min-h-screen bg-gradient-to-b from-slate-50 to-white pb-32 lg:pb-16">
+			<div className="max-w-wrap container-px pt-6 sm:pt-8">
+				{/* Page header */}
+				<div className="mb-6 flex flex-wrap items-center gap-3 sm:mb-8">
 					<button
-						onClick={() => router.back()}
-						className="rounded-lg p-2 text-[--color-muted] transition-colors hover:bg-[--surface-2]"
-						aria-label="Go back"
+						type="button"
+						onClick={() => (view === "preview" ? setView("edit") : router.push("/admin"))}
+						className="flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:bg-slate-50 hover:text-slate-900"
+						aria-label={view === "preview" ? "Back to editing" : "Back to admin"}
 					>
-						<svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-							<path strokeLinecap="round" strokeLinejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+						<svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
+							<path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
 						</svg>
 					</button>
-					<div>
-						<h1 className="heading-underline text-[--text-h1] font-semibold tracking-wide text-[--color-darktext]">Bill Generator</h1>
-						<p className="mt-2 text-[--color-muted]">Create professional invoices with GST calculations.</p>
+					<div className="min-w-0 flex-1">
+						<h1 className="font-bold tracking-tight text-slate-900" style={{ fontSize: "clamp(1.5rem, 2.5vw + 0.75rem, 2.125rem)", lineHeight: 1.15 }}>
+							{view === "edit" ? "New bill" : "Bill preview"}
+						</h1>
+						<p className="mt-0.5 text-sm text-slate-500 sm:text-base">
+							{view === "edit" ? "Pick a customer, add items, then preview, print or share." : "Send the PDF on WhatsApp, download it, or print it."}
+						</p>
 					</div>
+					<Link
+						href="/admin/bills/list"
+						className="hidden h-11 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 sm:inline-flex"
+					>
+						<svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
+							<path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h10" />
+						</svg>
+						All bills
+					</Link>
 				</div>
-			</div>
 
-			{!showPreview ? (
-				<div className="grid gap-8 lg:grid-cols-3">
-					{/* Form Section */}
-					<div className="lg:col-span-2 space-y-6">
-						{/* Bill Details */}
-						<motion.div
-							initial={{ opacity: 0, y: 20 }}
-							animate={{ opacity: 1, y: 0 }}
-							transition={{ duration: 0.4, delay: 0.1 }}
-							className="card p-6 shadow-xl-enhanced"
-						>
-							<div className="flex items-center gap-3 mb-6">
-								<div className="p-2 bg-[--color-primary]/10 rounded-lg">
-									<svg className="w-6 h-6 text-[--color-primary]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-										<path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-									</svg>
-								</div>
-								<h2 className="font-bold text-xl text-black">Bill Details</h2>
-							</div>
-							<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-								<div>
-									<label className="block text-sm font-semibold text-black mb-2 flex items-center gap-2">
-										<svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-											<path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14" />
-										</svg>
-										Bill Number
-									</label>
-									<input
-										type="text"
-										value={billData.billNumber}
-										onChange={(e) => setBillData({ ...billData, billNumber: e.target.value })}
-										className="w-full rounded-xl border-2 border-black bg-white px-4 py-3 text-black focus:outline-none focus:ring-4 focus:ring-black/20 transition-all hover:border-[--color-primary]/50"
-									/>
-								</div>
-								<div>
-									<label className="block text-sm font-semibold text-black mb-2 flex items-center gap-2">
-										<svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-											<path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-										</svg>
-										Bill Date
-									</label>
-									<input
-										type="date"
-										value={billData.billDate}
-										onChange={(e) => setBillData({ ...billData, billDate: e.target.value })}
-										className="w-full rounded-xl border-2 border-black bg-white px-4 py-3 text-black focus:outline-none focus:ring-4 focus:ring-black/20 transition-all hover:border-[--color-primary]/50"
-									/>
-								</div>
-							</div>
-						</motion.div>
-
-						{/* Customer Details */}
-						<motion.div
-							initial={{ opacity: 0, y: 20 }}
-							animate={{ opacity: 1, y: 0 }}
-							transition={{ duration: 0.4, delay: 0.2 }}
-							className="card p-6 shadow-xl-enhanced"
-						>
-							<div className="flex items-center gap-3 mb-6">
-								<div className="p-2 bg-[--color-primary]/10 rounded-lg">
-									<svg className="w-6 h-6 text-[--color-primary]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-										<path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-									</svg>
-								</div>
-								<h2 className="font-bold text-xl text-black">Customer Details</h2>
-							</div>
-							<div className="space-y-4">
-								<div>
-									<label className="block text-sm font-semibold text-black mb-2 flex items-center gap-2">
-										<svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-											<path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-										</svg>
-										Select Shop (Optional)
-									</label>
-									<select
-										value={selectedShop}
-										onChange={(e) => handleShopSelect(e.target.value)}
-										className="w-full rounded-xl border-2 border-black bg-white px-4 py-3 text-black focus:outline-none focus:ring-4 focus:ring-black/20 transition-all hover:border-[--color-primary]/50"
-									>
-										<option value="">Select a shop to auto-fill details</option>
-										{shops.map((shop) => (
-											<option key={shop.id} value={shop.id}>
-												{shop.name} - {shop.owner_name}
-											</option>
-										))}
-									</select>
-								</div>
-								<div>
-									<label className="block text-sm font-semibold text-black mb-2 flex items-center gap-2">
-										Customer Name <span className="text-red-600">*</span>
-									</label>
-									<input
-										type="text"
-										value={billData.customerName}
-										onChange={(e) => setBillData({ ...billData, customerName: e.target.value })}
-										className="w-full rounded-xl border-2 border-black bg-white px-4 py-3 text-black focus:outline-none focus:ring-4 focus:ring-black/20 transition-all hover:border-[--color-primary]/50"
-										required
-										placeholder="Enter customer name"
-									/>
-								</div>
-								<div>
-									<label className="block text-sm font-semibold text-black mb-2 flex items-center gap-2">
-										Address <span className="text-red-600">*</span>
-									</label>
-									<textarea
-										value={billData.customerAddress}
-										onChange={(e) => setBillData({ ...billData, customerAddress: e.target.value })}
-										rows={3}
-										className="w-full rounded-xl border-2 border-black bg-white px-4 py-3 text-black focus:outline-none focus:ring-4 focus:ring-black/20 resize-none transition-all hover:border-[--color-primary]/50"
-										required
-										placeholder="Enter customer address"
-									/>
-								</div>
-								<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-									<div>
-										<label className="block text-sm font-semibold text-black mb-2 flex items-center gap-2">
-											<svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-												<path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-											</svg>
-											Phone <span className="text-red-600">*</span>
-										</label>
-										<input
-											type="tel"
-											value={billData.customerPhone}
-											onChange={(e) => setBillData({ ...billData, customerPhone: e.target.value })}
-											className="w-full rounded-xl border-2 border-black bg-white px-4 py-3 text-black focus:outline-none focus:ring-4 focus:ring-black/20 transition-all hover:border-[--color-primary]/50"
-											required
-											placeholder="Enter phone number"
-										/>
-									</div>
-									<div>
-										<label className="block text-sm font-semibold text-black mb-2">GST Number (Optional)</label>
-										<input
-											type="text"
-											value={billData.customerGST}
-											onChange={(e) => setBillData({ ...billData, customerGST: e.target.value })}
-											className="w-full rounded-xl border-2 border-black bg-white px-4 py-3 text-black focus:outline-none focus:ring-4 focus:ring-black/20 transition-all hover:border-[--color-primary]/50"
-											placeholder="Enter GST number"
-										/>
-									</div>
-								</div>
-							</div>
-						</motion.div>
-
-						{/* Add Items */}
-						<motion.div
-							initial={{ opacity: 0, y: 20 }}
-							animate={{ opacity: 1, y: 0 }}
-							transition={{ duration: 0.4, delay: 0.3 }}
-							className="card p-6 shadow-xl-enhanced"
-						>
-							<div className="flex items-center gap-3 mb-6">
-								<div className="p-2 bg-[--color-primary]/10 rounded-lg">
-									<svg className="w-6 h-6 text-[--color-primary]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-										<path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-									</svg>
-								</div>
-								<h2 className="font-bold text-xl text-black">Add Items</h2>
-							</div>
-							<div className="flex gap-3">
-								<select
-									value={selectedProduct}
-									onChange={(e) => setSelectedProduct(e.target.value)}
-									className="flex-1 rounded-xl border-2 border-black bg-white px-4 py-3 text-black focus:outline-none focus:ring-4 focus:ring-black/20 transition-all hover:border-[--color-primary]/50"
-								>
-									<option value="">Select Product</option>
-									{products.map((product) => (
-										<option key={product.id} value={product.id}>
-											{product.name} - ₹{product.wholesale_price} ({product.pack_size})
-										</option>
-									))}
-								</select>
-								<button
-									onClick={addItem}
-									className="btn btn-primary px-8 shadow-glow-hover disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
-									disabled={!selectedProduct}
-								>
-									<svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-										<path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-									</svg>
-									Add Item
+				{!state.ready ? (
+					<LoadingSkeleton />
+				) : view === "edit" ? (
+					<>
+						{state.restored && (
+							<div className="mb-5 flex flex-wrap items-center gap-3 rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-900">
+								<span className="flex-1">We restored the bill you were working on earlier.</span>
+								<button type="button" onClick={() => dispatch({ type: "dismissRestored" })} className="font-semibold hover:underline">
+									Keep it
+								</button>
+								<button type="button" onClick={startNewBill} className="font-semibold text-sky-700 hover:underline">
+									Start fresh
 								</button>
 							</div>
-						</motion.div>
+						)}
 
-						{/* Items List */}
-						{billItems.length > 0 && (
-							<motion.div
-								initial={{ opacity: 0, y: 20 }}
-								animate={{ opacity: 1, y: 0 }}
-								transition={{ duration: 0.4, delay: 0.4 }}
-								className="card p-6 shadow-xl-enhanced"
-							>
-								<div className="flex items-center justify-between mb-6">
-									<div className="flex items-center gap-3">
-										<div className="p-2 bg-[--color-primary]/10 rounded-lg">
-											<svg className="w-6 h-6 text-[--color-primary]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-												<path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-											</svg>
+						<div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start xl:grid-cols-[minmax(0,1fr)_24rem]">
+							{/* ------------- Left: the form ------------- */}
+							<div className="space-y-5 sm:space-y-6">
+								{/* Bill no. & date */}
+								<div className="grid grid-cols-1 gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm min-[420px]:grid-cols-2 sm:p-5">
+									<Field label="Bill number" error={showErrors ? errors.billNumber : ""}>
+										<div className="relative">
+											<input
+												value={state.billNumber}
+												onChange={(e) => dispatch({ type: "meta", patch: { billNumber: e.target.value } })}
+												aria-invalid={showErrors && !!errors.billNumber}
+												className={`${inputCls(showErrors && !!errors.billNumber)} pr-11 font-mono tracking-wide`}
+											/>
+											<button
+												type="button"
+												title="Generate a new number"
+												aria-label="Generate a new bill number"
+												onClick={() => dispatch({ type: "meta", patch: { billNumber: generateBillNumber() } })}
+												className="absolute right-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-primary"
+											>
+												<svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
+													<path strokeLinecap="round" strokeLinejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+												</svg>
+											</button>
 										</div>
-										<h2 className="font-bold text-xl text-black">Items ({billItems.length})</h2>
-									</div>
-								</div>
-								<div className="space-y-3">
-									{billItems.map((item, index) => (
-										<motion.div
-											key={index}
-											initial={{ opacity: 0, x: -20 }}
-											animate={{ opacity: 1, x: 0 }}
-											transition={{ duration: 0.3, delay: index * 0.1 }}
-											className="border-2 border-black rounded-xl p-4 bg-gradient-to-br from-white to-gray-50 hover:shadow-lg transition-all"
-										>
-											<div className="flex justify-between items-start mb-3">
-												<div className="flex-1">
-													<p className="font-bold text-lg text-black mb-1">{item.productName}</p>
-													<p className="text-xs text-black/70 flex items-center gap-1">
-														<svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-															<path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14" />
-														</svg>
-														HSN: {item.hsnCode}
-													</p>
-												</div>
-												<button
-													onClick={() => removeItem(index)}
-													className="p-2 text-red-600 hover:text-red-800 hover:bg-red-50 rounded-lg transition-all"
-													aria-label="Remove item"
-												>
-													<svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-														<path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-													</svg>
-												</button>
-											</div>
-											<div className="grid grid-cols-3 gap-3">
-												<div>
-													<label className="block text-xs font-semibold text-black mb-1">Quantity</label>
-													<input
-														type="number"
-														min="1"
-														value={item.qty}
-														onChange={(e) => updateItem(index, "qty", Number(e.target.value))}
-														className="w-full rounded-lg border-2 border-black bg-white px-3 py-2 text-sm font-semibold text-black focus:outline-none focus:ring-2 focus:ring-[--color-primary] transition-all"
-													/>
-												</div>
-												<div>
-													<label className="block text-xs font-semibold text-black mb-1">Rate (₹)</label>
-													<input
-														type="number"
-														min="0"
-														step="0.01"
-														value={item.rate}
-														onChange={(e) => updateItem(index, "rate", Number(e.target.value))}
-														className="w-full rounded-lg border-2 border-black bg-white px-3 py-2 text-sm font-semibold text-black focus:outline-none focus:ring-2 focus:ring-[--color-primary] transition-all"
-													/>
-												</div>
-												<div>
-													<label className="block text-xs font-semibold text-black mb-1">Amount</label>
-													<div className="w-full rounded-lg border-2 border-black bg-gradient-to-br from-[--color-primary]/10 to-[--color-primary]/5 px-3 py-2 text-sm font-bold text-black">
-														₹{item.amount.toFixed(2)}
-													</div>
-												</div>
-											</div>
-										</motion.div>
-									))}
-								</div>
-							</motion.div>
-						)}
-
-					</div>
-
-					{/* Summary Sidebar */}
-					<div className="lg:col-span-1 space-y-6">
-						{/* GST & Totals */}
-						{billItems.length > 0 && (
-							<motion.div
-								initial={{ opacity: 0, x: 20 }}
-								animate={{ opacity: 1, x: 0 }}
-								transition={{ duration: 0.4, delay: 0.3 }}
-								className="card p-6 shadow-xl-enhanced sticky top-6"
-							>
-								<div className="flex items-center gap-3 mb-6">
-									<div className="p-2 bg-gradient-to-br from-[--color-primary] to-[--color-primary-light] rounded-lg">
-										<svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-											<path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 7h6m0 10v-5m-6 5v-5m6 5h-3m-3 0h3m-3-10h3m-3 0H9m0 0V7m0 10v-5" />
-										</svg>
-									</div>
-									<h2 className="font-bold text-xl text-black">Tax & Totals</h2>
-								</div>
-								<div className="space-y-4">
-									<div className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
-										<span className="text-black font-medium">Subtotal:</span>
-										<span className="font-bold text-lg text-black">₹{billData.subtotal.toFixed(2)}</span>
-									</div>
-									<div>
-										<label className="block text-sm font-semibold text-black mb-2 flex items-center gap-2">
-											<svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-												<path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 7h6m0 10v-5m-6 5v-5m6 5h-3m-3 0h3m-3-10h3m-3 0H9m0 0V7m0 10v-5" />
-											</svg>
-											GST Rate (%)
-										</label>
+									</Field>
+									<Field label="Bill date">
 										<input
-											type="number"
-											min="0"
-											max="100"
-											value={billData.gstRate}
-											onChange={(e) => setBillData({ ...billData, gstRate: Number(e.target.value) })}
-											className="w-full rounded-xl border-2 border-black bg-white px-4 py-3 text-black font-semibold focus:outline-none focus:ring-4 focus:ring-black/20 transition-all hover:border-[--color-primary]/50"
+											type="date"
+											value={state.billDate}
+											onChange={(e) => dispatch({ type: "meta", patch: { billDate: e.target.value } })}
+											className={inputCls(false)}
 										/>
-									</div>
-									<div className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
-										<span className="text-black font-medium">GST Amount:</span>
-										<span className="font-bold text-lg text-black">₹{billData.gstAmount.toFixed(2)}</span>
-									</div>
-									<div className="flex justify-between items-center pt-4 border-t-4 border-black bg-gradient-to-br from-[--color-primary]/10 to-[--color-primary-light]/10 p-4 rounded-xl">
-										<span className="font-bold text-xl text-black">Total:</span>
-										<span className="font-bold text-2xl text-[--color-primary]">₹{billData.total.toFixed(2)}</span>
-									</div>
+									</Field>
 								</div>
-							</motion.div>
-						)}
 
-						{/* Quick Stats */}
-						<motion.div
-							initial={{ opacity: 0, x: 20 }}
-							animate={{ opacity: 1, x: 0 }}
-							transition={{ duration: 0.4, delay: 0.4 }}
-							className="card p-6 shadow-xl-enhanced"
-						>
-							<h3 className="font-bold text-lg text-black mb-4">Quick Stats</h3>
-							<div className="space-y-3">
-								<div className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
-									<span className="text-sm text-black/70">Items Added:</span>
-									<span className="font-bold text-black">{billItems.length}</span>
-								</div>
-								<div className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
-									<span className="text-sm text-black/70">Customer:</span>
-									<span className="font-semibold text-black">{billData.customerName || "Not set"}</span>
-								</div>
+								{/* Step 1: customer */}
+								<Section step={1} title="Customer" hint="Search a saved shop, or type the details." done={customerDone}>
+									{state.linkedShop ? (
+										<div className="mb-4 flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5">
+											<Avatar name={state.linkedShop.name} />
+											<div className="min-w-0 flex-1">
+												<p className="truncate text-sm font-semibold text-emerald-900">{state.linkedShop.name}</p>
+												<p className="text-xs text-emerald-700">Details filled from saved shop</p>
+											</div>
+											<button
+												type="button"
+												onClick={() => dispatch({ type: "unlinkShop" })}
+												className="rounded-lg px-2.5 py-1.5 text-sm font-semibold text-emerald-800 transition hover:bg-emerald-100"
+											>
+												Change
+											</button>
+										</div>
+									) : (
+										<div className="mb-4">
+											<SearchCombobox<Shop>
+												label="Search saved shops"
+												placeholder="Search shop by name, owner or phone…"
+												fetchItems={fetchShops}
+												getKey={(s) => s.id}
+												emptyText="No saved customer found with that name or number."
+onSelect={(shop) => dispatch({ type: "linkShop", shop })}
+												footer={(q, close) => (
+													<button
+														type="button"
+														onPointerDown={(e) => e.preventDefault()}
+														onClick={() => openQuickAdd("customer", q, close)}
+														className="flex w-full items-center gap-3 px-4 py-3 text-left transition hover:bg-slate-100"
+													>
+														<span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-lg font-semibold leading-none text-white shadow-sm">+</span>
+														<span className="min-w-0">
+															<span className="block truncate text-sm font-semibold text-primary">{q ? <>Add “{q}” as a new customer</> : "Add new customer"}</span>
+															<span className="block text-xs text-slate-500">Save their details once, pick them on every bill</span>
+														</span>
+													</button>
+												)}
+												icon={
+													<svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
+														<path strokeLinecap="round" strokeLinejoin="round" d="M3 9l1.5-5h15L21 9M3 9v11h18V9M3 9h18M9 20v-6h6v6" />
+													</svg>
+												}
+												renderItem={(s) => (
+													<div className="flex items-center gap-3">
+														<Avatar name={s.name} />
+														<div className="min-w-0 flex-1">
+															<p className="truncate font-semibold text-slate-900">{s.name}</p>
+															<p className="truncate text-xs text-slate-500">
+																{[s.owner_name, s.phone, s.address].filter(Boolean).join(" · ")}
+															</p>
+														</div>
+													</div>
+												)}
+											/>
+										</div>
+									)}
+
+									<div className="grid gap-4 sm:grid-cols-2">
+										<Field label="Customer / shop name" required error={showErrors ? errors.name : ""}>
+											<input
+												value={state.customer.name}
+												onChange={(e) => dispatch({ type: "customer", patch: { name: e.target.value } })}
+												placeholder="e.g. Shree Pharmacy"
+												autoComplete="organization"
+												aria-invalid={showErrors && !!errors.name}
+												className={inputCls(showErrors && !!errors.name)}
+											/>
+										</Field>
+										<Field label="Phone" required error={showErrors ? errors.phone : ""}>
+											<input
+												type="tel"
+												inputMode="tel"
+												value={state.customer.phone}
+												onChange={(e) => dispatch({ type: "customer", patch: { phone: e.target.value } })}
+												placeholder="10-digit mobile number"
+												autoComplete="tel"
+												aria-invalid={showErrors && !!errors.phone}
+												className={inputCls(showErrors && !!errors.phone)}
+											/>
+										</Field>
+										<Field label="Address" required error={showErrors ? errors.address : ""} className="sm:col-span-2">
+											<textarea
+												rows={2}
+												value={state.customer.address}
+												onChange={(e) => dispatch({ type: "customer", patch: { address: e.target.value } })}
+												placeholder="Shop address, town, PIN"
+												autoComplete="street-address"
+												aria-invalid={showErrors && !!errors.address}
+												className={`${inputCls(showErrors && !!errors.address)} h-auto resize-none py-3`}
+											/>
+										</Field>
+										<Field label="GSTIN" hint="Optional">
+											<input
+												value={state.customer.gst}
+												onChange={(e) => dispatch({ type: "customer", patch: { gst: e.target.value.toUpperCase() } })}
+												placeholder="e.g. 10ABCDE1234F1Z5"
+												maxLength={15}
+												className={`${inputCls(false)} font-mono uppercase tracking-wide placeholder:font-sans placeholder:normal-case placeholder:tracking-normal`}
+											/>
+										</Field>
+									</div>
+								</Section>
+
+								{/* Step 2: items */}
+								<Section
+									step={2}
+									title="Items"
+									hint="Tap Add item or search, then tap a product. It appears in the bill below."
+									done={itemsDone}
+									badge={state.items.length > 0 ? `${state.items.length} item${state.items.length > 1 ? "s" : ""} · ${totalQty} qty` : undefined}
+								>
+									<div className="mb-4">
+											<SearchCombobox<Product>
+												trailing={
+													<button
+														type="button"
+														onPointerDown={(e) => e.preventDefault()}
+														onClick={openProductSearch}
+														className="btn btn-primary h-12 min-h-0 shrink-0 px-4 sm:px-5"
+													>
+														<span className="text-xl leading-none">+</span>
+														<span>
+															Add<span className="hidden min-[420px]:inline"> item</span>
+														</span>
+													</button>
+												}
+												inputRef={productInputRef}
+												label="Search products"
+												placeholder="Search product, brand or company…"
+												fetchItems={fetchProducts}
+												getKey={(p) => p.id}
+												emptyText="No product found"
+												onSelect={addProduct}
+												renderItem={(p, active) => {
+													const inBill = state.items.find((i) => !i.custom && i.productId === p.id);
+													return (
+														<div className="flex items-center gap-3">
+															<div className="min-w-0 flex-1">
+																<p className="truncate font-semibold text-slate-900">{p.name}</p>
+																<p className="truncate text-xs text-slate-500">
+																	{[p.brand, p.pack_size, p.hsn_code && `HSN ${p.hsn_code}`].filter(Boolean).join(" · ")}
+																</p>
+															</div>
+															<div className="shrink-0 text-right">
+																<p className="font-semibold tabular-nums text-slate-900">{formatINR(p.wholesale_price)}</p>
+																{inBill ? (
+																	<p className="text-xs font-semibold text-emerald-600">✓ In bill · {inBill.qty}</p>
+																) : (
+																	<StockLabel stock={p.stock} />
+																)}
+															</div>
+															<span
+																aria-hidden
+																className={`flex h-9 shrink-0 items-center gap-1 rounded-lg px-3 text-sm font-semibold transition-colors ${
+																	active ? "bg-primary text-white shadow-sm" : "bg-primary/10 text-primary"
+																}`}
+															>
+																<span className="text-base leading-none">+</span>
+																{inBill ? "1" : "Add"}
+															</span>
+														</div>
+													);
+												}}
+												footer={(q, close) => (
+													<div className="divide-y divide-slate-100">
+														<button
+															type="button"
+															onPointerDown={(e) => e.preventDefault()}
+															onClick={() => openQuickAdd("product", q, close)}
+															className="flex w-full items-center gap-3 px-4 py-3 text-left transition hover:bg-slate-100"
+														>
+															<span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-lg font-semibold leading-none text-white shadow-sm">+</span>
+															<span className="min-w-0">
+																<span className="block truncate text-sm font-semibold text-primary">{q ? <>Add “{q}” as a new product</> : "Add new product"}</span>
+																<span className="block text-xs text-slate-500">Saves it to your catalogue and adds it to this bill</span>
+															</span>
+														</button>
+														<button
+															type="button"
+															onPointerDown={(e) => e.preventDefault()}
+															onClick={() => {
+																close();
+																productInputRef.current?.blur();
+																addCustomItem(q);
+															}}
+															className="flex w-full items-center gap-2 px-4 py-2.5 text-left text-xs font-medium text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
+														>
+															Or add {q ? <>“{q}”</> : "an item"} to this bill only, without saving it
+														</button>
+													</div>
+												)}
+											/>
+									</div>
+
+									<BillItemsEditor
+										items={state.items}
+										showErrors={showErrors}
+										highlightKey={highlightKey}
+										onChange={(key, patch) => dispatch({ type: "updateItem", key, patch })}
+										onRemove={(key) => dispatch({ type: "removeItem", key })}
+									/>
+									{showErrors && errors.items && <p className="mt-2 text-sm font-medium text-red-600">{errors.items}</p>}
+								</Section>
 							</div>
-						</motion.div>
 
-						{/* Actions */}
-						<motion.div
-							initial={{ opacity: 0, x: 20 }}
-							animate={{ opacity: 1, x: 0 }}
-							transition={{ duration: 0.4, delay: 0.5 }}
-							className="sticky bottom-6"
-						>
-							<button
-								onClick={handlePreview}
-								className="btn btn-primary w-full shadow-glow-hover text-lg py-4 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
-								disabled={!billData.customerName || billItems.length === 0}
-							>
-								<svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-									<path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-									<path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-								</svg>
-								Preview Bill
-							</button>
-						</motion.div>
-					</div>
-				</div>
-			) : (
-				<motion.div
-					initial={{ opacity: 0, scale: 0.95 }}
-					animate={{ opacity: 1, scale: 1 }}
-					transition={{ duration: 0.3 }}
-				>
-					<div className="mb-6 flex flex-wrap gap-4">
-						<button
-							onClick={() => setShowPreview(false)}
-							className="btn btn-outline flex items-center gap-2 shadow-md hover:shadow-lg transition-all"
-						>
-							<svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-								<path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-							</svg>
-							Back to Edit
-						</button>
-						<button
-							onClick={handlePrint}
-							className="btn btn-primary flex items-center gap-2 shadow-glow-hover"
-						>
-							<svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-								<path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
-							</svg>
-							Print / Save as PDF
-						</button>
-						<button
-							onClick={handleWhatsAppShare}
-							className="btn btn-primary flex items-center gap-2 shadow-glow-hover disabled:opacity-50 disabled:cursor-not-allowed"
-							disabled={!billData.customerPhone}
-						>
-							<svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-								<path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>
-							</svg>
-							Share via WhatsApp
-						</button>
-					</div>
-					<BillPreview billData={billData} />
-				</motion.div>
-			)}
+							{/* ------------- Right: summary (sticky on laptops) ------------- */}
+							<aside className="lg:sticky lg:top-24">
+								<Section step={3} title="Review & finish" done={isValid}>
+									<dl className="space-y-3 text-sm">
+										<Row label="Customer" value={state.customer.name || <span className="text-slate-400">Not added</span>} />
+										<Row label={`Items (${state.items.length})`} value={<span className="tabular-nums">{totalQty} qty</span>} />
+										<div className="border-t border-dashed border-slate-200" />
+										<Row label="Subtotal" value={<span className="tabular-nums">{formatINR(totals.subtotal)}</span>} />
+									</dl>
+
+									<div className="mt-4">
+										<p className="mb-2 text-sm font-medium text-slate-700">GST rate</p>
+										<div className="flex flex-wrap items-center gap-2">
+											{GST_PRESETS.map((r) => (
+												<button
+													key={r}
+													type="button"
+													onClick={() => dispatch({ type: "gst", rate: r })}
+													aria-pressed={state.gstRate === r}
+													className={`h-10 min-w-14 rounded-xl border px-3 text-sm font-semibold transition ${
+														state.gstRate === r
+															? "border-primary bg-primary text-white shadow-md shadow-primary/25"
+															: "border-slate-300 bg-white text-slate-700 hover:border-primary hover:text-primary"
+													}`}
+												>
+													{r}%
+												</button>
+											))}
+											<label className="relative">
+												<span className="sr-only">Custom GST rate</span>
+												<input
+													type="number"
+													min={0}
+													max={100}
+													step="0.5"
+													inputMode="decimal"
+													value={state.gstRate}
+													onChange={(e) => {
+														const n = Number(e.target.value);
+														dispatch({ type: "gst", rate: Number.isFinite(n) ? Math.min(100, Math.max(0, n)) : 0 });
+													}}
+													className={`h-10 w-20 rounded-xl border bg-white pl-3 pr-6 text-sm font-semibold focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/15 ${
+														(GST_PRESETS as readonly number[]).includes(state.gstRate) ? "border-slate-300 text-slate-500" : "border-primary text-slate-900"
+													}`}
+												/>
+												<span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-sm text-slate-400">%</span>
+											</label>
+										</div>
+									</div>
+
+									<dl className="mt-4 space-y-3 text-sm">
+										<Row label={`GST (${state.gstRate}%)`} value={<span className="tabular-nums">{formatINR(totals.gstAmount)}</span>} />
+										{totals.discountAmount > 0 && (
+											<>
+												<Row label="Total before discount" value={<span className="tabular-nums">{formatINR(totals.grossTotal)}</span>} />
+												<Row
+													label={state.discount.type === "percent" ? `Discount (${state.discount.value}%)` : "Discount"}
+													value={<span className="tabular-nums text-emerald-700">−{formatINR(totals.discountAmount)}</span>}
+												/>
+											</>
+										)}
+									</dl>
+
+									<DiscountEditor
+										discount={state.discount}
+										grossTotal={totals.grossTotal}
+										discountAmount={totals.discountAmount}
+										onChange={(discount) => dispatch({ type: "discount", discount })}
+									/>
+
+									<div className="mt-4 rounded-2xl bg-gradient-to-br from-primary to-secondary p-4 text-white shadow-lg shadow-primary/25">
+										<div className="flex items-baseline justify-between gap-3">
+											<span className="text-sm font-medium text-white/85">Total payable</span>
+											<span className="text-2xl font-bold tabular-nums sm:text-3xl">{formatINR(totals.total)}</span>
+										</div>
+										{totals.discountAmount > 0 && (
+											<p className="mt-1 text-xs font-semibold text-white">
+												<span className="mr-1.5 font-normal text-white/70 line-through">{formatINR(totals.grossTotal)}</span>
+												Customer saves {formatINR(totals.discountAmount)}
+											</p>
+										)}
+										{totals.total > 0 && <p className="mt-1.5 text-xs leading-snug text-white/80">{amountInWords(totals.total)}</p>}
+									</div>
+
+									<div className="mt-4 hidden gap-2 lg:grid">
+										<button type="button" onClick={goToPreview} className="btn btn-primary w-full py-3.5 text-base">
+											<EyeIcon /> Preview &amp; save bill
+										</button>
+										<button
+											type="button"
+											onClick={startNewBill}
+											className="h-11 rounded-xl text-sm font-semibold text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
+										>
+											Start a new bill
+										</button>
+									</div>
+								</Section>
+							</aside>
+						</div>
+
+						{/* Sticky action bar for phones & tablets */}
+						<div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 px-4 pt-3 shadow-[0_-8px_24px_rgba(15,23,42,0.08)] backdrop-blur pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden">
+							<div className="mx-auto flex max-w-3xl items-center gap-3">
+								<div className="min-w-0 flex-1">
+									<p className="text-xs text-slate-500">
+										{state.items.length} item{state.items.length === 1 ? "" : "s"} · incl. GST {state.gstRate}%
+											{totals.discountAmount > 0 && <span className="font-semibold text-emerald-700"> · {formatINR(totals.discountAmount)} off</span>}
+									</p>
+									<p className="text-xl font-bold tabular-nums text-slate-900">{formatINR(totals.total)}</p>
+								</div>
+								<button type="button" onClick={goToPreview} className="btn btn-primary shrink-0 px-5">
+									<EyeIcon /> Preview
+								</button>
+							</div>
+						</div>
+					</>
+				) : (
+					<motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }}>
+						{/* Preview toolbar */}
+						<div className="mb-5 flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:flex-row sm:items-center sm:p-4 print:hidden">
+							<SaveStatus state={saveState} dirty={isDirty} onRetry={saveBill} />
+							<div className="grid grid-cols-2 gap-2 sm:ml-auto sm:flex sm:flex-wrap">
+								<button
+									type="button"
+									onClick={() => invoicePdf.share(billData)}
+									disabled={invoicePdf.busy !== null}
+									className="col-span-2 inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[#25D366] px-5 text-base font-semibold text-white shadow-md shadow-emerald-600/20 transition hover:brightness-95 disabled:opacity-70 sm:order-last sm:h-11 sm:text-sm"
+								>
+									{invoicePdf.busy === "share" ? <Spinner light /> : <WhatsAppIcon />}
+									{invoicePdf.busy === "share" ? "Preparing PDF…" : "Send PDF on WhatsApp"}
+								</button>
+								<button type="button" onClick={() => invoicePdf.download(billData)} disabled={invoicePdf.busy !== null} className={toolbarBtn}>
+									{invoicePdf.busy === "download" ? (
+										<Spinner />
+									) : (
+										<svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
+											<path strokeLinecap="round" strokeLinejoin="round" d="M12 4v11m0 0l-4-4m4 4l4-4M5 19h14" />
+										</svg>
+									)}
+									Download PDF
+								</button>
+								<button type="button" onClick={printBill} className={toolbarBtn}>
+									<svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
+										<path strokeLinecap="round" strokeLinejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+									</svg>
+									Print
+								</button>
+								<button type="button" onClick={() => setView("edit")} className={toolbarBtn}>
+									<svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
+										<path strokeLinecap="round" strokeLinejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+									</svg>
+									Edit
+								</button>
+								<button type="button" onClick={startNewBill} className={toolbarBtn}>
+									<span className="text-lg leading-none">+</span> New bill
+								</button>
+							</div>
+						</div>
+
+						<BillPreview billData={billData} />
+					</motion.div>
+				)}
+			</div>
+
+			<AddCustomerModal
+				open={quickAdd?.type === "customer"}
+				initialQuery={quickAdd?.query ?? ""}
+				onClose={() => setQuickAdd(null)}
+				onCreated={(shop) => {
+					setQuickAdd(null);
+					dispatch({ type: "linkShop", shop });
+					notify(`${shop.name} saved and added to the bill`);
+				}}
+			/>
+			<AddProductModal
+				open={quickAdd?.type === "product"}
+				initialQuery={quickAdd?.query ?? ""}
+				onClose={() => setQuickAdd(null)}
+				onCreated={(product) => {
+					setQuickAdd(null);
+					addProduct(product);
+				}}
+			/>
 		</div>
 	);
 }
 
+/* ------------------------------------------------------------------ */
+/* Small presentational pieces                                         */
+/* ------------------------------------------------------------------ */
+
+const toolbarBtn =
+	"inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50";
+
+function inputCls(invalid: boolean) {
+	return `h-12 w-full rounded-xl border bg-white px-3.5 text-base text-slate-900 shadow-sm transition placeholder:text-slate-400 focus:outline-none focus:ring-4 ${
+		invalid ? "border-red-400 focus:border-red-500 focus:ring-red-500/15" : "border-slate-300 focus:border-primary focus:ring-primary/15"
+	}`;
+}
+
+function Section({
+	step,
+	title,
+	hint,
+	done,
+	badge,
+	children,
+}: {
+	step: number;
+	title: string;
+	hint?: string;
+	done?: boolean;
+	badge?: string;
+	children: ReactNode;
+}) {
+	return (
+		<section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+			<div className="mb-4 flex items-start gap-3 sm:mb-5">
+				<span
+					className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold transition-colors ${
+						done ? "bg-emerald-500 text-white" : "bg-primary/10 text-primary"
+					}`}
+					aria-hidden
+				>
+					{done ? (
+						<svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={3}>
+							<path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+						</svg>
+					) : (
+						step
+					)}
+				</span>
+				<div className="min-w-0 flex-1">
+					<div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+						<h2 className="font-semibold text-slate-900" style={{ fontSize: "1.125rem", lineHeight: 1.4 }}>
+							{title}
+						</h2>
+						{badge && <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-600">{badge}</span>}
+					</div>
+					{hint && <p className="mt-0.5 text-sm text-slate-500">{hint}</p>}
+				</div>
+			</div>
+			{children}
+		</section>
+	);
+}
+
+function Field({
+	label,
+	required,
+	hint,
+	error,
+	className = "",
+	children,
+}: {
+	label: string;
+	required?: boolean;
+	hint?: string;
+	error?: string;
+	className?: string;
+	children: ReactNode;
+}) {
+	return (
+		<label className={`block ${className}`}>
+			<span className="mb-1.5 flex items-center gap-1 text-sm font-medium text-slate-700">
+				{label}
+				{required && <span className="text-red-500">*</span>}
+				{hint && <span className="font-normal text-slate-400">({hint})</span>}
+			</span>
+			{children}
+			{error && <span className="mt-1 block text-xs font-medium text-red-600">{error}</span>}
+		</label>
+	);
+}
+
+function Row({ label, value }: { label: string; value: ReactNode }) {
+	return (
+		<div className="flex items-center justify-between gap-4">
+			<dt className="text-slate-500">{label}</dt>
+			<dd className="truncate text-right font-semibold text-slate-900">{value}</dd>
+		</div>
+	);
+}
+
+function Avatar({ name }: { name: string }) {
+	const initials = name
+		.split(/\s+/)
+		.filter(Boolean)
+		.slice(0, 2)
+		.map((w) => w[0]?.toUpperCase())
+		.join("");
+	return (
+		<span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-primary to-secondary text-xs font-bold text-white">
+			{initials || "?"}
+		</span>
+	);
+}
+
+function StockLabel({ stock }: { stock: number }) {
+	if (!(stock > 0)) return <p className="text-xs font-semibold text-red-600">Out of stock</p>;
+	if (stock < 20) return <p className="text-xs font-semibold text-amber-600">Low stock · {stock}</p>;
+	return <p className="text-xs text-slate-500">In stock · {stock}</p>;
+}
+
+function SaveStatus({ state, dirty, onRetry }: { state: SaveState; dirty: boolean; onRetry: () => void }) {
+	return (
+		<AnimatePresence mode="wait" initial={false}>
+			<motion.div
+				key={state}
+				initial={{ opacity: 0 }}
+				animate={{ opacity: 1 }}
+				exit={{ opacity: 0 }}
+				className="flex items-center gap-2 text-sm font-medium"
+			>
+				{state === "saving" && (
+					<>
+						<span className="h-4 w-4 animate-spin rounded-full border-2 border-slate-300 border-t-primary" />
+						<span className="text-slate-600">Saving bill…</span>
+					</>
+				)}
+				{state === "saved" && !dirty && (
+					<>
+						<span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-500 text-white">
+							<svg className="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={3}>
+								<path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+							</svg>
+						</span>
+						<span className="text-emerald-700">Saved to All bills</span>
+					</>
+				)}
+				{state === "error" && (
+					<>
+						<span className="text-red-600">Not saved.</span>
+						<button type="button" onClick={onRetry} className="font-semibold text-primary hover:underline">
+							Try again
+						</button>
+					</>
+				)}
+			</motion.div>
+		</AnimatePresence>
+	);
+}
+
+function LoadingSkeleton() {
+	return (
+		<div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+			<div className="space-y-5">
+				{[96, 300, 220].map((h, i) => (
+					<div key={i} className="animate-pulse rounded-2xl border border-slate-200 bg-white" style={{ height: h }} />
+				))}
+			</div>
+			<div className="hidden h-96 animate-pulse rounded-2xl border border-slate-200 bg-white lg:block" />
+		</div>
+	);
+}
+
+function Spinner({ light = false }: { light?: boolean }) {
+	return (
+		<span
+			aria-hidden
+			className={`h-4 w-4 animate-spin rounded-full border-2 ${light ? "border-white/40 border-t-white" : "border-slate-300 border-t-primary"}`}
+		/>
+	);
+}
+
+function EyeIcon() {
+	return (
+		<svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
+			<path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+			<path strokeLinecap="round" strokeLinejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+		</svg>
+	);
+}
+
+function WhatsAppIcon() {
+	return (
+		<svg className="h-4 w-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden>
+			<path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z" />
+		</svg>
+	);
+}

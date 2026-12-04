@@ -17,7 +17,11 @@ export async function POST(req: Request) {
 		if (guard) return guard;
 
 		const { searchParams } = new URL(req.url);
-		const action = searchParams.get("action") || "removeAll";
+		// No default: wiping images must be asked for explicitly.
+		const action = searchParams.get("action");
+		if (!action || !["removeAll", "removeBase64", "removeUrls"].includes(action)) {
+			return NextResponse.json({ error: "Pass ?action=removeAll, removeBase64 or removeUrls" }, { status: 400 });
+		}
 
 		const db = await getDb();
 		const collection = db.collection("products");

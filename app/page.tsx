@@ -6,6 +6,9 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import Stats from "@/components/Stats";
 import Testimonials from "@/components/Testimonials";
+import { MAIN_CATEGORIES } from "@/lib/categories";
+
+const CATEGORY_COLORS = ["from-blue-500 to-cyan-500", "from-cyan-500 to-teal-500", "from-teal-500 to-blue-500", "from-blue-600 to-cyan-600"];
 
 export default function Home() {
 	return (
@@ -81,12 +84,7 @@ export default function Home() {
 				>
 					<h2 className="heading-underline text-2xl sm:text-3xl md:text-4xl font-bold text-[--color-darktext] mb-6 sm:mb-8 md:mb-10 text-center lg:text-left">Shop by Category</h2>
 					<div className="grid gap-4 sm:gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
-						{[
-							{ name: "Medical Devices", icon: "🏥", color: "from-blue-500 to-cyan-500" },
-							{ name: "Surgical Items", icon: "⚕️", color: "from-cyan-500 to-teal-500" },
-							{ name: "Pharma", icon: "💊", color: "from-teal-500 to-blue-500" },
-							{ name: "Consumables", icon: "📦", color: "from-blue-600 to-cyan-600" },
-						].map((cat, idx) => (
+						{MAIN_CATEGORIES.map((c, idx) => ({ ...c, color: CATEGORY_COLORS[idx % CATEGORY_COLORS.length] })).map((cat, idx) => (
 							<Link key={cat.name} href={`/shop?category=${encodeURIComponent(cat.name)}`}>
 								<motion.div
 									className="card p-6 sm:p-7 cursor-pointer group h-full flex flex-col hover:border-[--color-primary] transition-all"
@@ -103,7 +101,8 @@ export default function Home() {
 									<h3 className="text-lg sm:text-xl font-bold text-[--color-darktext] group-hover:text-[--color-primary] transition-colors leading-tight mb-2">
 										{cat.name}
 									</h3>
-									<p className="mt-auto text-sm text-[--color-muted] group-hover:text-[--color-primary] transition-colors">Browse products →</p>
+									<p className="text-sm text-slate-500 leading-snug">{cat.blurb}</p>
+									<p className="mt-auto pt-3 text-sm font-semibold text-primary">Browse products →</p>
 								</motion.div>
 							</Link>
 						))}

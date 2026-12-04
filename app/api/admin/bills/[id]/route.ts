@@ -1,5 +1,6 @@
 import { requireAdmin } from "../../_guard";
-import { getBillById, updateBill, deleteBill } from "@/lib/db/bills";
+import { getBillById, getBillByBillNumber, updateBill, deleteBill } from "@/lib/db/bills";
+import { computeTotals, sanitizeDiscount, sanitizeGstRate, sanitizeLines } from "@/lib/billing";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function GET(
@@ -35,18 +36,49 @@ export async function PUT(
 		const { id } = await params;
 		const body = await req.json();
 
-		const updates: any = {};
-		if (body.billNumber !== undefined) updates.billNumber = String(body.billNumber);
+		const existing = await getBillById(id);
+		if (!existing) {
+			return NextResponse.json({ error: "Bill not found" }, { status: 404 });
+		}
+
+		const updates: Record<string, unknown> = {};
+		if (body.billNumber !== undefined) {
+			const billNumber = String(body.billNumber).trim();
+			if (!billNumber) return NextResponse.json({ error: "Bill number is required" }, { status: 400 });
+			if (billNumber !== existing.billNumber && (await getBillByBillNumber(billNumber))) {
+				return NextResponse.json({ error: "Bill number already exists" }, { status: 409 });
+			}
+			updates.billNumber = billNumber;
+		}
 		if (body.billDate !== undefined) updates.billDate = String(body.billDate);
 		if (body.customerName !== undefined) updates.customerName = String(body.customerName);
 		if (body.customerAddress !== undefined) updates.customerAddress = String(body.customerAddress);
 		if (body.customerPhone !== undefined) updates.customerPhone = String(body.customerPhone);
 		if (body.customerGST !== undefined) updates.customerGST = String(body.customerGST);
-		if (body.items !== undefined) updates.items = Array.isArray(body.items) ? body.items : [];
-		if (body.subtotal !== undefined) updates.subtotal = Number(body.subtotal);
-		if (body.gstRate !== undefined) updates.gstRate = Number(body.gstRate);
-		if (body.gstAmount !== undefined) updates.gstAmount = Number(body.gstAmount);
-		if (body.total !== undefined) updates.total = Number(body.total);
+
+		// Totals are always derived from the stored or updated items, never taken from the request.
+		if (body.items !== undefined || body.gstRate !== undefined || body.discountType !== undefined || body.discountValue !== undefined) {
+			const items = body.items !== undefined ? sanitizeLines(body.items) : existing.items;
+			if (items.length === 0) {
+				return NextResponse.json({ error: "A bill needs at least one item" }, { status: 400 });
+			}
+			const gstRate = body.gstRate !== undefined ? sanitizeGstRate(body.gstRate) : existing.gstRate;
+			const discount =
+				body.discountValue !== undefined || body.discountType !== undefined
+					? sanitizeDiscount(body.discountType ?? existing.discountType, body.discountValue ?? existing.discountValue)
+					: sanitizeDiscount(existing.discountType, existing.discountValue);
+			const { subtotal, gstAmount, discountAmount, total } = computeTotals(items, gstRate, discount);
+			Object.assign(updates, {
+				items,
+				gstRate,
+				subtotal,
+				gstAmount,
+				total,
+				discountType: discountAmount > 0 ? discount.type : null,
+				discountValue: discountAmount > 0 ? discount.value : null,
+				discountAmount: discountAmount > 0 ? discountAmount : null,
+			});
+		}
 
 		const updatedBill = await updateBill(id, updates);
 
@@ -56,6 +88,10 @@ export async function PUT(
 
 		return NextResponse.json(updatedBill);
 	} catch (error) {
+		// Unique index on billNumber: two saves raced for the same number.
+		if ((error as { code?: number })?.code === 11000) {
+			return NextResponse.json({ error: "This bill number is already used. Pick another number." }, { status: 409 });
+		}
 		console.error("Error updating bill:", error);
 		return NextResponse.json({ error: "Failed to update bill" }, { status: 500 });
 	}

@@ -1,12 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyPassword } from "@/lib/db/users";
+import { sessionCookies } from "@/lib/auth/session";
+import { email as asEmail, str } from "@/lib/validate";
 
 export async function POST(req: NextRequest) {
 	try {
-		const { email, password } = await req.json();
-
+		const body = await req.json().catch(() => null);
+		const email = asEmail(body?.email);
+		const password = str(body?.password, { min: 1, max: 200 });
 		if (!email || !password) {
-			return NextResponse.json({ error: "Missing credentials" }, { status: 400 });
+			return NextResponse.json({ error: "Enter your email and password" }, { status: 400 });
 		}
 
 		let user;
@@ -14,44 +17,19 @@ export async function POST(req: NextRequest) {
 			user = await verifyPassword(email, password);
 		} catch (dbError) {
 			console.error("Database error during login:", dbError);
-			return NextResponse.json(
-				{ 
-					error: "Database connection failed. Please check your MongoDB configuration or contact support." 
-				}, 
-				{ status: 503 }
-			);
+			return NextResponse.json({ error: "We couldn't reach the server. Please try again in a moment." }, { status: 503 });
 		}
 
 		if (!user) {
 			return NextResponse.json({ error: "Invalid credentials" }, { status: 401 });
 		}
 
-		// Set cookie with user ID and role
-		const isProduction = process.env.NODE_ENV === "production";
-		const secureFlag = isProduction ? "Secure; " : "";
 		const headers = new Headers();
-		headers.append(
-			"Set-Cookie",
-			`userId=${user.id}; Path=/; HttpOnly; SameSite=Lax; ${secureFlag}Max-Age=${60 * 60 * 24 * 7}` // 7 days
-		);
-		headers.append(
-			"Set-Cookie",
-			`role=${user.role}; Path=/; HttpOnly; SameSite=Lax; ${secureFlag}Max-Age=${60 * 60 * 24 * 7}`
-		);
+		for (const c of sessionCookies(user)) headers.append("Set-Cookie", c);
 
-		return NextResponse.json(
-			{
-				ok: true,
-				role: user.role,
-				userId: user.id,
-				email: user.email,
-				name: user.name,
-			},
-			{ status: 200, headers }
-		);
+		return NextResponse.json({ ok: true, role: user.role, email: user.email, name: user.name }, { status: 200, headers });
 	} catch (error) {
 		console.error("Login error:", error);
 		return NextResponse.json({ error: "Internal server error" }, { status: 500 });
 	}
 }
-

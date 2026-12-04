@@ -1,4 +1,5 @@
 import { requireAdmin } from "../_guard";
+import { gstin, phone, str } from "@/lib/validate";
 import { listShops, createShop } from "@/lib/db/shops";
 import { NextRequest, NextResponse } from "next/server";
 import { Shop } from "@/lib/types";
@@ -31,17 +32,24 @@ export async function POST(req: NextRequest) {
 	const guard = await requireAdmin();
 	if (guard) return guard;
 
-	const body = await req.json();
-	if (!body?.name || !body?.owner_name || !body?.phone || !body?.address) {
-			return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
-	}
+		const body = await req.json().catch(() => null);
+		const name = str(body?.name, { max: 160 });
+		const owner = str(body?.owner_name, { max: 120 });
+		const phoneS = phone(body?.phone);
+		const address = str(body?.address, { max: 500 });
+		const gst = gstin(body?.gst_number);
+		if (!name || !owner || !address) {
+			return NextResponse.json({ error: "Shop name, owner name and address are required" }, { status: 400 });
+		}
+		if (!phoneS) return NextResponse.json({ error: "Enter a valid 10-digit phone number" }, { status: 400 });
+		if (gst === null) return NextResponse.json({ error: "GSTIN should be 15 characters, e.g. 10ABCDE1234F1Z5" }, { status: 400 });
 
 		const shop: Omit<Shop, "id" | "joinedAt"> = {
-			name: String(body.name),
-			owner_name: String(body.owner_name),
-			phone: String(body.phone),
-			address: String(body.address),
-			gst_number: body.gst_number ? String(body.gst_number) : undefined,
+			name,
+			owner_name: owner,
+			phone: phoneS,
+			address,
+			gst_number: gst || undefined,
 		};
 
 		const created = await createShop(shop);

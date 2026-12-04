@@ -6,8 +6,13 @@
 import { createUser } from "../lib/db/users";
 
 async function main() {
-	const email = process.env.ADMIN_EMAIL || "admin@demo.com";
-	const password = process.env.ADMIN_PASSWORD || "demo123";
+	// No built-in defaults: a guessable admin login must never reach production.
+	const email = process.env.ADMIN_EMAIL;
+	const password = process.env.ADMIN_PASSWORD;
+	if (!email || !password || password.length < 10) {
+		console.error("Set ADMIN_EMAIL and ADMIN_PASSWORD (at least 10 characters) before running this script.");
+		process.exit(1);
+	}
 
 	try {
 		const user = await createUser({
@@ -22,7 +27,6 @@ async function main() {
 
 		console.log("✅ Admin user created successfully!");
 		console.log(`Email: ${email}`);
-		console.log(`Password: ${password}`);
 		console.log("\nYou can now login with these credentials.");
 		process.exit(0);
 	} catch (error) {
