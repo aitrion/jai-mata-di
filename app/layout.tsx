@@ -5,12 +5,13 @@ import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { ToastProvider } from "@/components/microcopy/Toast";
+import { SITE_URL } from "@/lib/site";
 
 const headingFont = Poppins({ subsets: ["latin"], variable: "--font-heading", weight: ["600","700","800"] });
 const bodyFont = Inter({ subsets: ["latin"], variable: "--font-body", weight: ["400","500","600"] });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://jai-mata-di-enterprises.example.com"),
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "Jai Mata Di Enterprises",
     template: "%s | Jai Mata Di Enterprises",
@@ -30,7 +31,7 @@ export const metadata: Metadata = {
     title: "Jai Mata Di Enterprises",
     description:
       "Medical wholesaler in Katihar, Bihar. Effective medicine. New stock every week.",
-    url: "https://jai-mata-di-enterprises.example.com",
+    url: SITE_URL,
     siteName: "Jai Mata Di Enterprises",
     images: [
       {
@@ -96,7 +97,7 @@ export default function RootLayout({
               "@context": "https://schema.org",
               "@type": "Organization",
               name: "Jai Mata Di Enterprises",
-              url: "https://jai-mata-di-enterprises.example.com",
+              url: SITE_URL,
               telephone: "+91 87898 53926",
               vatID: "10GZAPK5843L1ZB",
               address: {
