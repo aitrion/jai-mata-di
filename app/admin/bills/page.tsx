@@ -385,7 +385,7 @@ export default function BillGeneratorPage() {
 	if (unauthorized) return <AccessDenied />;
 
 	return (
-		<div className="min-h-screen bg-gradient-to-b from-slate-50 to-white pb-32 lg:pb-16">
+		<div className="min-h-screen bg-gradient-to-b from-slate-50 to-white pb-16">
 			<div className="max-w-wrap container-px pt-6 sm:pt-8">
 				{/* Page header */}
 				<div className="mb-6 flex flex-wrap items-center gap-3 sm:mb-8">
@@ -762,7 +762,8 @@ onSelect={(shop) => dispatch({ type: "linkShop", shop })}
 										{totals.total > 0 && <p className="mt-1.5 text-xs leading-snug text-white/80">{amountInWords(totals.total)}</p>}
 									</div>
 
-									<div className="mt-4 hidden gap-2 lg:grid">
+									{/* In the card on every screen size (no floating bar on phones, so nothing can cover it). */}
+									<div className="mt-4 grid gap-2">
 										<button type="button" onClick={goToPreview} className="btn btn-primary w-full py-3.5 text-base">
 											<EyeIcon /> Preview &amp; save bill
 										</button>
@@ -778,21 +779,6 @@ onSelect={(shop) => dispatch({ type: "linkShop", shop })}
 							</aside>
 						</div>
 
-						{/* Sticky action bar for phones & tablets */}
-						<div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 px-4 pt-3 shadow-[0_-8px_24px_rgba(15,23,42,0.08)] backdrop-blur pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden">
-							<div className="mx-auto flex max-w-3xl items-center gap-3">
-								<div className="min-w-0 flex-1">
-									<p className="text-xs text-slate-500">
-										{state.items.length} item{state.items.length === 1 ? "" : "s"} · incl. GST {state.gstRate}%
-											{totals.discountAmount > 0 && <span className="font-semibold text-emerald-700"> · {formatINR(totals.discountAmount)} off</span>}
-									</p>
-									<p className="text-xl font-bold tabular-nums text-slate-900">{formatINR(totals.total)}</p>
-								</div>
-								<button type="button" onClick={goToPreview} className="btn btn-primary shrink-0 px-5">
-									<EyeIcon /> Preview
-								</button>
-							</div>
-						</div>
 					</>
 				) : (
 					<motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }}>

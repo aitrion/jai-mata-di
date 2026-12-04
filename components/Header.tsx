@@ -3,9 +3,9 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { getCookie } from "@/lib/utils/cookies";
+import { useSignedInRole } from "@/lib/utils/useSignedInRole";
 
 const NAV = [
 	{ href: "/", label: "Home" },
@@ -17,12 +17,11 @@ const NAV = [
 export default function Header() {
 	const pathname = usePathname();
 	const [open, setOpen] = useState(false);
-	const [isAdmin, setIsAdmin] = useState(false);
-
-	useEffect(() => {
-		// "jmd_ui" is a display-only hint set at login (the real session cookie is HttpOnly).
-		setIsAdmin(getCookie("jmd_ui") === "admin");
-	}, [pathname]);
+	// Re-read on every render, which includes each page change. Only picks which buttons to show;
+	// /admin itself checks the signed session.
+	const role = useSignedInRole();
+	const isAdmin = role === "admin";
+	const onAdminPage = pathname.startsWith("/admin");
 
 	return (
 		<header className="sticky top-0 z-50 border-b border-[--border-light] bg-white/95 backdrop-blur-lg shadow-sm" role="banner">
@@ -55,15 +54,24 @@ export default function Header() {
 							</Link>
 						);
 					})}
-					{isAdmin ? (
+					{isAdmin && (
+						<Link
+							href="/admin"
+							className={`btn text-sm px-4 py-2 flex items-center gap-2 ${onAdminPage ? "btn-outline" : "btn-primary"}`}
+							aria-current={pathname === "/admin" ? "page" : undefined}
+						>
+							<DashboardIcon />
+							Dashboard
+						</Link>
+					)}
+					{role ? (
 						<form action="/api/auth/logout" method="post">
 							<button
 								type="submit"
 								className="btn btn-outline text-sm px-4 py-2 flex items-center gap-2"
+								aria-label="Logout"
 							>
-								<svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-									<path strokeLinecap="round" strokeLinejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-								</svg>
+								<LogoutIcon />
 								<span className="hidden lg:inline">Logout</span>
 							</button>
 						</form>
@@ -73,8 +81,18 @@ export default function Header() {
 						</Link>
 					)}
 				</nav>
+				<div className="md:hidden flex items-center gap-2">
+				{isAdmin && !onAdminPage && (
+					<Link
+						href="/admin"
+						className="btn btn-primary h-10 gap-1.5 px-3 py-0 text-sm"
+					>
+						<DashboardIcon />
+						Dashboard
+					</Link>
+				)}
 				<button
-					className="md:hidden inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[--border-light] bg-white shadow-sm transition-all hover:bg-[--surface-2] active:scale-95"
+					className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[--border-light] bg-white shadow-sm transition-all hover:bg-[--surface-2] active:scale-95"
 					aria-label="Toggle Menu"
 					aria-expanded={open}
 					aria-controls="mobile-menu"
@@ -89,6 +107,7 @@ export default function Header() {
 					</svg>
 					<span className="sr-only">Menu</span>
 				</button>
+				</div>
 			</div>
 			<AnimatePresence>
 				{open && (
@@ -117,20 +136,21 @@ export default function Header() {
 								</Link>
 							);
 						})}
-						{isAdmin ? (
+						{isAdmin && (
+							<Link href="/admin" className="btn btn-primary mt-2 flex items-center justify-center gap-2" onClick={() => setOpen(false)}>
+								<DashboardIcon />
+								Business dashboard
+							</Link>
+						)}
+						{role ? (
 							<form action="/api/auth/logout" method="post" className="my-2">
-								<button
-									type="submit"
-									className="btn btn-outline w-full flex items-center justify-center gap-2"
-								>
-									<svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-										<path strokeLinecap="round" strokeLinejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-									</svg>
+								<button type="submit" className="btn btn-outline w-full flex items-center justify-center gap-2">
+									<LogoutIcon />
 									Logout
 								</button>
 							</form>
 						) : (
-							<Link href="/account" className="btn btn-primary my-2">
+							<Link href="/account" className="btn btn-primary my-2" onClick={() => setOpen(false)}>
 								Account
 							</Link>
 						)}
@@ -146,3 +166,19 @@ export default function Header() {
 }
 
 
+
+function DashboardIcon() {
+	return (
+		<svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden>
+			<path strokeLinecap="round" strokeLinejoin="round" d="M4 5a1 1 0 011-1h4a1 1 0 011 1v5a1 1 0 01-1 1H5a1 1 0 01-1-1V5zm10 0a1 1 0 011-1h4a1 1 0 011 1v2a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 16a1 1 0 011-1h4a1 1 0 011 1v3a1 1 0 01-1 1H5a1 1 0 01-1-1v-3zm10-4a1 1 0 011-1h4a1 1 0 011 1v7a1 1 0 01-1 1h-4a1 1 0 01-1-1v-7z" />
+		</svg>
+	);
+}
+
+function LogoutIcon() {
+	return (
+		<svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden>
+			<path strokeLinecap="round" strokeLinejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+		</svg>
+	);
+}
