@@ -1,7 +1,8 @@
 import { MetadataRoute } from "next";
+import { SITE_URL } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-	const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://jai-mata-di-enterprises.example.com";
+	const baseUrl = SITE_URL;
 
 	// Static pages
 	const staticPages = [
