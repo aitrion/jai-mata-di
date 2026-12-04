@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
+import { useSignedInRole } from "@/lib/utils/useSignedInRole";
 import { useToast } from "@/components/microcopy/Toast";
 import TabSwitcher from "@/components/auth/TabSwitcher";
 import LoginForm from "@/components/auth/LoginForm";
@@ -14,6 +16,8 @@ export default function AccountPage() {
 	const [registerEmail, setRegisterEmail] = useState("");
 	const [resetEmail, setResetEmail] = useState("");
 	const { notify } = useToast();
+	// Display-only hint set at login; the pages it links to check the real session themselves.
+	const signedInAs = useSignedInRole();
 
 	async function resendOTP() {
 		try {
@@ -34,7 +38,7 @@ export default function AccountPage() {
 				const error = await res.json();
 				notify(error.error || "Failed to resend OTP");
 			}
-		} catch (error) {
+		} catch {
 			notify("Error resending OTP");
 		}
 	}
@@ -74,8 +78,34 @@ export default function AccountPage() {
 			<div className="w-full max-w-2xl">
 				<div className="mb-8 text-center">
 					<h1 className="heading-underline text-[--text-h1] font-semibold tracking-wide text-[--color-darktext]">Account</h1>
-					<p className="mt-3 text-[--color-muted]">Sign in to your account or register as a new partner shop</p>
+					<p className="mt-3 text-[--color-muted]">
+						{signedInAs ? "Welcome back" : "Sign in to your account or register as a new partner shop"}
+					</p>
 				</div>
+				{signedInAs ? (
+					<div className="card p-6 sm:p-8 text-center">
+						<div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
+							<svg className="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5} aria-hidden>
+								<path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+							</svg>
+						</div>
+						<p className="text-lg font-semibold text-[--color-darktext]">You&apos;re signed in</p>
+						<p className="mt-1 text-sm text-[--color-muted]">
+							{signedInAs === "admin" ? "Go straight back to your business dashboard." : "Continue shopping from the catalogue."}
+						</p>
+						<div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
+							<Link href={signedInAs === "admin" ? "/admin" : "/shop"} className="btn btn-primary px-6 py-3">
+								{signedInAs === "admin" ? "Go to business dashboard" : "Go to shop"}
+							</Link>
+							<form action="/api/auth/logout" method="post">
+								<button type="submit" className="btn btn-outline w-full px-6 py-3">
+									Log out
+								</button>
+							</form>
+						</div>
+					</div>
+				) : (
+				<>
 				{/* Login/Register Card */}
 				<div className="card overflow-hidden p-0">
 					{/* Tab Switcher - Only show for login/register modes */}
@@ -117,6 +147,8 @@ export default function AccountPage() {
 						)}
 					</div>
 				</div>
+				</>
+				)}
 			</div>
 		</div>
 	);
