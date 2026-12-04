@@ -185,8 +185,11 @@ export default function SearchCombobox<T>({
 							))
 						)}
 					</ul>
-					{/* A footer action (add new / add to bill only) uses up the typed text, so clear it too. */}
-					{footer && <div className="border-t border-slate-100 bg-slate-50/70">{footer(query.trim(), () => { setQuery(""); close(); })}</div>}
+					{/* A footer action (add new / add to bill only) uses up the typed text, so clear it too.
+					    Shown only once the search for the typed text has finished: while it runs, the list
+					    above can still grow or shrink (old suggestions → new results), which would move these
+					    buttons out from under a tap. */}
+					{footer && !loading && <div className="border-t border-slate-100 bg-slate-50/70">{footer(query.trim(), () => { setQuery(""); close(); })}</div>}
 				</div>
 			)}
 		</div>
