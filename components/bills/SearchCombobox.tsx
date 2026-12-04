@@ -140,8 +140,12 @@ export default function SearchCombobox<T>({
 					onChange={(e) => {
 						setQuery(e.target.value);
 						setOpen(true);
+						setLoading(true); // a new search starts after the short typing pause
 					}}
-					onFocus={() => setOpen(true)}
+					onFocus={() => {
+						if (!open) setLoading(true);
+						setOpen(true);
+					}}
 					onBlur={() => setOpen(false)}
 					onKeyDown={onKeyDown}
 					className="h-12 w-full rounded-xl border border-slate-300 bg-white pl-11 pr-10 text-base text-slate-900 shadow-sm transition placeholder:text-slate-400 focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/15"
@@ -158,8 +162,12 @@ export default function SearchCombobox<T>({
 					<ul id={listId} role="listbox" aria-label={label} className="max-h-[min(22rem,55vh)] overflow-y-auto overscroll-contain py-1">
 						{failed ? (
 							<li className="px-4 py-6 text-center text-sm text-red-600">Couldn&apos;t load results. Check your connection.</li>
-						) : items.length === 0 && !loading ? (
-							<li className="px-4 py-6 text-center text-sm text-slate-500">{emptyText}</li>
+						) : items.length === 0 ? (
+							// Same size while searching as when nothing is found, so the footer buttons
+							// below don't jump down when a slow answer arrives (a tap could miss them).
+							<li className="px-4 py-6 text-center text-sm text-slate-500" aria-live="polite">
+								{loading ? "Searching…" : emptyText}
+							</li>
 						) : (
 							items.map((item, i) => (
 								<li
