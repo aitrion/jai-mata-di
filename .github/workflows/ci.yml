@@ -1,0 +1,103 @@
+# Runs on every pull request and every push to main.
+#  1. "Check": install, security audit, lint, type check and production build.
+#  2. "Deploy" (pushes to main only): Netlify deploys main by itself. This job waits until the
+#     live site is running the new commit, then checks the main pages and the product API.
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  SITE_URL: https://jai-mata-di-enterprises.netlify.app
+
+jobs:
+  check:
+    name: Check (audit, lint, types, build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: check-${{ github.ref }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22 # same as netlify.toml
+          cache: npm
+
+      - name: Install
+        run: npm ci --no-audit --no-fund
+
+      - name: Security audit (fails on high or critical)
+        run: npm audit --audit-level=high
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Type check
+        run: npx tsc --noEmit
+
+      - name: Build
+        run: npm run build
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+
+  deploy:
+    name: Deploy (live on Netlify)
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    concurrency:
+      group: deploy-main
+      cancel-in-progress: true # a newer merge replaces the wait for an older one
+    steps:
+      - name: Wait for Netlify to serve this commit
+        run: |
+          for i in $(seq 1 60); do
+            live=$(curl -fsS "$SITE_URL/api/version?t=$(date +%s)" 2>/dev/null | jq -r '.commit // empty' || true)
+            echo "Check $i: live commit ${live:-unknown}, waiting for $GITHUB_SHA"
+            if [ "$live" = "$GITHUB_SHA" ]; then
+              echo "Live on Netlify."
+              exit 0
+            fi
+            sleep 20
+          done
+          echo "::error::Netlify did not serve commit $GITHUB_SHA within 20 minutes. Check the deploy log in Netlify."
+          exit 1
+
+      - name: Check the live site
+        run: |
+          fail=0
+          {
+            echo "### Live site: $SITE_URL"
+            echo "Commit \`${GITHUB_SHA::7}\` is live."
+            echo
+            echo "| Check | Result |"
+            echo "|---|---|"
+          } >> "$GITHUB_STEP_SUMMARY"
+          row() { echo "| $1 | $2 |" >> "$GITHUB_STEP_SUMMARY"; }
+
+          for path in / /shop /about /contact /faq /terms /privacy /account /admin/bills; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "$SITE_URL$path")
+            if [ "$code" = "200" ]; then row "Page \`$path\`" "✅ $code"; else row "Page \`$path\`" "❌ $code"; fail=1; fi
+          done
+
+          # Product API: proves the database connection works on the live site.
+          count=$(curl -fsS "$SITE_URL/api/products?pageSize=12" | jq -r '.totalCount // empty' || true)
+          if [ -n "$count" ] && [ "$count" -gt 0 ]; then row "Product API (database)" "✅ $count products"; else row "Product API (database)" "❌ no products returned"; fail=1; fi
+
+          # Admin API must refuse visitors who are not logged in.
+          code=$(curl -s -o /dev/null -w '%{http_code}' "$SITE_URL/api/admin/bills")
+          if [ "$code" = "401" ]; then row "Admin API locked without login" "✅ $code"; else row "Admin API locked without login" "❌ $code"; fail=1; fi
+
+          cat "$GITHUB_STEP_SUMMARY"
+          exit $fail
