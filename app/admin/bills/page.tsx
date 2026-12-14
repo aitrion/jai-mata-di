@@ -22,6 +22,7 @@ import {
 	computeTotals,
 	formatINR,
 	generateBillNumber,
+	gstBreakup,
 	lineAmount,
 } from "@/lib/billing";
 
@@ -731,7 +732,9 @@ onSelect={(shop) => dispatch({ type: "linkShop", shop })}
 									</div>
 
 									<dl className="mt-4 space-y-3 text-sm">
-										<Row label={`GST (${state.gstRate}%)`} value={<span className="tabular-nums">{formatINR(totals.gstAmount)}</span>} />
+										{gstBreakup(state.gstRate, totals.gstAmount, state.customer.gst).map((line) => (
+										<Row key={line.label} label={line.label} value={<span className="tabular-nums">{formatINR(line.amount)}</span>} />
+									))}
 										{totals.discountAmount > 0 && (
 											<>
 												<Row label="Total before discount" value={<span className="tabular-nums">{formatINR(totals.grossTotal)}</span>} />

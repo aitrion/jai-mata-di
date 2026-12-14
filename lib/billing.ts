@@ -48,10 +48,36 @@ export function lineAmount(qty: number, rate: number): number {
 export function computeTotals(items: Pick<BillLine, "qty" | "rate">[], gstRate: number, discount: Discount = NO_DISCOUNT): BillTotals {
 	const subtotal = round2(items.reduce((sum, i) => sum + lineAmount(i.qty, i.rate), 0));
 	const rate = Number.isFinite(gstRate) ? gstRate : 0;
-	const gstAmount = round2((subtotal * rate) / 100);
+	// Worked out as two equal halves (CGST + SGST), so the two lines on the bill always match.
+	const gstAmount = round2(round2((subtotal * rate) / 200) * 2);
 	const grossTotal = round2(subtotal + gstAmount);
 	const discountAmount = discountToAmount(discount, grossTotal);
 	return { subtotal, gstAmount, grossTotal, discountAmount, total: round2(grossTotal - discountAmount) };
+}
+
+/** Seller's GST state code: Bihar, the first two digits of our GSTIN (10GZAPK5843L1ZB). */
+export const SELLER_STATE_CODE = "10";
+
+export type GstLine = { label: string; amount: number };
+
+const rateLabel = (n: number) => String(round2(n));
+
+/**
+ * The tax lines printed on a bill. A sale within Bihar splits the GST half-and-half into
+ * CGST + SGST; when the buyer's GSTIN is from another state it is a single IGST line.
+ */
+export function gstBreakup(gstRate: number, gstAmount: number, customerGST?: string | null): GstLine[] {
+	const rate = Number(gstRate) || 0;
+	const amount = Number(gstAmount) || 0;
+	const buyerState = /^(\d{2})[A-Z0-9]{13}$/i.exec(String(customerGST ?? "").trim())?.[1];
+	if (buyerState && buyerState !== SELLER_STATE_CODE) {
+		return [{ label: `IGST (${rateLabel(rate)}%)`, amount }];
+	}
+	const cgst = round2(amount / 2);
+	return [
+		{ label: `CGST (${rateLabel(rate / 2)}%)`, amount: cgst },
+		{ label: `SGST (${rateLabel(rate / 2)}%)`, amount: round2(amount - cgst) },
+	];
 }
 
 /** Converts a discount to rupees, never more than the bill itself. */
