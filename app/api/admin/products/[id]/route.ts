@@ -19,6 +19,10 @@ export async function GET(
 			return NextResponse.json({ error: "Product not found" }, { status: 404 });
 		}
 
+		// ?lite=1 skips the (possibly large, base64) images, e.g. for the bill page's MRP lookup.
+		if (new URL(req.url).searchParams.get("lite") === "1") {
+			return Response.json({ ...product, images: [], description: "" });
+		}
 		return Response.json(product);
 	} catch (error) {
 		console.error("Error fetching product:", error);

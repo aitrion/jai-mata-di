@@ -1,6 +1,7 @@
 import { ObjectId, type Document } from "mongodb";
 import { getDb } from "./mongodb";
 import { anyTermPattern } from "../utils/regex";
+import { getMrpByIds } from "./products";
 import { PaginatedResponse } from "../types";
 
 export type BillItem = {
@@ -37,6 +38,25 @@ export type Bill = {
 
 interface BillDocument extends Omit<Bill, "id"> {
 	_id?: ObjectId;
+}
+
+/**
+ * Fills in the MRP of catalogue items that don't have one (bills made before the MRP column
+ * existed, or from a draft started before it) using the product's current MRP.
+ * Items that already have an MRP, and hand-typed items, are left as they are.
+ */
+export async function fillMissingMrp<T extends Pick<BillItem, "productId" | "mrp">>(items: T[]): Promise<T[]> {
+	const missing = items.filter((i) => i.productId && !(Number(i.mrp) > 0)).map((i) => i.productId);
+	if (missing.length === 0) return items;
+	const mrps = await getMrpByIds(missing);
+	return items.map((i) => (!(Number(i.mrp) > 0) && mrps.has(i.productId) ? { ...i, mrp: mrps.get(i.productId) } : i));
+}
+
+async function withMrp(bills: Bill[]): Promise<Bill[]> {
+	// One product lookup for all the bills on the page.
+	const filled = await fillMissingMrp(bills.flatMap((b) => b.items));
+	let n = 0;
+	return bills.map((b) => ({ ...b, items: b.items.map(() => filled[n++]) }));
 }
 
 function billFromDoc(doc: BillDocument): Bill {
@@ -104,7 +124,7 @@ export async function listBills(query?: BillQuery): Promise<PaginatedResponse<Bi
 	const docs = await cursor.toArray();
 
 	return {
-		items: docs.map(billFromDoc),
+		items: await withMrp(docs.map(billFromDoc)),
 		totalCount,
 		page: currentPage,
 		pageSize,
@@ -129,7 +149,7 @@ export async function getBillById(id: string): Promise<Bill | null> {
 	}
 
 	const doc = await collection.findOne({ _id: new ObjectId(id) });
-	return doc ? billFromDoc(doc) : null;
+	return doc ? (await withMrp([billFromDoc(doc)]))[0] : null;
 }
 
 export async function getBillByBillNumber(billNumber: string): Promise<Bill | null> {
