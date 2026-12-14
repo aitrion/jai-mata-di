@@ -21,7 +21,9 @@ export default function Header() {
 	// /admin itself checks the signed session.
 	const role = useSignedInRole();
 	const isAdmin = role === "admin";
-	const onAdminPage = pathname.startsWith("/admin");
+	// Admin → business dashboard; a customer (shop login) → their own dashboard.
+	const dashHref = isAdmin ? "/admin" : "/dashboard";
+	const onDashPage = pathname.startsWith(dashHref);
 
 	return (
 		<header className="sticky top-0 z-50 border-b border-[--border-light] bg-white/95 backdrop-blur-lg shadow-sm" role="banner">
@@ -54,11 +56,11 @@ export default function Header() {
 							</Link>
 						);
 					})}
-					{isAdmin && (
+					{role && (
 						<Link
-							href="/admin"
-							className={`btn text-sm px-4 py-2 flex items-center gap-2 ${onAdminPage ? "btn-outline" : "btn-primary"}`}
-							aria-current={pathname === "/admin" ? "page" : undefined}
+							href={dashHref}
+							className={`btn text-sm px-4 py-2 flex items-center gap-2 ${onDashPage ? "btn-outline" : "btn-primary"}`}
+							aria-current={pathname === dashHref ? "page" : undefined}
 						>
 							<DashboardIcon />
 							Dashboard
@@ -82,9 +84,9 @@ export default function Header() {
 					)}
 				</nav>
 				<div className="md:hidden flex items-center gap-2">
-				{isAdmin && !onAdminPage && (
+				{role && !onDashPage && (
 					<Link
-						href="/admin"
+						href={dashHref}
 						className="btn btn-primary h-10 gap-1.5 px-3 py-0 text-sm"
 					>
 						<DashboardIcon />
@@ -136,10 +138,10 @@ export default function Header() {
 								</Link>
 							);
 						})}
-						{isAdmin && (
-							<Link href="/admin" className="btn btn-primary mt-2 flex items-center justify-center gap-2" onClick={() => setOpen(false)}>
+						{role && (
+							<Link href={dashHref} className="btn btn-primary mt-2 flex items-center justify-center gap-2" onClick={() => setOpen(false)}>
 								<DashboardIcon />
-								Business dashboard
+								{isAdmin ? "Business dashboard" : "My dashboard"}
 							</Link>
 						)}
 						{role ? (

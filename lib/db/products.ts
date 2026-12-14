@@ -175,6 +175,18 @@ export async function getMrpByIds(ids: string[]): Promise<Map<string, number>> {
 	return new Map(docs.filter((d) => Number(d.mrp) > 0).map((d) => [d._id!.toString(), Number(d.mrp)]));
 }
 
+/** "Name (pack)" for each given product id, e.g. to show order lines. Unknown ids are left out. */
+export async function getProductLabels(ids: string[]): Promise<Map<string, string>> {
+	const objectIds = [...new Set(ids)].filter((id) => ObjectId.isValid(id)).map((id) => new ObjectId(id));
+	if (objectIds.length === 0) return new Map();
+	const db = await getDb();
+	const docs = await db
+		.collection<ProductDocument>("products")
+		.find({ _id: { $in: objectIds } }, { projection: { name: 1, pack_size: 1 } })
+		.toArray();
+	return new Map(docs.map((d) => [d._id!.toString(), d.pack_size?.trim() ? `${d.name} (${d.pack_size.trim()})` : d.name]));
+}
+
 /** How many products carry each category, e.g. [{ name: "Pharma", count: 12 }], biggest first. */
 export async function getCategoryCounts(): Promise<{ name: string; count: number }[]> {
 	const db = await getDb();

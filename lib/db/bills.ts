@@ -34,6 +34,8 @@ export type Bill = {
 	createdAt: string;
 	updatedAt?: string;
 	createdBy?: string; // userId of admin who created the bill
+	/** The customer's shop, so the bill shows in their dashboard and khata. */
+	shopId?: string;
 };
 
 interface BillDocument extends Omit<Bill, "id"> {
@@ -150,6 +152,13 @@ export async function getBillById(id: string): Promise<Bill | null> {
 
 	const doc = await collection.findOne({ _id: new ObjectId(id) });
 	return doc ? (await withMrp([billFromDoc(doc)]))[0] : null;
+}
+
+/** All bills of one shop (for the customer dashboard and khata), newest first. */
+export async function listBillsByShop(shopId: string): Promise<Bill[]> {
+	const db = await getDb();
+	const docs = await db.collection<BillDocument>("bills").find({ shopId }).sort({ billDate: -1, createdAt: -1 }).toArray();
+	return withMrp(docs.map(billFromDoc));
 }
 
 export async function getBillByBillNumber(billNumber: string): Promise<Bill | null> {

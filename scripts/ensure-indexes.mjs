@@ -6,6 +6,7 @@
  * - bills.billNumber unique → two bills can never share a number, even if saved at the same moment
  * - otps.email              → fast code lookups
  * - bills.createdAt, orders.createdAt → fast "newest first" lists and dashboard
+ * - bills.shopId, orders.shopId, payments.shopId, shops.userId → fast customer dashboard and khata
  */
 import { MongoClient } from "mongodb";
 
@@ -24,6 +25,10 @@ const specs = [
 	["bills", { createdAt: -1 }, { name: "createdAt_desc" }],
 	["orders", { createdAt: -1 }, { name: "createdAt_desc" }],
 	["otps", { email: 1, createdAt: -1 }, { name: "email_createdAt" }],
+	["bills", { shopId: 1 }, { name: "shopId" }],
+	["orders", { shopId: 1, createdAt: -1 }, { name: "shopId_createdAt" }],
+	["payments", { shopId: 1, date: -1 }, { name: "shopId_date" }],
+	["shops", { userId: 1 }, { name: "userId" }],
 ];
 let failed = false;
 for (const [col, keys, opts] of specs) {

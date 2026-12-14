@@ -91,12 +91,17 @@ export default function AccountPage() {
 						</div>
 						<p className="text-lg font-semibold text-[--color-darktext]">You&apos;re signed in</p>
 						<p className="mt-1 text-sm text-[--color-muted]">
-							{signedInAs === "admin" ? "Go straight back to your business dashboard." : "Continue shopping from the catalogue."}
+							{signedInAs === "admin" ? "Go straight back to your business dashboard." : "See your bills, khata and orders, or continue shopping."}
 						</p>
 						<div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
-							<Link href={signedInAs === "admin" ? "/admin" : "/shop"} className="btn btn-primary px-6 py-3">
-								{signedInAs === "admin" ? "Go to business dashboard" : "Go to shop"}
+							<Link href={signedInAs === "admin" ? "/admin" : "/dashboard"} className="btn btn-primary px-6 py-3">
+								{signedInAs === "admin" ? "Go to business dashboard" : "Go to my dashboard"}
 							</Link>
+							{signedInAs === "user" && (
+								<Link href="/shop" className="btn btn-outline px-6 py-3">
+									Go to shop
+								</Link>
+							)}
 							<form action="/api/auth/logout" method="post">
 								<button type="submit" className="btn btn-outline w-full px-6 py-3">
 									Log out

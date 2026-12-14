@@ -13,6 +13,7 @@ export default function robots(): MetadataRoute.Robots {
 					"/admin/*", // Disallow admin panel
 					"/api/*", // Disallow API routes
 					"/account/*", // Disallow account pages (optional, you may want to allow this)
+					"/dashboard", // Customer dashboard (private)
 				],
 			},
 			{

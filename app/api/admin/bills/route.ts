@@ -2,6 +2,7 @@ import { requireAdmin } from "../_guard";
 import { getAdminUser } from "@/lib/auth/session";
 import { listBills, createBill, getBillByBillNumber, fillMissingMrp } from "@/lib/db/bills";
 import { NextRequest, NextResponse } from "next/server";
+import { resolveBillShopId } from "@/lib/db/shops";
 import { computeTotals, sanitizeDiscount, sanitizeGstRate, sanitizeLines } from "@/lib/billing";
 
 export async function GET(req: NextRequest) {
@@ -81,6 +82,7 @@ export async function POST(req: NextRequest) {
 			gstRate,
 			...billTotals(items, gstRate, discount),
 			createdBy: userId || undefined,
+			shopId: (await resolveBillShopId(body.shopId, customerPhone)) ?? undefined,
 		});
 
 		return NextResponse.json(newBill, { status: 201 });

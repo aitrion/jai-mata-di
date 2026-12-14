@@ -171,6 +171,7 @@ function toPayload(s: FormState) {
 		customerPhone: s.customer.phone.trim(),
 		customerAddress: s.customer.address.trim(),
 		customerGST: s.customer.gst.trim(),
+		shopId: s.linkedShop?.id ?? "",
 		gstRate: s.gstRate,
 		discountType: s.discount.type,
 		discountValue: s.discount.value,
