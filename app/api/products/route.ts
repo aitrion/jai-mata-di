@@ -23,6 +23,10 @@ export async function GET(req: NextRequest) {
 		sort,
 	});
 
+	// ?lite=1 drops the (base64, possibly large) images and descriptions, e.g. for the order picker.
+	if (searchParams.get("lite") === "1") {
+		return Response.json({ ...data, items: data.items.map((p) => ({ ...p, images: [], description: "" })) }, { status: 200 });
+	}
 	return Response.json(data, { status: 200 });
 	} catch (error) {
 		console.error("Error fetching products:", error);

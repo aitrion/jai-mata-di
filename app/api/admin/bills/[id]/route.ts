@@ -2,6 +2,7 @@ import { requireAdmin } from "../../_guard";
 import { getBillById, getBillByBillNumber, updateBill, deleteBill, fillMissingMrp } from "@/lib/db/bills";
 import { computeTotals, sanitizeDiscount, sanitizeGstRate, sanitizeLines } from "@/lib/billing";
 import { NextRequest, NextResponse } from "next/server";
+import { resolveBillShopId } from "@/lib/db/shops";
 
 export async function GET(
 	req: NextRequest,
@@ -55,6 +56,11 @@ export async function PUT(
 		if (body.customerAddress !== undefined) updates.customerAddress = String(body.customerAddress);
 		if (body.customerPhone !== undefined) updates.customerPhone = String(body.customerPhone);
 		if (body.customerGST !== undefined) updates.customerGST = String(body.customerGST);
+
+		// Re-link the bill to the customer's shop when the picked shop or the phone changes.
+		if (body.shopId !== undefined || body.customerPhone !== undefined) {
+			updates.shopId = await resolveBillShopId(body.shopId ?? existing.shopId, String(body.customerPhone ?? existing.customerPhone));
+		}
 
 		// Totals are always derived from the stored or updated items, never taken from the request.
 		if (body.items !== undefined || body.gstRate !== undefined || body.discountType !== undefined || body.discountValue !== undefined) {

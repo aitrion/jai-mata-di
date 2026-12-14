@@ -34,6 +34,10 @@ export type Bill = {
 	createdAt: string;
 	updatedAt?: string;
 	createdBy?: string; // userId of admin who created the bill
+	/** The customer's shop, so the bill shows in their dashboard and khata. */
+	shopId?: string;
+	/** The customer order this bill was made from (so the khata doesn't count it twice). */
+	orderId?: string;
 };
 
 interface BillDocument extends Omit<Bill, "id"> {
@@ -150,6 +154,26 @@ export async function getBillById(id: string): Promise<Bill | null> {
 
 	const doc = await collection.findOne({ _id: new ObjectId(id) });
 	return doc ? (await withMrp([billFromDoc(doc)]))[0] : null;
+}
+
+/** All bills of one shop (for the customer dashboard and khata), newest first. */
+export async function listBillsByShop(shopId: string): Promise<Bill[]> {
+	const db = await getDb();
+	const docs = await db.collection<BillDocument>("bills").find({ shopId }).sort({ billDate: -1, createdAt: -1 }).toArray();
+	return withMrp(docs.map(billFromDoc));
+}
+
+/** The bill made from each of these orders, if any: orderId → { id, billNumber }. */
+export async function getBillsForOrders(orderIds: string[]): Promise<Map<string, { id: string; billNumber: string }>> {
+	const map = new Map<string, { id: string; billNumber: string }>();
+	if (orderIds.length === 0) return map;
+	const db = await getDb();
+	const docs = await db
+		.collection<BillDocument>("bills")
+		.find({ orderId: { $in: orderIds } }, { projection: { orderId: 1, billNumber: 1 } })
+		.toArray();
+	for (const d of docs) if (d.orderId) map.set(d.orderId, { id: d._id.toString(), billNumber: d.billNumber });
+	return map;
 }
 
 export async function getBillByBillNumber(billNumber: string): Promise<Bill | null> {

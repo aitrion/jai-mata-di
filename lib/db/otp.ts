@@ -3,7 +3,7 @@ import { ObjectId } from "mongodb";
 import { getDb } from "./mongodb";
 
 /** What a code is for, so a sign-up code can't be used to reset a password (and vice versa). */
-export type OTPPurpose = "verify" | "reset";
+export type OTPPurpose = "verify" | "reset" | "change";
 
 export interface OTP {
 	id: string;

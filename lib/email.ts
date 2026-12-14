@@ -33,7 +33,7 @@ const transporter = nodemailer.createTransport({
  * - Expiration notice (10 minutes)
  * - Security notice for unsolicited emails
  */
-export async function sendOTPEmail(email: string, otp: string): Promise<void> {
+export async function sendOTPEmail(email: string, otp: string, kind: "verify" | "change" = "verify"): Promise<void> {
 	// Validate that email credentials are configured
 	if (!process.env.APP_EMAIL_ID || !process.env.APP_EMAIL_PWD) {
 		throw new Error("Email credentials not configured");
@@ -43,17 +43,17 @@ export async function sendOTPEmail(email: string, otp: string): Promise<void> {
 	const mailOptions = {
 		from: `"${process.env.EMAIL_FROM_NAME || 'Jai Mata Di Enterprises'}" <${process.env.EMAIL_FROM || process.env.APP_EMAIL_ID}>`,
 		to: email,
-		subject: "Email Verification - Jai Mata Di Enterprises",
+		subject: kind === "change" ? "Password change code - Jai Mata Di Enterprises" : "Email Verification - Jai Mata Di Enterprises",
 		html: `
 			<div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
-				<h2 style="color: #A0241E;">Email Verification</h2>
-				<p>Thank you for registering with Jai Mata Di Enterprises!</p>
+				<h2 style="color: #A0241E;">${kind === "change" ? "Change your password" : "Email Verification"}</h2>
+				<p>${kind === "change" ? "You asked to change your Jai Mata Di Enterprises password." : "Thank you for registering with Jai Mata Di Enterprises!"}</p>
 				<p>Your verification code is:</p>
 				<div style="background: #F4B645; padding: 20px; text-align: center; border-radius: 8px; margin: 20px 0;">
 					<h1 style="color: #3A0F0C; margin: 0; font-size: 32px; letter-spacing: 4px;">${otp}</h1>
 				</div>
 				<p>This code will expire in 10 minutes.</p>
-				<p>If you didn't request this code, please ignore this email.</p>
+				<p>${kind === "change" ? "If you didn't ask for this, someone may know your password: change it and contact us." : "If you didn't request this code, please ignore this email."}</p>
 				<hr style="border: none; border-top: 1px solid #E5C89E; margin: 20px 0;">
 				<p style="color: #7f5539; font-size: 12px;">Jai Mata Di Enterprises - Medical Wholesaler</p>
 			</div>

@@ -1,7 +1,9 @@
 import { requireAdmin } from "../_guard";
 import { getAdminUser } from "@/lib/auth/session";
-import { listBills, createBill, getBillByBillNumber, fillMissingMrp } from "@/lib/db/bills";
+import { listBills, createBill, getBillByBillNumber, fillMissingMrp, getBillsForOrders } from "@/lib/db/bills";
+import { getOrderById } from "@/lib/db/orders";
 import { NextRequest, NextResponse } from "next/server";
+import { resolveBillShopId } from "@/lib/db/shops";
 import { computeTotals, sanitizeDiscount, sanitizeGstRate, sanitizeLines } from "@/lib/billing";
 
 export async function GET(req: NextRequest) {
@@ -64,6 +66,18 @@ export async function POST(req: NextRequest) {
 			return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
 		}
 
+		// A bill made from a customer order: one bill per order, and it belongs to that order's shop.
+		let orderId: string | undefined;
+		let orderShopId: string | undefined;
+		if (body.orderId) {
+			const order = await getOrderById(String(body.orderId));
+			if (!order) return NextResponse.json({ error: "That order no longer exists" }, { status: 400 });
+			const already = (await getBillsForOrders([order.id])).get(order.id);
+			if (already) return NextResponse.json({ error: `This order already has bill ${already.billNumber}` }, { status: 400 }); // not 409: the page retries 409s with a new bill number
+			orderId = order.id;
+			orderShopId = order.shopId;
+		}
+
 		// Check if bill number already exists
 		const existingBill = await getBillByBillNumber(billNumber);
 		if (existingBill) {
@@ -81,6 +95,8 @@ export async function POST(req: NextRequest) {
 			gstRate,
 			...billTotals(items, gstRate, discount),
 			createdBy: userId || undefined,
+			shopId: orderShopId ?? (await resolveBillShopId(body.shopId, customerPhone)) ?? undefined,
+			...(orderId ? { orderId } : {}),
 		});
 
 		return NextResponse.json(newBill, { status: 201 });

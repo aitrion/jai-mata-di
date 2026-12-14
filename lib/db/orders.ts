@@ -160,3 +160,23 @@ export async function priceOrderItems(raw: unknown): Promise<{ items: OrderItem[
 	const total = Math.round(items.reduce((s, i) => s + i.price * i.qty, 0) * 100) / 100;
 	return { items, total };
 }
+
+/**
+ * A customer cancels their own order. Only works while it is still "pending" (not yet confirmed
+ * by Jai Mata Di) and only for their own shop. Null when there's no such order.
+ */
+export async function cancelPendingOrder(id: string, shopId: string): Promise<Order | null> {
+	if (!ObjectId.isValid(id)) return null;
+	const db = await getDb();
+	const result = await db
+		.collection<OrderDocument>("orders")
+		.findOneAndUpdate({ _id: new ObjectId(id), shopId, status: "pending" }, { $set: { status: "cancelled", updatedAt: new Date().toISOString() } }, { returnDocument: "after" });
+	return result ? orderFromDoc(result) : null;
+}
+
+/** Delivered orders of one shop, oldest first (the khata counts them until a bill is made). */
+export async function listDeliveredOrdersByShop(shopId: string): Promise<Order[]> {
+	const db = await getDb();
+	const docs = await db.collection<OrderDocument>("orders").find({ shopId, status: "delivered" }).sort({ createdAt: 1 }).toArray();
+	return docs.map(orderFromDoc);
+}

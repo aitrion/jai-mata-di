@@ -86,6 +86,8 @@ export type Bill = {
 	createdAt: string;
 	updatedAt?: string;
 	createdBy?: string;
+	shopId?: string;
+	orderId?: string;
 };
 
 

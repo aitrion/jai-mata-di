@@ -84,6 +84,46 @@ export async function getShopById(id: string): Promise<Shop | null> {
 	return doc ? shopFromDoc(doc) : null;
 }
 
+/** The shop that belongs to a customer's login. */
+export async function getShopByUserId(userId: string): Promise<Shop | null> {
+	const db = await getDb();
+	const doc = await db.collection<ShopDocument>("shops").findOne({ userId });
+	return doc ? shopFromDoc(doc) : null;
+}
+
+/** A customer's shop; a login without one (registration normally creates it) gets one from its account details. */
+export async function getOrCreateShopForUser(user: { id: string; email: string; name?: string; phone?: string }): Promise<Shop> {
+	return (
+		(await getShopByUserId(user.id)) ??
+		(await createShop({ name: user.name || user.email, owner_name: user.name || "", phone: user.phone || "", address: "", userId: user.id, email: user.email }))
+	);
+}
+
+/** Last 10 digits, so "+91 87898 53926", "087898-53926" and "8789853926" all match. */
+export const phoneKey = (phone: string) => String(phone ?? "").replace(/\D/g, "").slice(-10);
+
+/**
+ * The shop with this phone number, only when exactly one shop has it (used to link a bill
+ * typed in by hand to the customer's account). Null when none or several match.
+ */
+export async function findShopIdByPhone(phone: string): Promise<string | null> {
+	const key = phoneKey(phone);
+	if (key.length !== 10) return null;
+	const db = await getDb();
+	const shops = await db.collection<ShopDocument>("shops").find({}, { projection: { phone: 1 } }).toArray();
+	const matches = shops.filter((s) => phoneKey(s.phone) === key);
+	return matches.length === 1 ? matches[0]._id!.toString() : null;
+}
+
+/**
+ * Which shop a bill belongs to: the shop picked on the bill page if it exists,
+ * otherwise the one shop whose phone matches the bill's phone, otherwise none.
+ */
+export async function resolveBillShopId(picked: unknown, customerPhone: string): Promise<string | null> {
+	if (typeof picked === "string" && picked && (await getShopById(picked))) return picked;
+	return findShopIdByPhone(customerPhone);
+}
+
 export async function createShop(shop: Omit<Shop, "id" | "joinedAt">): Promise<Shop> {
 	const db = await getDb();
 	const collection = db.collection<ShopDocument>("shops");

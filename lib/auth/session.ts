@@ -69,6 +69,12 @@ export async function getAdminUser(): Promise<User | null> {
 	return user?.role === "admin" ? user : null;
 }
 
+/** The logged-in customer (a shop's login, not the admin), or null. */
+export async function getCustomerUser(): Promise<User | null> {
+	const user = await getSessionUser();
+	return user?.role === "user" ? user : null;
+}
+
 function cookieAttrs(maxAge: number, httpOnly: boolean) {
 	const secure = process.env.NODE_ENV === "production" ? "; Secure" : "";
 	return `Path=/; SameSite=Lax; Max-Age=${maxAge}${httpOnly ? "; HttpOnly" : ""}${secure}`;
