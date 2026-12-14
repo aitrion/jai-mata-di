@@ -20,7 +20,7 @@ type Props = {
 	onRemove: (key: string) => void;
 };
 
-const GRID = "md:grid-cols-[minmax(0,1fr)_9.5rem_8.5rem_7.5rem_2.75rem]";
+const GRID = "md:grid-cols-[minmax(0,1fr)_8.5rem_6.5rem_7rem_6.5rem_2.5rem]";
 
 export default function BillItemsEditor({ items, showErrors, highlightKey, onChange, onRemove }: Props) {
 	if (items.length === 0) {
@@ -43,6 +43,7 @@ export default function BillItemsEditor({ items, showErrors, highlightKey, onCha
 			<div className={`hidden gap-3 bg-slate-50 px-4 py-2.5 text-xs font-semibold uppercase tracking-wide text-slate-500 md:grid ${GRID}`}>
 				<span>Product</span>
 				<span className="text-center">Qty</span>
+				<span>MRP</span>
 				<span>Rate</span>
 				<span className="text-right">Amount</span>
 				<span className="sr-only">Remove</span>
@@ -102,27 +103,6 @@ export default function BillItemsEditor({ items, showErrors, highlightKey, onCha
 												) : (
 													<span>HSN {item.hsnCode || "N/A"}</span>
 												)}
-												{item.custom ? (
-													<label className="flex items-center gap-1.5">
-														MRP ₹
-														<input
-															type="number"
-															inputMode="decimal"
-															min={0}
-															step="0.01"
-															value={item.mrp && item.mrp > 0 ? item.mrp : ""}
-															onChange={(e) => {
-																const n = round2(Math.max(0, Number(e.target.value) || 0));
-																onChange(item.key, { mrp: n > 0 ? n : undefined });
-															}}
-															placeholder="optional"
-															aria-label={`MRP for ${item.productName || "item"}`}
-															className="h-7 w-24 rounded-md border border-slate-300 px-2 text-xs text-slate-800 focus:border-primary focus:outline-none"
-														/>
-													</label>
-												) : (
-													Number(item.mrp) > 0 && <span>MRP {formatINR(Number(item.mrp))}</span>
-												)}
 												{overStock && (
 													<span className="rounded-full bg-amber-50 px-2 py-0.5 font-medium text-amber-700">Only {item.stock} in stock</span>
 												)}
@@ -143,8 +123,8 @@ export default function BillItemsEditor({ items, showErrors, highlightKey, onCha
 									</svg>
 								</button>
 
-								{/* Qty / rate / amount: a row of three on phones, table cells on larger screens */}
-								<div className="col-span-2 grid grid-cols-[8rem_minmax(0,1fr)_auto] min-[420px]:grid-cols-[9rem_minmax(0,1fr)_auto] items-end gap-3 md:contents">
+								{/* Qty / MRP / rate / amount: two rows of two on phones, table cells on larger screens */}
+								<div className="col-span-2 grid grid-cols-2 items-end gap-3 md:contents">
 									<div>
 										<span className="mb-1 block text-xs font-medium text-slate-500 md:hidden">Qty</span>
 										<div className={`flex h-11 items-stretch overflow-hidden rounded-xl border bg-white ${qtyInvalid ? "border-red-400" : "border-slate-300"} focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/15`}>
@@ -177,6 +157,27 @@ export default function BillItemsEditor({ items, showErrors, highlightKey, onCha
 											>
 												+
 											</button>
+										</div>
+									</div>
+
+									<div>
+										<span className="mb-1 block text-xs font-medium text-slate-500 md:hidden">MRP</span>
+										<div className="relative">
+											<span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-slate-400">₹</span>
+											<input
+												type="number"
+												inputMode="decimal"
+												min={0}
+												step="0.01"
+												value={Number(item.mrp) > 0 ? Number(item.mrp) : ""}
+												onChange={(e) => {
+													const n = round2(Math.max(0, Number(e.target.value) || 0));
+													onChange(item.key, { mrp: n > 0 ? n : undefined });
+												}}
+												placeholder="—"
+												aria-label={`MRP for ${item.productName || "item"}`}
+												className="h-11 w-full rounded-xl border border-slate-300 bg-white pl-7 pr-2 text-base text-slate-600 focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/15"
+											/>
 										</div>
 									</div>
 
