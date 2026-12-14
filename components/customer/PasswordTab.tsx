@@ -78,7 +78,7 @@ export default function PasswordTab({ email }: { email: string }) {
 	};
 
 	return (
-		<div className="max-w-xl rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+		<div id="password" className="scroll-mt-24 rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-200/80 sm:p-6">
 			<h2 className="font-semibold text-slate-900" style={{ fontSize: "1.125rem", lineHeight: 1.4 }}>Change password</h2>
 
 			{step === "done" ? (

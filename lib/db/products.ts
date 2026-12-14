@@ -202,3 +202,25 @@ export async function getCategoryCounts(): Promise<{ name: string; count: number
 		.toArray();
 	return rows.map((r) => ({ name: r._id, count: r.count })).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
 }
+
+/** Name, pack, HSN and MRP of each given product id, e.g. to turn an order into a bill. */
+export async function getBillingInfo(ids: string[]): Promise<Map<string, { label: string; hsnCode: string; mrp?: number; stock?: number }>> {
+	const objectIds = [...new Set(ids)].filter((id) => ObjectId.isValid(id)).map((id) => new ObjectId(id));
+	if (objectIds.length === 0) return new Map();
+	const db = await getDb();
+	const docs = await db
+		.collection<ProductDocument>("products")
+		.find({ _id: { $in: objectIds } }, { projection: { name: 1, pack_size: 1, hsn_code: 1, mrp: 1, stock: 1 } })
+		.toArray();
+	return new Map(
+		docs.map((d) => [
+			d._id!.toString(),
+			{
+				label: d.pack_size?.trim() ? `${d.name} (${d.pack_size.trim()})` : d.name,
+				hsnCode: d.hsn_code?.trim() || "N/A",
+				mrp: Number(d.mrp) > 0 ? Number(d.mrp) : undefined,
+				stock: d.stock,
+			},
+		]),
+	);
+}

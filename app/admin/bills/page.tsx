@@ -44,10 +44,22 @@ type FormState = {
 	discount: Discount;
 	savedId: string | null;
 	savedSnapshot: string | null;
+	/** The customer order this bill is made from, if any ("Make bill" on the Orders page). */
+	order?: { id: string; ref: string } | null;
+};
+
+/** What /api/admin/orders/[id]/bill-draft returns. */
+type OrderDraft = {
+	orderId: string;
+	orderRef: string;
+	bill: { id: string; billNumber: string } | null;
+	shop: Shop;
+	items: { productId: string; productName: string; hsnCode: string; mrp?: number; qty: number; rate: number; stock?: number }[];
 };
 
 type Action =
 	| { type: "init"; draft: FormState | null; billNumber: string; billDate: string }
+	| { type: "fromOrder"; order: OrderDraft; billNumber: string; billDate: string }
 	| { type: "meta"; patch: Partial<Pick<FormState, "billNumber" | "billDate">> }
 	| { type: "customer"; patch: Partial<Customer> }
 	| { type: "linkShop"; shop: Shop }
@@ -94,6 +106,16 @@ function reducer(state: FormState, action: Action): FormState {
 			return action.draft
 				? { ...action.draft, discount: action.draft.discount ?? NO_DISCOUNT, ready: true, restored: true }
 				: blankState(action.billNumber, action.billDate);
+		case "fromOrder": {
+			const o = action.order;
+			return {
+				...blankState(action.billNumber, action.billDate),
+				linkedShop: { id: o.shop.id, name: o.shop.name },
+				customer: { name: o.shop.name, phone: o.shop.phone || "", address: o.shop.address || "", gst: o.shop.gst_number || "" },
+				items: o.items.map((i) => ({ key: newKey(), productId: i.productId, productName: i.productName, hsnCode: i.hsnCode, mrp: i.mrp, qty: i.qty, rate: i.rate, amount: 0, stock: i.stock })),
+				order: { id: o.orderId, ref: o.orderRef },
+			};
+		}
 		case "meta":
 			return { ...state, ...action.patch };
 		case "customer":
@@ -110,7 +132,8 @@ function reducer(state: FormState, action: Action): FormState {
 				},
 			};
 		case "unlinkShop":
-			return { ...state, linkedShop: null, customer: EMPTY_CUSTOMER };
+			// A bill made from an order always belongs to that order's shop.
+			return { ...state, linkedShop: null, customer: EMPTY_CUSTOMER, order: null };
 		case "addProduct": {
 			const p = action.product;
 			const existing = state.items.find((i) => !i.custom && i.productId === p.id);
@@ -172,6 +195,7 @@ function toPayload(s: FormState) {
 		customerAddress: s.customer.address.trim(),
 		customerGST: s.customer.gst.trim(),
 		shopId: s.linkedShop?.id ?? "",
+		...(s.order ? { orderId: s.order.id } : {}),
 		gstRate: s.gstRate,
 		discountType: s.discount.type,
 		discountValue: s.discount.value,
@@ -196,6 +220,10 @@ type SaveState = "idle" | "saving" | "saved" | "error";
 export default function BillGeneratorPage() {
 	const router = useRouter();
 	const { notify } = useToast();
+	const notifyRef = useRef(notify);
+	useEffect(() => {
+		notifyRef.current = notify;
+	}, [notify]);
 	const [state, dispatch] = useReducer(reducer, null, () => ({ ...blankState("", ""), ready: false }));
 	const [view, setView] = useState<"edit" | "preview">("edit");
 	const [saveState, setSaveState] = useState<SaveState>("idle");
@@ -252,7 +280,33 @@ export default function BillGeneratorPage() {
 		} catch {
 			/* ignore a corrupt draft */
 		}
-		dispatch({ type: "init", draft, billNumber: generateBillNumber(), billDate: today() });
+		// "Make bill" on the Orders page: start this bill from the customer's order.
+		const orderId = new URLSearchParams(window.location.search).get("order");
+		if (!orderId) {
+			dispatch({ type: "init", draft, billNumber: generateBillNumber(), billDate: today() });
+			return;
+		}
+		window.history.replaceState(null, "", window.location.pathname); // a refresh restores the draft instead
+		fetch(`/api/admin/orders/${encodeURIComponent(orderId)}/bill-draft`)
+			.then(async (res) => {
+				const data = await res.json().catch(() => ({}));
+				if (!res.ok) throw new Error(data.error || "Couldn't load the order");
+				return data as OrderDraft;
+			})
+			.then((order) => {
+				if (order.bill) throw new Error(`Order #${order.orderRef} already has bill ${order.bill.billNumber}`);
+				const unsaved = draft && !draft.savedId && draft.items.length > 0 && draft.order?.id !== order.orderId;
+				if (unsaved && !window.confirm(`You have an unsaved bill. Replace it with order #${order.orderRef}?`)) {
+					dispatch({ type: "init", draft, billNumber: generateBillNumber(), billDate: today() });
+					return;
+				}
+				dispatch({ type: "fromOrder", order, billNumber: generateBillNumber(), billDate: today() });
+				notifyRef.current(`Bill started from order #${order.orderRef}. Check the items and save.`);
+			})
+			.catch((e: Error) => {
+				notifyRef.current(e.message);
+				dispatch({ type: "init", draft, billNumber: generateBillNumber(), billDate: today() });
+			});
 	}, []);
 
 	// Catalogue items without an MRP (e.g. a draft started before the MRP column existed):
@@ -451,7 +505,14 @@ export default function BillGeneratorPage() {
 					<LoadingSkeleton />
 				) : view === "edit" ? (
 					<>
-						{state.restored && (
+						{state.order && !state.savedId && (
+							<div className="mb-5 flex flex-wrap items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+								<span className="flex-1">
+									This bill is for order <span className="font-mono font-semibold">#{state.order.ref}</span> of {state.linkedShop?.name}. Once saved, it replaces the order in their khata.
+								</span>
+							</div>
+						)}
+						{state.restored && !state.order && (
 							<div className="mb-5 flex flex-wrap items-center gap-3 rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-900">
 								<span className="flex-1">We restored the bill you were working on earlier.</span>
 								<button type="button" onClick={() => dispatch({ type: "dismissRestored" })} className="font-semibold hover:underline">

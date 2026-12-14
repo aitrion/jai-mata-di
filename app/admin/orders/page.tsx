@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, Suspense, useCallback } from "react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useToast } from "@/components/microcopy/Toast";
 import { Order, Shop, Product } from "@/lib/types";
@@ -13,7 +14,7 @@ import PageSizeSelector from "@/components/admin/PageSizeSelector";
 function AdminOrdersContent() {
 	const searchParams = useSearchParams();
 	const { notify } = useToast();
-	const [orders, setOrders] = useState<Order[]>([]);
+	const [orders, setOrders] = useState<(Order & { bill?: { id: string; billNumber: string } | null })[]>([]);
 	const [shops, setShops] = useState<Shop[]>([]);
 	const [products, setProducts] = useState<Product[]>([]);
 	const [loading, setLoading] = useState(true);
@@ -319,6 +320,20 @@ function AdminOrdersContent() {
 										</td>
 										<td className="px-6 py-4">
 											<div className="flex items-center justify-end gap-2">
+												{o.bill ? (
+													<span className="whitespace-nowrap rounded-lg bg-emerald-50 px-3 py-1.5 font-mono text-xs font-semibold text-emerald-700" title="Bill made from this order">
+														{o.bill.billNumber}
+													</span>
+												) : (
+													o.status !== "cancelled" && (
+														<Link
+															href={`/admin/bills?order=${o.id}`}
+															className="whitespace-nowrap rounded-lg bg-primary px-3 py-1.5 text-sm font-semibold text-white transition hover:opacity-90"
+														>
+															Make bill
+														</Link>
+													)
+												)}
 												<button
 													onClick={() => openEditModal(o)}
 													className="rounded-lg px-3 py-1.5 text-sm font-medium text-[--color-primary] transition-colors hover:bg-[--surface-2]"

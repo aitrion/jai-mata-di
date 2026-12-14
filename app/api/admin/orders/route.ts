@@ -1,5 +1,6 @@
 import { requireAdmin } from "../_guard";
 import { listOrders, createOrder, priceOrderItems } from "@/lib/db/orders";
+import { getBillsForOrders } from "@/lib/db/bills";
 import { NextRequest, NextResponse } from "next/server";
 import { Order } from "@/lib/types";
 
@@ -21,7 +22,9 @@ export async function GET(req: NextRequest) {
 			shopId,
 		});
 
-		return Response.json(data);
+		// Which orders already have a bill (so the page shows "Bill …" instead of "Make bill").
+		const bills = await getBillsForOrders(data.items.map((o) => o.id));
+		return Response.json({ ...data, items: data.items.map((o) => ({ ...o, bill: bills.get(o.id) ?? null })) });
 	} catch (error) {
 		console.error("Error fetching orders:", error);
 		return NextResponse.json({ error: "Failed to fetch orders" }, { status: 500 });

@@ -58,7 +58,7 @@ export default function ProfileTab({ shop, email }: { shop: Shop; email: string 
 	}
 
 	return (
-		<form onSubmit={save} className="max-w-3xl rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6" noValidate>
+		<form onSubmit={save} className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-200/80 sm:p-6" noValidate>
 			<h2 className="font-semibold text-slate-900" style={{ fontSize: "1.125rem", lineHeight: 1.4 }}>Shop profile</h2>
 			<p className="mt-1 text-sm text-slate-600">These details appear on the bills Jai Mata Di makes for your shop.</p>
 

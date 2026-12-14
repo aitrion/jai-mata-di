@@ -173,3 +173,10 @@ export async function cancelPendingOrder(id: string, shopId: string): Promise<Or
 		.findOneAndUpdate({ _id: new ObjectId(id), shopId, status: "pending" }, { $set: { status: "cancelled", updatedAt: new Date().toISOString() } }, { returnDocument: "after" });
 	return result ? orderFromDoc(result) : null;
 }
+
+/** Delivered orders of one shop, oldest first (the khata counts them until a bill is made). */
+export async function listDeliveredOrdersByShop(shopId: string): Promise<Order[]> {
+	const db = await getDb();
+	const docs = await db.collection<OrderDocument>("orders").find({ shopId, status: "delivered" }).sort({ createdAt: 1 }).toArray();
+	return docs.map(orderFromDoc);
+}

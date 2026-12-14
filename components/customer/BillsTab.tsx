@@ -1,61 +1,140 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import BillPreview from "@/components/BillPreview";
 import { useToast } from "@/components/microcopy/Toast";
 import { useInvoicePdf } from "@/components/bills/useInvoicePdf";
 import { formatINR } from "@/lib/billing";
+import { formatDay } from "@/lib/khata";
 import type { Bill } from "@/lib/db/bills";
-import { formatDay } from "./khata";
+import { Icon } from "./icons";
 
-/** All bills Jai Mata Di made for this shop. Tap one to see it and download the PDF. */
-export default function BillsTab({ bills }: { bills: Bill[] }) {
+/** All bills Jai Mata Di made for this shop: search, view, and download each as a PDF. */
+export default function BillsTab({ bills, openId, onOpenChange }: { bills: Bill[]; openId: string | null; onOpenChange: (id: string | null) => void }) {
 	const { notify } = useToast();
-	const [open, setOpen] = useState<Bill | null>(null);
+	const [query, setQuery] = useState("");
+	const open = bills.find((b) => b.id === openId) ?? null;
 	const pdf = useInvoicePdf(open, notify);
+
+	const shown = useMemo(() => {
+		const q = query.trim().toLowerCase();
+		if (!q) return bills;
+		return bills.filter((b) => b.billNumber.toLowerCase().includes(q) || b.items.some((i) => i.productName.toLowerCase().includes(q)));
+	}, [bills, query]);
+
+	// Close the bill with Esc, and keep the page behind it from scrolling.
+	useEffect(() => {
+		if (!open) return;
+		const onKey = (e: KeyboardEvent) => e.key === "Escape" && onOpenChange(null);
+		window.addEventListener("keydown", onKey);
+		const prev = document.body.style.overflow;
+		document.body.style.overflow = "hidden";
+		return () => {
+			window.removeEventListener("keydown", onKey);
+			document.body.style.overflow = prev;
+		};
+	}, [open, onOpenChange]);
 
 	if (bills.length === 0) {
 		return (
-			<p className="rounded-xl border-2 border-dashed border-slate-200 px-6 py-10 text-center text-sm text-slate-500">
-				No bills yet. Bills Jai Mata Di makes for your shop will show up here.
-			</p>
+			<div className="flex flex-col items-center rounded-3xl border-2 border-dashed border-slate-200 bg-white/60 px-6 py-14 text-center">
+				<span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
+					<Icon name="bill" />
+				</span>
+				<p className="mt-3 font-semibold text-slate-800">No bills yet</p>
+				<p className="mt-1 max-w-sm text-sm text-slate-500">Bills Jai Mata Di makes for your shop will show up here, ready to view and download.</p>
+			</div>
 		);
 	}
 
+	const total = shown.reduce((s, b) => s + b.total, 0);
+
 	return (
-		<>
-			<ul className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white">
-				{bills.map((b) => (
-					<li key={b.id}>
-						<button type="button" onClick={() => setOpen(b)} className="flex w-full items-center gap-4 px-4 py-3.5 text-left transition hover:bg-slate-50">
-							<div className="min-w-0 flex-1">
-								<p className="font-mono text-sm font-semibold text-slate-900">{b.billNumber}</p>
-								<p className="mt-0.5 text-xs text-slate-500">
-									{formatDay(b.billDate || b.createdAt)} · {b.items.length} item{b.items.length === 1 ? "" : "s"}
-								</p>
+		<div className="space-y-4">
+			<div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+				<div className="relative sm:w-80">
+					<Icon name="search" className="pointer-events-none absolute left-3.5 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-slate-400" />
+					<input
+						type="search"
+						value={query}
+						onChange={(e) => setQuery(e.target.value)}
+						placeholder="Search bill no. or medicine"
+						aria-label="Search bills"
+						className="h-11 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-3 text-base text-slate-900 shadow-sm focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/15 sm:text-sm"
+					/>
+				</div>
+				<p className="text-sm text-slate-500">
+					{shown.length} bill{shown.length === 1 ? "" : "s"} · <span className="font-semibold text-slate-800 tabular-nums">{formatINR(total)}</span>
+				</p>
+			</div>
+
+			{shown.length === 0 ? (
+				<p className="rounded-2xl bg-white px-5 py-8 text-center text-sm text-slate-500 ring-1 ring-slate-200">No bill matches “{query}”.</p>
+			) : (
+				<ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+					{shown.map((b) => (
+						<li key={b.id} className="flex flex-col rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200/80 transition hover:shadow-md sm:p-5" data-testid="bill-card">
+							<div className="flex items-start gap-3">
+								<span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-600">
+									<Icon name="bill" />
+								</span>
+								<div className="min-w-0 flex-1">
+									<p className="truncate font-mono text-sm font-semibold text-slate-900">{b.billNumber}</p>
+									<p className="mt-0.5 text-xs text-slate-500">
+										{formatDay(b.billDate || b.createdAt)} · {b.items.length} item{b.items.length === 1 ? "" : "s"}
+									</p>
+								</div>
+								<p className="text-lg font-bold tabular-nums text-slate-900">{formatINR(b.total)}</p>
 							</div>
-							<p className="font-semibold tabular-nums text-slate-900">{formatINR(b.total)}</p>
-							<span className="text-sm font-medium text-primary">View</span>
-						</button>
-					</li>
-				))}
-			</ul>
+							<p className="mt-3 line-clamp-1 text-xs text-slate-500">{b.items.map((i) => i.productName).join(", ")}</p>
+							<div className="mt-4 grid grid-cols-2 gap-2">
+								<button
+									type="button"
+									onClick={() => onOpenChange(b.id)}
+									className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl bg-slate-900 text-sm font-semibold text-white transition hover:bg-slate-800"
+									aria-label={`View bill ${b.billNumber}`}
+								>
+									<Icon name="eye" className="h-4 w-4" /> View
+								</button>
+								<button
+									type="button"
+									onClick={() => pdf.download(b)}
+									disabled={pdf.busy !== null}
+									className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl bg-slate-100 text-sm font-semibold text-slate-800 transition hover:bg-slate-200 disabled:opacity-60"
+									aria-label={`Download bill ${b.billNumber} as PDF`}
+								>
+									<Icon name="download" className="h-4 w-4" /> PDF
+								</button>
+							</div>
+						</li>
+					))}
+				</ul>
+			)}
 
 			{open && (
-				<div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 p-3 sm:p-6" onClick={() => setOpen(null)} role="dialog" aria-modal="true" aria-label={`Bill ${open.billNumber}`}>
-					<div className="mx-auto max-w-4xl" onClick={(e) => e.stopPropagation()}>
-						<div className="mb-3 flex flex-wrap items-center justify-end gap-2">
-							<button type="button" onClick={() => pdf.download(open)} disabled={pdf.busy !== null} className="btn btn-primary px-4 py-2 text-sm disabled:opacity-60">
-								{pdf.busy === "download" ? "Preparing PDF…" : "Download PDF"}
+				<div className="fixed inset-0 z-[60] flex flex-col bg-slate-900/60 backdrop-blur-sm sm:p-6" onClick={() => onOpenChange(null)} role="dialog" aria-modal="true" aria-label={`Bill ${open.billNumber}`}>
+					<div className="mx-auto flex w-full max-w-4xl flex-1 flex-col overflow-hidden bg-slate-50 sm:rounded-3xl" onClick={(e) => e.stopPropagation()}>
+						<div className="flex items-center gap-2 border-b border-slate-200 bg-white px-4 py-3">
+							<button type="button" onClick={() => onOpenChange(null)} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-800" aria-label="Close">
+								<Icon name="x" />
 							</button>
-							<button type="button" onClick={() => setOpen(null)} className="btn bg-white px-4 py-2 text-sm text-slate-800">
-								Close
+							<p className="min-w-0 flex-1 truncate font-mono text-sm font-semibold text-slate-900">{open.billNumber}</p>
+							<button
+								type="button"
+								onClick={() => pdf.download(open)}
+								disabled={pdf.busy !== null}
+								className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-[#0A7BBF] px-4 text-sm font-semibold text-white transition hover:bg-[#0868A3] disabled:opacity-60"
+							>
+								<Icon name="download" className="h-4 w-4" />
+								{pdf.busy === "download" ? "Preparing…" : "Download PDF"}
 							</button>
 						</div>
-						<BillPreview billData={open} />
+						<div className="flex-1 overflow-y-auto p-2 sm:p-5">
+							<BillPreview billData={open} />
+						</div>
 					</div>
 				</div>
 			)}
-		</>
+		</div>
 	);
 }
