@@ -7,6 +7,8 @@ export type BillLine = {
 	productId: string; // "" for a custom (non-catalogue) item
 	productName: string;
 	hsnCode: string;
+	/** Printed MRP per unit, shown on the bill for reference (older bills have none). */
+	mrp?: number;
 	qty: number;
 	rate: number;
 	amount: number;
@@ -78,10 +80,12 @@ export function sanitizeLines(raw: unknown): BillLine[] {
 		const rate = Number(item.rate);
 		if (!productName || !Number.isFinite(qty) || qty <= 0 || !Number.isFinite(rate) || rate < 0) continue;
 		const roundedRate = round2(rate);
+		const mrp = Number(item.mrp);
 		lines.push({
 			productId: String(item.productId ?? ""),
 			productName,
 			hsnCode: String(item.hsnCode ?? "").trim() || "N/A",
+			...(Number.isFinite(mrp) && mrp > 0 ? { mrp: round2(mrp) } : {}),
 			qty,
 			rate: roundedRate,
 			amount: lineAmount(qty, roundedRate),
