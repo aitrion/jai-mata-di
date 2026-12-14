@@ -7,6 +7,7 @@ export type BillItem = {
 	productId: string;
 	productName: string;
 	hsnCode: string;
+	mrp?: number;
 	qty: number;
 	rate: number;
 	amount: number;

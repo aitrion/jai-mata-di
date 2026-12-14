@@ -7,6 +7,7 @@ interface BillItem {
 	productId: string;
 	productName: string;
 	hsnCode: string;
+	mrp?: number | null;
 	qty: number;
 	rate: number;
 	amount: number;
@@ -116,13 +117,14 @@ export default function BillPreview({ billData, variant = "screen" }: BillPrevie
 
 				{/* Items: scrolls sideways on narrow phones instead of squashing */}
 				<section className="-mx-5 overflow-x-auto px-5 py-6 @min-[640px]:mx-0 @min-[640px]:px-0 print:mx-0 print:overflow-visible print:px-0">
-					<table className="w-full min-w-136 border-collapse text-sm">
+					<table className="w-full min-w-152 border-collapse text-sm">
 						<thead>
 							<tr className="border-y border-slate-200 bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
 								<th className="w-10 py-2.5 pl-3 pr-2">#</th>
 								<th className="py-2.5 pr-3">Item</th>
 								<th className="py-2.5 pr-3">HSN</th>
 								<th className="py-2.5 pr-3 text-center">Qty</th>
+								<th className="py-2.5 pr-3 text-right">MRP</th>
 								<th className="py-2.5 pr-3 text-right">Rate</th>
 								<th className="py-2.5 pr-3 text-right">Amount</th>
 							</tr>
@@ -134,6 +136,7 @@ export default function BillPreview({ billData, variant = "screen" }: BillPrevie
 									<td className="py-3 pr-3 font-medium">{item.productName}</td>
 									<td className="py-3 pr-3 font-mono text-xs text-slate-600">{item.hsnCode}</td>
 									<td className="py-3 pr-3 text-center tabular-nums">{item.qty}</td>
+									<td className="py-3 pr-3 text-right tabular-nums text-slate-600">{Number(item.mrp) > 0 ? formatINR(Number(item.mrp)) : "—"}</td>
 									<td className="py-3 pr-3 text-right tabular-nums">{formatINR(item.rate)}</td>
 									<td className="py-3 pr-3 text-right font-semibold tabular-nums">{formatINR(item.amount)}</td>
 								</tr>

@@ -102,6 +102,27 @@ export default function BillItemsEditor({ items, showErrors, highlightKey, onCha
 												) : (
 													<span>HSN {item.hsnCode || "N/A"}</span>
 												)}
+												{item.custom ? (
+													<label className="flex items-center gap-1.5">
+														MRP ₹
+														<input
+															type="number"
+															inputMode="decimal"
+															min={0}
+															step="0.01"
+															value={item.mrp && item.mrp > 0 ? item.mrp : ""}
+															onChange={(e) => {
+																const n = round2(Math.max(0, Number(e.target.value) || 0));
+																onChange(item.key, { mrp: n > 0 ? n : undefined });
+															}}
+															placeholder="optional"
+															aria-label={`MRP for ${item.productName || "item"}`}
+															className="h-7 w-24 rounded-md border border-slate-300 px-2 text-xs text-slate-800 focus:border-primary focus:outline-none"
+														/>
+													</label>
+												) : (
+													Number(item.mrp) > 0 && <span>MRP {formatINR(Number(item.mrp))}</span>
+												)}
 												{overStock && (
 													<span className="rounded-full bg-amber-50 px-2 py-0.5 font-medium text-amber-700">Only {item.stock} in stock</span>
 												)}
