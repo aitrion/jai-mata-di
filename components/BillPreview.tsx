@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { amountInWords, formatINR } from "@/lib/billing";
+import { amountInWords, formatINR, gstBreakup } from "@/lib/billing";
 
 interface BillItem {
 	productId: string;
@@ -156,10 +156,12 @@ export default function BillPreview({ billData, variant = "screen" }: BillPrevie
 							<dt className="text-slate-600">Subtotal</dt>
 							<dd className="tabular-nums">{formatINR(billData.subtotal)}</dd>
 						</div>
-						<div className="flex justify-between">
-							<dt className="text-slate-600">GST ({billData.gstRate}%)</dt>
-							<dd className="tabular-nums">{formatINR(billData.gstAmount)}</dd>
-						</div>
+						{gstBreakup(billData.gstRate, billData.gstAmount, billData.customerGST).map((line) => (
+							<div key={line.label} className="flex justify-between">
+								<dt className="text-slate-600">{line.label}</dt>
+								<dd className="tabular-nums">{formatINR(line.amount)}</dd>
+							</div>
+						))}
 						{discount > 0 && (
 							<>
 								<div className="flex justify-between border-t border-slate-200 pt-2">

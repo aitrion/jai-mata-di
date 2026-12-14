@@ -163,6 +163,18 @@ export async function deleteProduct(id: string): Promise<boolean> {
 }
 
 
+/** Current MRP of each given product id (products without an MRP, or unknown ids, are left out). */
+export async function getMrpByIds(ids: string[]): Promise<Map<string, number>> {
+	const objectIds = [...new Set(ids)].filter((id) => ObjectId.isValid(id)).map((id) => new ObjectId(id));
+	if (objectIds.length === 0) return new Map();
+	const db = await getDb();
+	const docs = await db
+		.collection<ProductDocument>("products")
+		.find({ _id: { $in: objectIds } }, { projection: { mrp: 1 } })
+		.toArray();
+	return new Map(docs.filter((d) => Number(d.mrp) > 0).map((d) => [d._id!.toString(), Number(d.mrp)]));
+}
+
 /** How many products carry each category, e.g. [{ name: "Pharma", count: 12 }], biggest first. */
 export async function getCategoryCounts(): Promise<{ name: string; count: number }[]> {
 	const db = await getDb();

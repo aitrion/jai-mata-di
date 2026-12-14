@@ -1,6 +1,6 @@
 import { requireAdmin } from "../_guard";
 import { getAdminUser } from "@/lib/auth/session";
-import { listBills, createBill, getBillByBillNumber } from "@/lib/db/bills";
+import { listBills, createBill, getBillByBillNumber, fillMissingMrp } from "@/lib/db/bills";
 import { NextRequest, NextResponse } from "next/server";
 import { computeTotals, sanitizeDiscount, sanitizeGstRate, sanitizeLines } from "@/lib/billing";
 
@@ -55,7 +55,7 @@ export async function POST(req: NextRequest) {
 		const customerGST = String(body.customerGST ?? "").trim();
 
 		// Never trust totals from the browser: recompute them from the items.
-		const items = sanitizeLines(body.items);
+		const items = await fillMissingMrp(sanitizeLines(body.items));
 		const gstRate = sanitizeGstRate(body.gstRate);
 		const discount = sanitizeDiscount(body.discountType, body.discountValue);
 

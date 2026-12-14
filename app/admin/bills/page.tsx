@@ -22,6 +22,7 @@ import {
 	computeTotals,
 	formatINR,
 	generateBillNumber,
+	gstBreakup,
 	lineAmount,
 } from "@/lib/billing";
 
@@ -54,6 +55,7 @@ type Action =
 	| { type: "addProduct"; product: Product; key: string }
 	| { type: "addCustom"; name: string; key: string }
 	| { type: "updateItem"; key: string; patch: Partial<DraftItem> }
+	| { type: "fillMrp"; productId: string; mrp: number }
 	| { type: "removeItem"; key: string }
 	| { type: "gst"; rate: number }
 	| { type: "discount"; discount: Discount }
@@ -141,6 +143,11 @@ function reducer(state: FormState, action: Action): FormState {
 			};
 		case "updateItem":
 			return { ...state, items: state.items.map((i) => (i.key === action.key ? { ...i, ...action.patch } : i)) };
+		case "fillMrp":
+			return {
+				...state,
+				items: state.items.map((i) => (i.productId === action.productId && !(Number(i.mrp) > 0) ? { ...i, mrp: action.mrp } : i)),
+			};
 		case "removeItem":
 			return { ...state, items: state.items.filter((i) => i.key !== action.key) };
 		case "discount":
@@ -246,6 +253,25 @@ export default function BillGeneratorPage() {
 		}
 		dispatch({ type: "init", draft, billNumber: generateBillNumber(), billDate: today() });
 	}, []);
+
+	// Catalogue items without an MRP (e.g. a draft started before the MRP column existed):
+	// look the MRP up from the product once, so it shows on the bill instead of "—".
+	const mrpLookedUp = useRef(new Set<string>());
+	useEffect(() => {
+		if (!state.ready) return;
+		const ids = [...new Set(state.items.filter((i) => i.productId && !(Number(i.mrp) > 0)).map((i) => i.productId))].filter(
+			(id) => !mrpLookedUp.current.has(id),
+		);
+		for (const id of ids) {
+			mrpLookedUp.current.add(id);
+			fetch(`/api/admin/products/${encodeURIComponent(id)}?lite=1`)
+				.then((res) => (res.ok ? res.json() : null))
+				.then((p: Product | null) => {
+					if (Number(p?.mrp) > 0) dispatch({ type: "fillMrp", productId: id, mrp: Number(p!.mrp) });
+				})
+				.catch(() => undefined);
+		}
+	}, [state.ready, state.items]);
 
 	// Autosave the draft so a refresh or a dropped connection never loses work.
 	useEffect(() => {
@@ -731,7 +757,9 @@ onSelect={(shop) => dispatch({ type: "linkShop", shop })}
 									</div>
 
 									<dl className="mt-4 space-y-3 text-sm">
-										<Row label={`GST (${state.gstRate}%)`} value={<span className="tabular-nums">{formatINR(totals.gstAmount)}</span>} />
+										{gstBreakup(state.gstRate, totals.gstAmount, state.customer.gst).map((line) => (
+										<Row key={line.label} label={line.label} value={<span className="tabular-nums">{formatINR(line.amount)}</span>} />
+									))}
 										{totals.discountAmount > 0 && (
 											<>
 												<Row label="Total before discount" value={<span className="tabular-nums">{formatINR(totals.grossTotal)}</span>} />

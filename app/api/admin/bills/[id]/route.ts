@@ -1,5 +1,5 @@
 import { requireAdmin } from "../../_guard";
-import { getBillById, getBillByBillNumber, updateBill, deleteBill } from "@/lib/db/bills";
+import { getBillById, getBillByBillNumber, updateBill, deleteBill, fillMissingMrp } from "@/lib/db/bills";
 import { computeTotals, sanitizeDiscount, sanitizeGstRate, sanitizeLines } from "@/lib/billing";
 import { NextRequest, NextResponse } from "next/server";
 
@@ -58,7 +58,7 @@ export async function PUT(
 
 		// Totals are always derived from the stored or updated items, never taken from the request.
 		if (body.items !== undefined || body.gstRate !== undefined || body.discountType !== undefined || body.discountValue !== undefined) {
-			const items = body.items !== undefined ? sanitizeLines(body.items) : existing.items;
+			const items = body.items !== undefined ? await fillMissingMrp(sanitizeLines(body.items)) : existing.items;
 			if (items.length === 0) {
 				return NextResponse.json({ error: "A bill needs at least one item" }, { status: 400 });
 			}
