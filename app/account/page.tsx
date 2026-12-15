@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useSignedInRole } from "@/lib/utils/useSignedInRole";
 import { useToast } from "@/components/microcopy/Toast";
 import TabSwitcher from "@/components/auth/TabSwitcher";
@@ -18,6 +19,12 @@ export default function AccountPage() {
 	const { notify } = useToast();
 	// Display-only hint set at login; the pages it links to check the real session themselves.
 	const signedInAs = useSignedInRole();
+	const router = useRouter();
+
+	// An admin who is already signed in goes straight to the business dashboard (no "You're signed in" stop).
+	useEffect(() => {
+		if (signedInAs === "admin") router.replace("/admin");
+	}, [signedInAs, router]);
 
 	async function resendOTP() {
 		try {
@@ -82,7 +89,15 @@ export default function AccountPage() {
 						{signedInAs ? "Welcome back" : "Sign in to your account or register as a new partner shop"}
 					</p>
 				</div>
-				{signedInAs ? (
+				{signedInAs === "admin" ? (
+					<div className="card flex flex-col items-center p-8 text-center sm:p-10" role="status" aria-live="polite">
+						<span className="h-8 w-8 animate-spin rounded-full border-[3px] border-primary/20 border-t-primary" aria-hidden />
+						<p className="mt-4 text-lg font-semibold text-(--color-darktext)">Opening your dashboard…</p>
+						<Link href="/admin" replace className="mt-2 text-sm font-semibold text-primary hover:underline">
+							Not opening? Tap here
+						</Link>
+					</div>
+				) : signedInAs ? (
 					<div className="card p-6 sm:p-8 text-center">
 						<div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
 							<svg className="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5} aria-hidden>
@@ -91,17 +106,15 @@ export default function AccountPage() {
 						</div>
 						<p className="text-lg font-semibold text-(--color-darktext)">You&apos;re signed in</p>
 						<p className="mt-1 text-sm text-(--color-muted)">
-							{signedInAs === "admin" ? "Go straight back to your business dashboard." : "See your bills, khata and orders, or continue shopping."}
+							See your bills, khata and orders, or continue shopping.
 						</p>
 						<div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
-							<Link href={signedInAs === "admin" ? "/admin" : "/dashboard"} className="btn btn-primary px-6 py-3">
-								{signedInAs === "admin" ? "Go to business dashboard" : "Go to my dashboard"}
+							<Link href="/dashboard" className="btn btn-primary px-6 py-3">
+								Go to my dashboard
 							</Link>
-							{signedInAs === "user" && (
-								<Link href="/shop" className="btn btn-outline px-6 py-3">
-									Go to shop
-								</Link>
-							)}
+							<Link href="/shop" className="btn btn-outline px-6 py-3">
+								Go to shop
+							</Link>
 							<form action="/api/auth/logout" method="post">
 								<button type="submit" className="btn btn-outline w-full px-6 py-3">
 									Log out

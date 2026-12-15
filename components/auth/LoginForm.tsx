@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/components/microcopy/Toast";
 import PasswordInput from "./PasswordInput";
@@ -15,13 +16,17 @@ interface LoginFormProps {
 export default function LoginForm({ onForgotPassword }: LoginFormProps) {
 	const { notify } = useToast();
 	const router = useRouter();
+	/** "signing-in" while the login request runs, "opening" while the dashboard loads. */
+	const [status, setStatus] = useState<"idle" | "signing-in" | "opening">("idle");
 
 	async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
 		e.preventDefault();
+		if (status !== "idle") return; // a second tap while waiting would log in twice
 		const form = new FormData(e.currentTarget);
 		const email = String(form.get("email") || "");
 		const password = String(form.get("password") || "");
 
+		setStatus("signing-in");
 		try {
 			const res = await fetch("/api/auth/login", {
 				method: "POST",
@@ -31,21 +36,22 @@ export default function LoginForm({ onForgotPassword }: LoginFormProps) {
 
 			if (res.ok) {
 				const data = await res.json();
-				notify(`Logged in as ${data.role}`);
-				router.refresh();
-				if (data.role === "admin") {
-					router.push("/admin");
-				} else {
-					router.push("/shop");
-				}
+				// Straight to the admin's dashboard. replace(), so Back doesn't return to the login form.
+				// The button stays disabled until the new page takes over.
+				setStatus("opening");
+				router.replace(data.role === "admin" ? "/admin" : "/shop");
 			} else {
-				const error = await res.json();
-				notify(error.error || "Invalid credentials");
+				const error = await res.json().catch(() => null);
+				notify(error?.error || "Invalid credentials");
+				setStatus("idle");
 			}
 		} catch {
 			notify("Error logging in");
+			setStatus("idle");
 		}
 	}
+
+	const busy = status !== "idle";
 
 	return (
 		<form className="space-y-4 sm:space-y-5" onSubmit={handleSubmit}>
@@ -70,9 +76,12 @@ export default function LoginForm({ onForgotPassword }: LoginFormProps) {
 			<div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 sm:gap-4 pt-2">
 				<button
 					type="submit"
-					className="btn btn-primary text-sm sm:text-base font-semibold w-full sm:w-auto"
+					disabled={busy}
+					aria-busy={busy}
+					className="btn btn-primary text-sm sm:text-base font-semibold w-full sm:w-auto disabled:cursor-wait disabled:opacity-80"
 				>
-					Sign In
+					{busy && <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" aria-hidden />}
+					{status === "signing-in" ? "Signing in…" : status === "opening" ? "Opening…" : "Sign In"}
 				</button>
 				<button
 					type="button"
