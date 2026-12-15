@@ -15,6 +15,15 @@ export const PAYMENT_MODE_LABEL: Record<PaymentMode, string> = {
 	other: "Other",
 };
 
+/** Hindi display names for the payment modes (the stored value stays the English key). */
+export const PAYMENT_MODE_LABEL_HI: Record<PaymentMode, string> = {
+	cash: "नकद",
+	upi: "UPI",
+	bank: "बैंक ट्रांसफ़र",
+	cheque: "चेक",
+	other: "अन्य",
+};
+
 /** The shop is in India: show every date and time in IST, on the server and in the browser alike. */
 export const TIME_ZONE = "Asia/Kolkata";
 

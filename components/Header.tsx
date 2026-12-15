@@ -6,12 +6,15 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useSignedInRole } from "@/lib/utils/useSignedInRole";
+import { T } from "@/components/i18n/T";
+import LanguageToggle from "@/components/i18n/LanguageToggle";
+import { tr, useLang } from "@/lib/i18n-client";
 
 const NAV = [
-	{ href: "/", label: "Home" },
-	{ href: "/shop", label: "Shop" },
-	{ href: "/about", label: "About" },
-	{ href: "/contact", label: "Contact" },
+	{ href: "/", label: <T en="Home" hi="होम" /> },
+	{ href: "/shop", label: <T en="Shop" hi="उत्पाद" /> },
+	{ href: "/about", label: <T en="About" hi="हमारे बारे में" /> },
+	{ href: "/contact", label: <T en="Contact" hi="संपर्क" /> },
 ];
 
 export default function Header() {
@@ -20,6 +23,7 @@ export default function Header() {
 	// Re-read on every render, which includes each page change. Only picks which buttons to show;
 	// /admin itself checks the signed session.
 	const role = useSignedInRole();
+	const lang = useLang();
 	const isAdmin = role === "admin";
 	// Admin → business dashboard; a customer (shop login) → their own dashboard.
 	const dashHref = isAdmin ? "/admin" : "/dashboard";
@@ -31,16 +35,20 @@ export default function Header() {
 				<Link href="/" className="flex items-center gap-2 sm:gap-3 font-bold text-base sm:text-lg tracking-tight text-(--color-primary) transition-transform hover:scale-105 active:scale-95">
 					<Image
 						src="/logo.png"
-						alt="Jai Mata Di Enterprises logo"
+						alt={tr(lang, "Jai Mata Di Enterprises logo", "जय माता दी एंटरप्राइजेज़ लोगो")}
 						width={36}
 						height={36}
 						className="sm:w-10 sm:h-10 rounded-xl ring-2 ring-(--color-primary)/20 shadow-sm shrink-0"
 						priority
 					/>
-					<span className="hidden sm:inline text-(--color-darktext)">Jai Mata Di Enterprises</span>
-					<span className="sm:hidden text-sm text-(--color-darktext)">JMD Enterprises</span>
+					<span className="hidden sm:inline text-(--color-darktext)">
+						<T en="Jai Mata Di Enterprises" hi="जय माता दी एंटरप्राइजेज़" />
+					</span>
+					<span className="sm:hidden text-sm text-(--color-darktext)">
+						<T en="JMD Enterprises" hi="जय माता दी" />
+					</span>
 				</Link>
-				<nav className="hidden md:flex items-center gap-4 lg:gap-6" aria-label="Primary">
+				<nav className="hidden md:flex items-center gap-4 lg:gap-6" aria-label={tr(lang, "Primary", "मुख्य")}>
 					{NAV.map((n) => {
 						const active = pathname === n.href;
 						return (
@@ -56,6 +64,7 @@ export default function Header() {
 							</Link>
 						);
 					})}
+					<LanguageToggle />
 					{role && (
 						<Link
 							href={dashHref}
@@ -63,7 +72,7 @@ export default function Header() {
 							aria-current={pathname === dashHref ? "page" : undefined}
 						>
 							<DashboardIcon />
-							Dashboard
+							<T en="Dashboard" hi="डैशबोर्ड" />
 						</Link>
 					)}
 					{role ? (
@@ -71,31 +80,38 @@ export default function Header() {
 							<button
 								type="submit"
 								className="btn btn-outline text-sm px-4 py-2 flex items-center gap-2"
-								aria-label="Logout"
+								aria-label={tr(lang, "Logout", "लॉग आउट")}
 							>
 								<LogoutIcon />
-								<span className="hidden lg:inline">Logout</span>
+								<span className="hidden lg:inline">
+									<T en="Logout" hi="लॉग आउट" />
+								</span>
 							</button>
 						</form>
 					) : (
 						<Link href="/account" className="btn btn-primary text-sm px-4 py-2">
-							Account
+							<T en="Account" hi="अकाउंट" />
 						</Link>
 					)}
 				</nav>
 				<div className="md:hidden flex items-center gap-2">
+				<LanguageToggle />
 				{role && !onDashPage && (
 					<Link
 						href={dashHref}
 						className="btn btn-primary h-10 gap-1.5 px-3 py-0 text-sm"
+						aria-label={tr(lang, "Dashboard", "डैशबोर्ड")}
 					>
 						<DashboardIcon />
-						Dashboard
+						{/* Small phones: icon only, so the language switch and menu still fit. */}
+						<span className="hidden min-[400px]:inline">
+							<T en="Dashboard" hi="डैशबोर्ड" />
+						</span>
 					</Link>
 				)}
 				<button
 					className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-(--border-light) bg-white shadow-sm transition-all hover:bg-(--surface-2) active:scale-95"
-					aria-label="Toggle Menu"
+					aria-label={tr(lang, "Menu", "मेन्यू")}
 					aria-expanded={open}
 					aria-controls="mobile-menu"
 					onClick={() => setOpen((s) => !s)}
@@ -107,7 +123,7 @@ export default function Header() {
 							<path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
 						)}
 					</svg>
-					<span className="sr-only">Menu</span>
+					<span className="sr-only"><T en="Menu" hi="मेन्यू" /></span>
 				</button>
 				</div>
 			</div>
@@ -141,23 +157,23 @@ export default function Header() {
 						{role && (
 							<Link href={dashHref} className="btn btn-primary mt-2 flex items-center justify-center gap-2" onClick={() => setOpen(false)}>
 								<DashboardIcon />
-								{isAdmin ? "Business dashboard" : "My dashboard"}
+								{isAdmin ? <T en="Business dashboard" hi="बिज़नेस डैशबोर्ड" /> : <T en="My dashboard" hi="मेरा डैशबोर्ड" />}
 							</Link>
 						)}
 						{role ? (
 							<form action="/api/auth/logout" method="post" className="my-2">
 								<button type="submit" className="btn btn-outline w-full flex items-center justify-center gap-2">
 									<LogoutIcon />
-									Logout
+									<T en="Logout" hi="लॉग आउट" />
 								</button>
 							</form>
 						) : (
 							<Link href="/account" className="btn btn-primary my-2" onClick={() => setOpen(false)}>
-								Account
+								<T en="Account" hi="अकाउंट" />
 							</Link>
 						)}
 						<a href="tel:+918789853926" className="btn btn-outline mb-3">
-							Call +91 87898 53926
+							<T en="Call +91 87898 53926" hi="कॉल करें +91 87898 53926" />
 						</a>
 					</div>
 					</motion.div>

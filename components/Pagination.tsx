@@ -8,6 +8,7 @@
  */
 import { motion } from "framer-motion";
 import Link from "next/link";
+import { tr, useLang } from "@/lib/i18n-client";
 
 type Props = {
 	/** Current page, 1-based */
@@ -21,10 +22,11 @@ type Props = {
 };
 
 export default function Pagination({ page, totalPages, basePath, params = {} }: Props) {
+	const lang = useLang();
 	if (totalPages <= 1) return null;
 	const windowPages = getWindowPages(page, totalPages);
 	return (
-		<nav className="mt-8 flex items-center justify-center gap-2" aria-label="Pagination Navigation">
+		<nav className="mt-8 flex items-center justify-center gap-2" aria-label={tr(lang, "Pagination Navigation", "पेज बदलें")}>
 			{windowPages.map((n, idx) =>
 				typeof n === "number" ? (
 					<motion.div

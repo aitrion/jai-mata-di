@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion";
 import Link from "next/link";
+import { T } from "@/components/i18n/T";
 
 export default function ShopHero({ search }: { search?: string }) {
 	return (
@@ -18,19 +19,26 @@ export default function ShopHero({ search }: { search?: string }) {
 					className="text-center max-w-3xl mx-auto"
 				>
 					<h1 className="heading-underline text-(length:--text-h1) font-bold tracking-wide text-(--color-darktext) inline-block">
-						Our Product Catalog
+						<T en="Our Product Catalog" hi="हमारा उत्पाद कैटलॉग" />
 					</h1>
 					<p className="mt-6 text-lg text-black leading-relaxed">
-						Browse our extensive collection of genuine medical supplies, pharmaceuticals, and healthcare products. 
-						All products are sourced directly from verified manufacturers.
+						<T
+							en={
+								<>
+									Browse our extensive collection of genuine medical supplies, pharmaceuticals, and healthcare products. 
+									All products are sourced directly from verified manufacturers.
+								</>
+							}
+							hi="असली मेडिकल सामान, दवाइयाँ और हेल्थकेयर उत्पादों की हमारी बड़ी रेंज देखें। सभी उत्पाद सीधे भरोसेमंद कंपनियों से आते हैं।"
+						/>
 					</p>
 					{!search && (
 						<div className="mt-8 flex flex-wrap justify-center gap-4">
 							<Link href="#products" className="btn btn-primary text-lg px-8 py-4 shadow-glow-hover">
-								Browse Products
+								<T en="Browse Products" hi="उत्पाद देखें" />
 							</Link>
 							<Link href="/contact" className="btn btn-outline text-lg px-8 py-4">
-								Request Quote
+								<T en="Request Quote" hi="रेट पूछें" />
 							</Link>
 						</div>
 					)}

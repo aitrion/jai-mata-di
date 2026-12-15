@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { InvoiceData, createPdfCache, downloadFile, shareInvoicePdf } from "@/lib/invoicePdf";
+import { tr, useLang } from "@/lib/i18n-client";
 
 type Busy = "share" | "download" | null;
 
@@ -12,6 +13,8 @@ type Busy = "share" | "download" | null;
 export function useInvoicePdf(preload: InvoiceData | null, notify: (msg: string) => void) {
 	const [cache] = useState(createPdfCache);
 	const [busy, setBusy] = useState<Busy>(null);
+	const lang = useLang();
+	const failed = () => notify(tr(lang, "Couldn't create the PDF. Please try again.", "PDF नहीं बन पाई। कृपया फिर से कोशिश करें।"));
 	const preloadKey = preload ? JSON.stringify(preload) : "";
 
 	useEffect(() => {
@@ -25,10 +28,10 @@ export function useInvoicePdf(preload: InvoiceData | null, notify: (msg: string)
 		try {
 			const file = await cache.get(bill);
 			const result = await shareInvoicePdf(file, bill);
-			if (result === "retry") notify("PDF is ready. Tap WhatsApp again to send it.");
-			if (result === "downloaded") notify("PDF downloaded. Attach it in the WhatsApp chat that just opened.");
+			if (result === "retry") notify(tr(lang, "PDF is ready. Tap WhatsApp again to send it.", "PDF तैयार है। भेजने के लिए WhatsApp पर फिर से टैप करें।"));
+			if (result === "downloaded") notify(tr(lang, "PDF downloaded. Attach it in the WhatsApp chat that just opened.", "PDF डाउनलोड हो गई। अभी खुली WhatsApp चैट में इसे अटैच करें।"));
 		} catch {
-			notify("Couldn't create the PDF. Please try again.");
+			failed();
 		} finally {
 			setBusy(null);
 		}
@@ -39,7 +42,7 @@ export function useInvoicePdf(preload: InvoiceData | null, notify: (msg: string)
 		try {
 			downloadFile(await cache.get(bill));
 		} catch {
-			notify("Couldn't create the PDF. Please try again.");
+			failed();
 		} finally {
 			setBusy(null);
 		}

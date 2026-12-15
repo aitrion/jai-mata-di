@@ -1,14 +1,19 @@
 import type { Metadata } from "next";
 import Script from "next/script";
-import { Inter, Poppins } from "next/font/google";
+import { Inter, Noto_Sans_Devanagari, Poppins } from "next/font/google";
 import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { ToastProvider } from "@/components/microcopy/Toast";
 import { SITE_URL } from "@/lib/site";
+import { LANG_BOOT_SCRIPT } from "@/lib/i18n";
+import { T } from "@/components/i18n/T";
 
 const headingFont = Poppins({ subsets: ["latin"], variable: "--font-heading", weight: ["600","700","800"] });
 const bodyFont = Inter({ subsets: ["latin"], variable: "--font-body", weight: ["400","500","600"] });
+// Hindi (Devanagari) letters. Not preloaded: the browser fetches them only when Hindi text shows.
+const hindiFont = Noto_Sans_Devanagari({ subsets: ["devanagari"], variable: "--font-hindi", weight: ["400", "500", "600", "700"], preload: false });
+const headingHindiFont = Poppins({ subsets: ["devanagari"], variable: "--font-heading-hindi", weight: ["600", "700", "800"], preload: false });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -62,9 +67,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className={`${headingFont.variable} ${bodyFont.variable} antialiased`}>
-        <a href="#main-content" className="skip-link">Skip to content</a>
+    // suppressHydrationWarning: the language script below may set lang / data-lang before React loads.
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        {/* Apply the saved language before the first paint (no English flash for Hindi readers). */}
+        <script dangerouslySetInnerHTML={{ __html: LANG_BOOT_SCRIPT }} />
+      </head>
+      <body className={`${headingFont.variable} ${bodyFont.variable} ${hindiFont.variable} ${headingHindiFont.variable} antialiased`}>
+        <a href="#main-content" className="skip-link"><T en="Skip to content" hi="मुख्य सामग्री पर जाएँ" /></a>
         {/* Analytics */}
         {process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN ? (
           <Script

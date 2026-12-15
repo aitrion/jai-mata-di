@@ -4,6 +4,8 @@ import { motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import ProductCard from "@/components/ProductCard";
+import { T } from "@/components/i18n/T";
+import { categoryHi } from "@/lib/categories";
 
 type Product = {
 	id: string;
@@ -41,7 +43,9 @@ export default function ProductDetailClient({ product, imageUrl, related }: { pr
 							priority
 						/>
 						<div className="absolute top-4 right-4">
-							<span className="badge">Featured</span>
+							<span className="badge">
+								<T en="Featured" hi="ख़ास" />
+							</span>
 						</div>
 					</div>
 				</motion.div>
@@ -52,7 +56,13 @@ export default function ProductDetailClient({ product, imageUrl, related }: { pr
 					transition={{ duration: 0.3 }}
 				>
 					<div className="mb-4">
-						<span className="text-sm text-(--color-primary) font-semibold">{product.categories[0] || 'Medical'}</span>
+						<span className="text-sm text-(--color-primary) font-semibold">
+							{product.categories[0] ? (
+								<T en={product.categories[0]} hi={categoryHi(product.categories[0])} />
+							) : (
+								<T en="Medical" hi="मेडिकल" />
+							)}
+						</span>
 					</div>
 					<h1 className="heading-underline text-(length:--text-h1) font-bold tracking-wide text-(--color-darktext)">{product.name}</h1>
 					<p className="mt-3 text-lg text-(--color-muted)">
@@ -63,7 +73,9 @@ export default function ProductDetailClient({ product, imageUrl, related }: { pr
 					<div className="mt-6 p-6 rounded-2xl bg-linear-to-br from-(--color-primary)/10 to-(--color-secondary)/10 border-2 border-(--color-primary)/20">
 						<div className="flex items-baseline gap-4">
 							<div>
-								<div className="text-sm text-(--color-muted) mb-1">Wholesale Price</div>
+								<div className="text-sm text-(--color-muted) mb-1">
+									<T en="Wholesale Price" hi="थोक कीमत" />
+								</div>
 								<div className="text-4xl font-bold text-(--color-primary)">₹{product.wholesale_price.toFixed(2)}</div>
 							</div>
 							<div className="ml-auto text-right">
@@ -87,7 +99,9 @@ export default function ProductDetailClient({ product, imageUrl, related }: { pr
 									<span className="text-xl">📦</span>
 								</div>
 								<div>
-									<div className="text-xs text-(--color-muted)">Pack Size</div>
+									<div className="text-xs text-(--color-muted)">
+										<T en="Pack Size" hi="पैक साइज़" />
+									</div>
 									<div className="font-bold text-(--color-darktext)">{product.pack_size}</div>
 								</div>
 							</div>
@@ -104,8 +118,12 @@ export default function ProductDetailClient({ product, imageUrl, related }: { pr
 									<span className="text-xl">🔢</span>
 								</div>
 								<div>
-									<div className="text-xs text-(--color-muted)">Min. Order</div>
-									<div className="font-bold text-(--color-darktext)">{product.min_order_qty} units</div>
+									<div className="text-xs text-(--color-muted)">
+										<T en="Min. Order" hi="कम से कम ऑर्डर" />
+									</div>
+									<div className="font-bold text-(--color-darktext)">
+										<T en={`${product.min_order_qty} units`} hi={`${product.min_order_qty} यूनिट`} />
+									</div>
 								</div>
 							</div>
 						</motion.div>
@@ -114,7 +132,9 @@ export default function ProductDetailClient({ product, imageUrl, related }: { pr
 					{/* Description */}
 					{product.description && (
 						<div className="mt-6 card p-6">
-							<h3 className="font-bold text-lg text-(--color-darktext) mb-3">Product Description</h3>
+							<h3 className="font-bold text-lg text-(--color-darktext) mb-3">
+								<T en="Product Description" hi="उत्पाद की जानकारी" />
+							</h3>
 							<p className="text-(--color-muted) leading-relaxed">{product.description}</p>
 						</div>
 					)}
@@ -125,13 +145,13 @@ export default function ProductDetailClient({ product, imageUrl, related }: { pr
 							href={`/contact?product=${encodeURIComponent(product.id)}`}
 							className="btn btn-primary text-lg px-8 py-4 shadow-glow-hover flex-1 min-w-[200px] justify-center"
 						>
-							Request Quote
+							<T en="Request Quote" hi="रेट पूछें" />
 						</Link>
 						<a
 							href="tel:+918789853926"
 							className="btn btn-outline text-lg px-8 py-4 flex-1 min-w-[200px] justify-center"
 						>
-							Call Sales
+							<T en="Call Sales" hi="सेल्स को कॉल करें" />
 						</a>
 						<a
 							href="https://wa.me/918789853926"
@@ -148,15 +168,21 @@ export default function ProductDetailClient({ product, imageUrl, related }: { pr
 						<div className="grid grid-cols-3 gap-4 text-center">
 							<div>
 								<div className="text-2xl mb-2">✅</div>
-								<div className="text-xs text-(--color-muted)">Genuine</div>
+								<div className="text-xs text-(--color-muted)">
+									<T en="Genuine" hi="असली" />
+								</div>
 							</div>
 							<div>
 								<div className="text-2xl mb-2">🚚</div>
-								<div className="text-xs text-(--color-muted)">Fast Delivery</div>
+								<div className="text-xs text-(--color-muted)">
+									<T en="Fast Delivery" hi="तेज़ डिलीवरी" />
+								</div>
 							</div>
 							<div>
 								<div className="text-2xl mb-2">💰</div>
-								<div className="text-xs text-(--color-muted)">Best Price</div>
+								<div className="text-xs text-(--color-muted)">
+									<T en="Best Price" hi="सही कीमत" />
+								</div>
 							</div>
 						</div>
 					</div>
@@ -173,10 +199,10 @@ export default function ProductDetailClient({ product, imageUrl, related }: { pr
 				>
 					<div className="flex items-center justify-between mb-8">
 						<h2 className="heading-underline text-2xl font-bold text-(--color-darktext) inline-block">
-							Related Products
+							<T en="Related Products" hi="मिलते-जुलते उत्पाद" />
 						</h2>
 						<Link href="/shop" className="text-sm text-(--color-primary) hover:text-(--color-secondary) font-semibold transition-colors">
-							View All →
+							<T en="View All →" hi="सभी देखें →" />
 						</Link>
 					</div>
 					<div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">

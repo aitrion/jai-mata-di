@@ -1,6 +1,8 @@
 "use client";
 
 import { useToast } from "@/components/microcopy/Toast";
+import { T } from "@/components/i18n/T";
+import { tr, useLang } from "@/lib/i18n-client";
 
 interface VerifyOTPFormProps {
 	/** Email address to verify */
@@ -18,6 +20,7 @@ interface VerifyOTPFormProps {
  */
 export default function VerifyOTPForm({ email, onSuccess, onBackToLogin, onResendOTP }: VerifyOTPFormProps) {
 	const { notify } = useToast();
+	const lang = useLang();
 
 	async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
 		e.preventDefault();
@@ -32,14 +35,14 @@ export default function VerifyOTPForm({ email, onSuccess, onBackToLogin, onResen
 			});
 
 			if (res.ok) {
-				notify("Email verified successfully! You can now login.");
+				notify(tr(lang, "Email verified successfully! You can now login.", "ईमेल वेरिफ़ाई हो गया! अब आप लॉग इन कर सकते हैं।"));
 				onSuccess();
 			} else {
 				const error = await res.json();
-				notify(error.error || "Invalid OTP");
+				notify(error.error || tr(lang, "Invalid OTP", "OTP ग़लत है"));
 			}
 		} catch {
-			notify("Error verifying OTP");
+			notify(tr(lang, "Error verifying OTP", "OTP वेरिफ़ाई करने में गड़बड़ हो गई"));
 		}
 	}
 
@@ -51,14 +54,14 @@ export default function VerifyOTPForm({ email, onSuccess, onBackToLogin, onResen
 						<path strokeLinecap="round" strokeLinejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
 					</svg>
 				</div>
-				<h2 className="text-xl font-bold text-(--color-darktext)">Verify Your Email</h2>
+				<h2 className="text-xl font-bold text-(--color-darktext)"><T en="Verify Your Email" hi="अपना ईमेल वेरिफ़ाई करें" /></h2>
 				<p className="mt-2 text-sm text-(--color-muted)">
-					We&apos;ve sent a verification code to <strong>{email}</strong>
+					<T en={<>We&apos;ve sent a verification code to <strong>{email}</strong></>} hi={<>हमने <strong>{email}</strong> पर वेरिफ़िकेशन कोड भेजा है</>} />
 				</p>
 			</div>
 			<div className="space-y-2">
 				<label className="block text-sm font-semibold text-(--color-darktext)">
-					Enter OTP Code
+					<T en="Enter OTP Code" hi="OTP कोड डालें" />
 				</label>
 				<input
 					name="otp"
@@ -73,7 +76,7 @@ export default function VerifyOTPForm({ email, onSuccess, onBackToLogin, onResen
 				type="submit"
 				className="btn btn-primary w-full text-base font-semibold"
 			>
-				Verify Email
+				<T en="Verify Email" hi="ईमेल वेरिफ़ाई करें" />
 			</button>
 			<div className="text-center">
 				<button
@@ -81,7 +84,7 @@ export default function VerifyOTPForm({ email, onSuccess, onBackToLogin, onResen
 					onClick={onResendOTP}
 					className="text-sm text-(--color-primary) hover:underline"
 				>
-					Resend OTP
+					<T en="Resend OTP" hi="OTP दोबारा भेजें" />
 				</button>
 			</div>
 			<button
@@ -89,7 +92,7 @@ export default function VerifyOTPForm({ email, onSuccess, onBackToLogin, onResen
 				onClick={onBackToLogin}
 				className="w-full text-sm text-(--color-muted) hover:text-(--color-darktext)"
 			>
-				Back to Login
+				<T en="Back to Login" hi="लॉग इन पर वापस जाएँ" />
 			</button>
 		</form>
 	);

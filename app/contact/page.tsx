@@ -3,8 +3,11 @@
 import ContactForm from "@/components/ContactForm";
 import { motion } from "framer-motion";
 import Image from "next/image";
+import { T } from "@/components/i18n/T";
+import { tr, useLang } from "@/lib/i18n-client";
 
 export default function ContactPage() {
+	const lang = useLang();
 	return (
 		<div>
 			{/* Top banner */}
@@ -19,10 +22,18 @@ export default function ContactPage() {
 						animate={{ opacity: 1, y: 0 }}
 						transition={{ duration: 0.3 }}
 					>
-						<h1 className="heading-underline text-(length:--text-h1) font-bold tracking-wide text-(--color-darktext)">Contact Us</h1>
+						<h1 className="heading-underline text-(length:--text-h1) font-bold tracking-wide text-(--color-darktext)"><T en="Contact Us" hi="हमसे संपर्क करें" /></h1>
 						<p className="mt-4 max-w-2xl text-lg text-black leading-relaxed">
-							We&apos;d love to hear from you. Send us a message for partnerships, wholesale pricing, and delivery schedules. 
-							Our team is ready to assist you with all your medical supply needs.
+							<T
+								en={<>
+									We&apos;d love to hear from you. Send us a message for partnerships, wholesale pricing, and delivery schedules. 
+									Our team is ready to assist you with all your medical supply needs.
+								</>}
+								hi={<>
+									हमें आपसे बात करके ख़ुशी होगी। साझेदारी, थोक कीमत या डिलीवरी के समय के बारे में हमें मैसेज भेजें।{" "}
+									दवा सप्लाई से जुड़ी हर ज़रूरत में हमारी टीम आपकी मदद के लिए तैयार है।
+								</>}
+							/>
 						</p>
 					</motion.div>
 				</div>
@@ -52,8 +63,8 @@ export default function ContactPage() {
 										⏰
 									</div>
 									<div>
-										<div className="text-sm font-semibold text-(--color-muted) mb-1">Business Hours</div>
-										<div className="text-lg font-bold text-(--color-darktext)">Mon - Sat: 9AM - 7PM</div>
+										<div className="text-sm font-semibold text-(--color-muted) mb-1"><T en="Business Hours" hi="काम का समय" /></div>
+										<div className="text-lg font-bold text-(--color-darktext)"><T en="Mon - Sat: 9AM - 7PM" hi="सोम - शनि: सुबह 9 - शाम 7" /></div>
 									</div>
 								</div>
 							</div>
@@ -63,8 +74,8 @@ export default function ContactPage() {
 										⚡
 									</div>
 									<div>
-										<div className="text-sm font-semibold text-(--color-muted) mb-1">Response Time</div>
-										<div className="text-lg font-bold text-(--color-darktext)">Within 2 hours</div>
+										<div className="text-sm font-semibold text-(--color-muted) mb-1"><T en="Response Time" hi="जवाब का समय" /></div>
+										<div className="text-lg font-bold text-(--color-darktext)"><T en="Within 2 hours" hi="2 घंटे के अंदर" /></div>
 									</div>
 								</div>
 							</div>
@@ -84,26 +95,26 @@ export default function ContactPage() {
 								<div className="h-12 w-12 rounded-xl bg-linear-to-br from-(--color-primary) to-(--color-secondary) flex items-center justify-center text-2xl shadow-lg">
 									🏢
 								</div>
-								<h2 className="text-2xl font-bold text-(--color-darktext)">Company Info</h2>
+								<h2 className="text-2xl font-bold text-(--color-darktext)"><T en="Company Info" hi="कंपनी की जानकारी" /></h2>
 							</div>
 							<div className="space-y-4">
 								<div className="text-center mb-6">
 									<Image
 										src="/rani.png"
-										alt="Rani Kumari - Proprietor"
+										alt={tr(lang, "Rani Kumari - Proprietor", "रानी कुमारी - प्रोप्राइटर")}
 										width={100}
 										height={100}
 										className="rounded-2xl ring-4 ring-black/20 shadow-lg object-cover mx-auto mb-4"
 									/>
-									<div className="font-bold text-lg text-black">Jai Mata Di Enterprises</div>
-									<div className="text-sm text-black mt-1">Proprietor: <strong className="text-black">Rani Kumari</strong></div>
+									<div className="font-bold text-lg text-black"><T en="Jai Mata Di Enterprises" hi="जय माता दी एंटरप्राइजेज़" /></div>
+									<div className="text-sm text-black mt-1"><T en={<>Proprietor: <strong className="text-black">Rani Kumari</strong></>} hi={<>प्रोप्राइटर: <strong className="text-black">रानी कुमारी</strong></>} /></div>
 								</div>
 								<div className="flex items-start gap-3">
 									<div className="h-10 w-10 rounded-lg bg-linear-to-br from-(--color-primary)/10 to-(--color-secondary)/10 flex items-center justify-center shrink-0">
 										<span className="text-lg">📋</span>
 									</div>
 									<div>
-										<div className="text-sm text-(--color-muted)">GST Number</div>
+										<div className="text-sm text-(--color-muted)"><T en="GST Number" hi="GST नंबर" /></div>
 										<div className="font-semibold text-(--color-darktext)">10GZAPK5843L1ZB</div>
 									</div>
 								</div>
@@ -112,8 +123,8 @@ export default function ContactPage() {
 										<span className="text-lg">📍</span>
 									</div>
 									<div>
-										<div className="text-sm text-(--color-muted)">Location</div>
-										<div className="font-semibold text-(--color-darktext)">Katihar, Bihar (854104)</div>
+										<div className="text-sm text-(--color-muted)"><T en="Location" hi="पता" /></div>
+										<div className="font-semibold text-(--color-darktext)"><T en="Katihar, Bihar (854104)" hi="कटिहार, बिहार (854104)" /></div>
 									</div>
 								</div>
 								<div className="flex items-start gap-3">
@@ -121,7 +132,7 @@ export default function ContactPage() {
 										<span className="text-lg">📞</span>
 									</div>
 									<div>
-										<div className="text-sm text-(--color-muted)">Phone</div>
+										<div className="text-sm text-(--color-muted)"><T en="Phone" hi="फ़ोन" /></div>
 										<a href="tel:+918789853926" className="font-semibold text-black hover:text-(--color-primary) transition-colors">
 											+91 87898 53926
 										</a>
@@ -131,7 +142,7 @@ export default function ContactPage() {
 							<div className="mt-6 pt-6 border-t-2 border-black">
 								<div className="flex flex-wrap gap-3">
 									<a href="tel:+918789853926" className="btn btn-primary flex-1 min-w-[120px] justify-center">
-										Call Now
+										<T en="Call Now" hi="अभी कॉल करें" />
 									</a>
 									<a href="https://wa.me/918789853926" target="_blank" rel="noreferrer" className="btn btn-outline flex-1 min-w-[120px] justify-center">
 										WhatsApp
@@ -148,7 +159,7 @@ export default function ContactPage() {
 							transition={{ duration: 0.4, delay: 0.2 }}
 						>
 							<iframe
-								title="Map: Jai Mata Di Enterprises, Katihar, Bihar"
+								title={tr(lang, "Map: Jai Mata Di Enterprises, Katihar, Bihar", "नक्शा: जय माता दी एंटरप्राइजेज़, कटिहार, बिहार")}
 								className="h-80 w-full"
 								loading="lazy"
 								referrerPolicy="no-referrer-when-downgrade"

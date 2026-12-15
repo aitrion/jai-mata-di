@@ -1,12 +1,38 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
+import { T } from "@/components/i18n/T";
 import { formatINR } from "@/lib/billing";
-import { formatDay, formatTime, TIME_ZONE } from "@/lib/khata";
+import { useLang, tr } from "@/lib/i18n-client";
+import { formatDay, formatTime, PAYMENT_MODE_LABEL_HI, TIME_ZONE } from "@/lib/khata";
 import type { LedgerEntry } from "@/lib/db/ledger";
 import { Icon } from "./icons";
 
 export { formatDay };
+
+/**
+ * An entry's label in both languages. The server builds it in English ("Bill BILL-…", "Order #…",
+ * "Amount due", "Payment received"); the Hindi keeps the number and falls back to the English.
+ */
+export function entryLabel(e: LedgerEntry): ReactNode {
+	let hi = e.label;
+	if (e.type === "bill" && e.label.startsWith("Bill ")) hi = `बिल ${e.label.slice(5)}`;
+	else if (e.type === "order" && e.label.startsWith("Order ")) hi = `ऑर्डर ${e.label.slice(6)}`;
+	else if (e.type === "due" && e.label === "Amount due") hi = "बकाया राशि";
+	else if (e.type === "payment" && e.label === "Payment received") hi = "भुगतान मिला";
+	return <T en={e.label} hi={hi} />;
+}
+
+/** An entry's note in both languages (the admin's own words stay as typed). */
+function entryNote(e: LedgerEntry): ReactNode {
+	if (!e.note) return null;
+	let hi = e.note;
+	const bill = e.type === "bill" ? /^(\d+) items?(?: · for order (#\S+))?$/.exec(e.note) : null;
+	if (bill) hi = `${bill[1]} आइटम${bill[2] ? ` · ऑर्डर ${bill[2]} का` : ""}`;
+	else if (e.type === "order" && e.note === "Delivered · bill to follow (before GST)") hi = "डिलीवर हो गया · बिल बाद में आएगा (GST से पहले)";
+	else if (e.type === "payment" && e.mode) hi = [PAYMENT_MODE_LABEL_HI[e.mode], e.memo].filter(Boolean).join(" · ");
+	return <T en={e.note} hi={hi} />;
+}
 
 /** Balance due (big), with how much of the total has been paid, plus total bought and total paid. */
 export function KhataSummary({ billed, paid, balance, unbilledOrders = 0 }: { billed: number; paid: number; balance: number; unbilledOrders?: number }) {
@@ -24,28 +50,45 @@ export function KhataSummary({ billed, paid, balance, unbilledOrders = 0 }: { bi
 				<div className="pointer-events-none absolute -bottom-16 right-10 h-32 w-32 rounded-full bg-white/10" />
 				<p className="relative flex items-center gap-2 text-sm font-medium text-white/90">
 					<Icon name="wallet" className="h-4 w-4" />
-					{advance ? "Paid in advance" : due ? "Balance due" : "Balance"}
+					{advance ? <T en="Paid in advance" hi="एडवांस में चुकाया" /> : due ? <T en="Balance due" hi="बकाया" /> : <T en="Balance" hi="बैलेंस" />}
 				</p>
 				<p className="relative mt-2 text-3xl font-bold tabular-nums tracking-tight sm:text-4xl" data-testid="balance">
 					{formatINR(Math.abs(balance))}
 				</p>
-				<p className="relative mt-1 text-sm text-white/85">{due ? "Still to pay" : advance ? "More paid than billed" : "All paid up. Thank you!"}</p>
+				<p className="relative mt-1 text-sm text-white/85">{due ? <T en="Still to pay" hi="अभी चुकाना है" /> : advance ? <T en="More paid than billed" hi="बिल से ज़्यादा भुगतान किया" /> : <T en="All paid up. Thank you!" hi="सब चुका दिया। धन्यवाद!" />}</p>
 				{billed > 0 && (
 					<div className="relative mt-4">
 						<div className="h-2 overflow-hidden rounded-full bg-white/25">
 							<div className="h-full rounded-full bg-white transition-all" style={{ width: `${pct}%` }} />
 						</div>
-						<p className="mt-1.5 text-xs text-white/85">{pct}% of the total paid</p>
+						<p className="mt-1.5 text-xs text-white/85">
+							<T en={`${pct}% of the total paid`} hi={`कुल का ${pct}% चुका दिया`} />
+						</p>
 					</div>
 				)}
 			</div>
-			<Stat icon="bill" tone="sky" label="Total bought" value={billed} hint={unbilledOrders > 0 ? `Includes ${unbilledOrders} delivered order${unbilledOrders === 1 ? "" : "s"} not billed yet` : "Bills and amounts due"} />
-			<Stat icon="check" tone="emerald" label="Total paid" value={paid} hint="Payments received by Jai Mata Di" />
+			<Stat
+				icon="bill"
+				tone="sky"
+				label={<T en="Total bought" hi="कुल ख़रीद" />}
+				value={billed}
+				hint={
+					unbilledOrders > 0 ? (
+						<T
+							en={`Includes ${unbilledOrders} delivered order${unbilledOrders === 1 ? "" : "s"} not billed yet`}
+							hi={`${unbilledOrders} डिलीवर हुए ऑर्डर शामिल हैं जिनका बिल अभी नहीं बना`}
+						/>
+					) : (
+						<T en="Bills and amounts due" hi="बिल और बकाया रकम" />
+					)
+				}
+			/>
+			<Stat icon="check" tone="emerald" label={<T en="Total paid" hi="कुल भुगतान" />} value={paid} hint={<T en="Payments received by Jai Mata Di" hi="जय माता दी को मिले भुगतान" />} />
 		</div>
 	);
 }
 
-function Stat({ icon, tone, label, value, hint }: { icon: "bill" | "check"; tone: "sky" | "emerald"; label: string; value: number; hint: string }) {
+function Stat({ icon, tone, label, value, hint }: { icon: "bill" | "check"; tone: "sky" | "emerald"; label: ReactNode; value: number; hint: ReactNode }) {
 	return (
 		<div className="flex items-center gap-4 rounded-3xl border border-slate-200/80 bg-white p-4 shadow-sm sm:p-6">
 			<span className={`hidden h-11 w-11 shrink-0 items-center justify-center rounded-2xl sm:flex ${tone === "sky" ? "bg-sky-50 text-sky-600" : "bg-emerald-50 text-emerald-600"}`}>
@@ -60,11 +103,11 @@ function Stat({ icon, tone, label, value, hint }: { icon: "bill" | "check"; tone
 	);
 }
 
-const TYPE_STYLE: Record<LedgerEntry["type"], { icon: "bill" | "truck" | "arrowUp" | "arrowDown"; bubble: string; tag: string; tagCls: string }> = {
-	bill: { icon: "bill", bubble: "bg-sky-50 text-sky-600", tag: "Bill", tagCls: "bg-sky-50 text-sky-700" },
-	order: { icon: "truck", bubble: "bg-amber-50 text-amber-600", tag: "Delivered", tagCls: "bg-amber-50 text-amber-700" },
-	due: { icon: "arrowUp", bubble: "bg-rose-50 text-rose-600", tag: "Due", tagCls: "bg-rose-50 text-rose-700" },
-	payment: { icon: "arrowDown", bubble: "bg-emerald-50 text-emerald-600", tag: "Paid", tagCls: "bg-emerald-50 text-emerald-700" },
+const TYPE_STYLE: Record<LedgerEntry["type"], { icon: "bill" | "truck" | "arrowUp" | "arrowDown"; bubble: string; tag: string; tagHi: string; tagCls: string }> = {
+	bill: { icon: "bill", bubble: "bg-sky-50 text-sky-600", tag: "Bill", tagHi: "बिल", tagCls: "bg-sky-50 text-sky-700" },
+	order: { icon: "truck", bubble: "bg-amber-50 text-amber-600", tag: "Delivered", tagHi: "डिलीवर हो गया", tagCls: "bg-amber-50 text-amber-700" },
+	due: { icon: "arrowUp", bubble: "bg-rose-50 text-rose-600", tag: "Due", tagHi: "बकाया", tagCls: "bg-rose-50 text-rose-700" },
+	payment: { icon: "arrowDown", bubble: "bg-emerald-50 text-emerald-600", tag: "Paid", tagHi: "चुकाया", tagCls: "bg-emerald-50 text-emerald-700" },
 };
 
 type Filter = "all" | "owed" | "paid";
@@ -82,14 +125,15 @@ export function KhataLedger({
 	onEdit,
 	onDelete,
 	busyId,
-	emptyText = "Nothing in the khata yet.",
+	emptyText = <T en="Nothing in the khata yet." hi="खाते में अभी कुछ नहीं है।" />,
 }: {
 	entries: LedgerEntry[];
 	onEdit?: (e: LedgerEntry) => void;
 	onDelete?: (e: LedgerEntry) => void;
 	busyId?: string | null;
-	emptyText?: string;
+	emptyText?: ReactNode;
 }) {
+	const lang = useLang();
 	const [filter, setFilter] = useState<Filter>("all");
 	const shown = useMemo(() => entries.filter((e) => filter === "all" || (filter === "paid" ? e.credit > 0 : e.debit > 0)), [entries, filter]);
 	const groups = useMemo(() => {
@@ -117,14 +161,14 @@ export function KhataLedger({
 
 	return (
 		<div className="space-y-4">
-			<div className="flex flex-wrap gap-2" role="group" aria-label="Show">
+			<div className="flex flex-wrap gap-2" role="group" aria-label={tr(lang, "Show", "दिखाएँ")}>
 				{(
 					[
-						["all", "All"],
-						["owed", "Bought / due"],
-						["paid", "Payments"],
+						["all", "All", "सभी"],
+						["owed", "Bought / due", "ख़रीद / बकाया"],
+						["paid", "Payments", "भुगतान"],
 					] as const
-				).map(([id, label]) => (
+				).map(([id, label, labelHi]) => (
 					<button
 						key={id}
 						type="button"
@@ -134,12 +178,16 @@ export function KhataLedger({
 							filter === id ? "bg-slate-900 text-white shadow-sm" : "bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50"
 						}`}
 					>
-						{label} <span className={filter === id ? "text-white/70" : "text-slate-400"}>{counts[id]}</span>
+						<T en={label} hi={labelHi} /> <span className={filter === id ? "text-white/70" : "text-slate-400"}>{counts[id]}</span>
 					</button>
 				))}
 			</div>
 
-			{groups.length === 0 && <p className="rounded-2xl bg-white px-5 py-8 text-center text-sm text-slate-500 ring-1 ring-slate-200">No entries of this kind.</p>}
+			{groups.length === 0 && (
+				<p className="rounded-2xl bg-white px-5 py-8 text-center text-sm text-slate-500 ring-1 ring-slate-200">
+					<T en="No entries of this kind." hi="इस तरह की कोई एंट्री नहीं है।" />
+				</p>
+			)}
 
 			{groups.map((g) => (
 				<section key={g.month} aria-label={g.month}>
@@ -155,21 +203,25 @@ export function KhataLedger({
 									</span>
 									<div className="min-w-0 flex-1">
 										<p className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-											<span className="truncate font-semibold text-slate-900">{e.label}</span>
-											<span className={`rounded-md px-1.5 py-0.5 text-[11px] font-semibold ${t.tagCls}`}>{t.tag}</span>
+											<span className="truncate font-semibold text-slate-900">{entryLabel(e)}</span>
+											<span className={`rounded-md px-1.5 py-0.5 text-[11px] font-semibold ${t.tagCls}`}>
+												<T en={t.tag} hi={t.tagHi} />
+											</span>
 										</p>
 										<p className="mt-0.5 text-xs text-slate-500">
 											{formatDay(e.at)}
 											{e.timed && <> · {formatTime(e.at)}</>}
 										</p>
-										{e.note && <p className="mt-0.5 truncate text-xs text-slate-600">{e.note}</p>}
+										{e.note && <p className="mt-0.5 truncate text-xs text-slate-600">{entryNote(e)}</p>}
 									</div>
 									<div className="shrink-0 text-right">
 										<p className={`font-bold tabular-nums ${owed ? "text-rose-600" : "text-emerald-600"}`}>
 											{owed ? "+" : "−"}
 											{formatINR(owed ? e.debit : e.credit)}
 										</p>
-										<p className="mt-0.5 text-xs tabular-nums text-slate-500">Bal {formatINR(e.balance)}</p>
+										<p className="mt-0.5 text-xs tabular-nums text-slate-500">
+												<T en="Bal" hi="बाकी" /> {formatINR(e.balance)}
+											</p>
 									</div>
 									{(onEdit || onDelete) && (
 										<div className="flex w-[72px] shrink-0 justify-end gap-1">

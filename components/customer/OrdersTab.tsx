@@ -2,37 +2,47 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { T } from "@/components/i18n/T";
 import { useToast } from "@/components/microcopy/Toast";
 import { formatINR, round2 } from "@/lib/billing";
+import { useLang, tr } from "@/lib/i18n-client";
 import { formatDay } from "@/lib/khata";
 import type { Order, Product } from "@/lib/types";
 import type { DashboardOrder } from "./CustomerDashboard";
 import { Icon } from "./icons";
 
-const STATUS: Record<Order["status"], { label: string; cls: string }> = {
-	pending: { label: "Waiting for confirmation", cls: "bg-amber-50 text-amber-800 ring-amber-200" },
-	confirmed: { label: "Confirmed", cls: "bg-sky-50 text-sky-800 ring-sky-200" },
-	shipped: { label: "On the way", cls: "bg-indigo-50 text-indigo-800 ring-indigo-200" },
-	delivered: { label: "Delivered", cls: "bg-emerald-50 text-emerald-800 ring-emerald-200" },
-	cancelled: { label: "Cancelled", cls: "bg-slate-100 text-slate-600 ring-slate-200" },
+/** Name the dashboard page gives an item whose product was deleted (app/dashboard/page.tsx). */
+const GONE = "Product no longer listed";
+
+const STATUS: Record<Order["status"], { label: string; labelHi: string; cls: string }> = {
+	pending: { label: "Waiting for confirmation", labelHi: "कन्फ़र्म होना बाकी", cls: "bg-amber-50 text-amber-800 ring-amber-200" },
+	confirmed: { label: "Confirmed", labelHi: "कन्फ़र्म", cls: "bg-sky-50 text-sky-800 ring-sky-200" },
+	shipped: { label: "On the way", labelHi: "रास्ते में", cls: "bg-indigo-50 text-indigo-800 ring-indigo-200" },
+	delivered: { label: "Delivered", labelHi: "डिलीवर हो गया", cls: "bg-emerald-50 text-emerald-800 ring-emerald-200" },
+	cancelled: { label: "Cancelled", labelHi: "रद्द", cls: "bg-slate-100 text-slate-600 ring-slate-200" },
 };
 
 export function OrderStatusChip({ status, small }: { status: Order["status"]; small?: boolean }) {
-	return <span className={`inline-flex rounded-full font-semibold ring-1 ring-inset ${small ? "px-2 py-0.5 text-[11px]" : "px-2.5 py-1 text-xs"} ${STATUS[status].cls}`}>{STATUS[status].label}</span>;
+	return (
+		<span className={`inline-flex rounded-full font-semibold ring-1 ring-inset ${small ? "px-2 py-0.5 text-[11px]" : "px-2.5 py-1 text-xs"} ${STATUS[status].cls}`}>
+			<T en={STATUS[status].label} hi={STATUS[status].labelHi} />
+		</span>
+	);
 }
 
-const STEPS: { id: Order["status"]; label: string }[] = [
-	{ id: "pending", label: "Placed" },
-	{ id: "confirmed", label: "Confirmed" },
-	{ id: "shipped", label: "On the way" },
-	{ id: "delivered", label: "Delivered" },
+const STEPS: { id: Order["status"]; label: string; labelHi: string }[] = [
+	{ id: "pending", label: "Placed", labelHi: "ऑर्डर हुआ" },
+	{ id: "confirmed", label: "Confirmed", labelHi: "कन्फ़र्म" },
+	{ id: "shipped", label: "On the way", labelHi: "रास्ते में" },
+	{ id: "delivered", label: "Delivered", labelHi: "डिलीवर हो गया" },
 ];
 
 /** Placed → Confirmed → On the way → Delivered, with the steps done so far filled in. */
 function Progress({ status }: { status: Order["status"] }) {
+	const lang = useLang();
 	const at = STEPS.findIndex((s) => s.id === status);
 	return (
-		<ol className="mt-4 grid grid-cols-4" aria-label={`Order status: ${STATUS[status].label}`}>
+		<ol className="mt-4 grid grid-cols-4" aria-label={tr(lang, `Order status: ${STATUS[status].label}`, `ऑर्डर की स्थिति: ${STATUS[status].labelHi}`)}>
 			{STEPS.map((s, i) => {
 				const done = i <= at;
 				return (
@@ -44,7 +54,9 @@ function Progress({ status }: { status: Order["status"] }) {
 						>
 							{done && <Icon name="check" className="h-3.5 w-3.5" strokeWidth={3} />}
 						</span>
-						<span className={`mt-1.5 text-[11px] font-medium sm:text-xs ${done ? "text-slate-800" : "text-slate-400"}`}>{s.label}</span>
+						<span className={`mt-1.5 text-[11px] font-medium sm:text-xs ${done ? "text-slate-800" : "text-slate-400"}`}>
+							<T en={s.label} hi={s.labelHi} />
+						</span>
 					</li>
 				);
 			})}
@@ -67,19 +79,20 @@ export default function OrdersTab({
 	startOrdering: boolean;
 	onOpenBill: (billId: string) => void;
 }) {
+	const lang = useLang();
 	const router = useRouter();
 	const { notify } = useToast();
 	const [ordering, setOrdering] = useState(startOrdering);
 	const [cancelling, setCancelling] = useState<string | null>(null);
 
 	async function cancel(o: DashboardOrder) {
-		if (!window.confirm("Cancel this order?")) return;
+		if (!window.confirm(tr(lang, "Cancel this order?", "क्या यह ऑर्डर रद्द करना है?"))) return;
 		setCancelling(o.id);
 		try {
 			const res = await fetch(`/api/me/orders/${o.id}/cancel`, { method: "POST" });
 			const data = await res.json().catch(() => ({}));
-			if (!res.ok) throw new Error(data.error || "Couldn't cancel the order");
-			notify("Order cancelled");
+			if (!res.ok) throw new Error(data.error || tr(lang, "Couldn't cancel the order", "ऑर्डर रद्द नहीं हो पाया"));
+			notify(tr(lang, "Order cancelled", "ऑर्डर रद्द हो गया"));
 			router.refresh();
 		} catch (err) {
 			notify((err as Error).message);
@@ -102,8 +115,12 @@ export default function OrdersTab({
 						<Icon name="plus" />
 					</span>
 					<span>
-						<span className="block font-semibold text-slate-900">Place a new order</span>
-						<span className="block text-sm text-slate-500">Search medicines, set quantities and send it to Jai Mata Di.</span>
+						<span className="block font-semibold text-slate-900">
+							<T en="Place a new order" hi="नया ऑर्डर करें" />
+						</span>
+						<span className="block text-sm text-slate-500">
+							<T en="Search medicines, set quantities and send it to Jai Mata Di." hi="दवाइयाँ खोजें, मात्रा चुनें और जय माता दी को भेजें।" />
+						</span>
 					</span>
 				</button>
 			)}
@@ -111,7 +128,7 @@ export default function OrdersTab({
 			{orders.length > 0 && (
 				<section>
 					<h2 className="mb-3 font-semibold text-slate-900" style={{ fontSize: "1.125rem", lineHeight: 1.4 }}>
-						My orders
+						<T en="My orders" hi="मेरे ऑर्डर" />
 					</h2>
 					<ul className="grid gap-4 lg:grid-cols-2">
 						{orders.map((o) => (
@@ -119,9 +136,11 @@ export default function OrdersTab({
 								<div className="flex flex-wrap items-start justify-between gap-2">
 									<div>
 										<p className="font-semibold text-slate-900">
-											Order <span className="font-mono">#{o.id.slice(-6).toUpperCase()}</span>
+											<T en="Order" hi="ऑर्डर" /> <span className="font-mono">#{o.id.slice(-6).toUpperCase()}</span>
 										</p>
-										<p className="text-xs text-slate-500">Ordered {formatDay(o.createdAt)}</p>
+										<p className="text-xs text-slate-500">
+											<T en="Ordered" hi="ऑर्डर किया:" /> {formatDay(o.createdAt)}
+										</p>
 									</div>
 									<OrderStatusChip status={o.status} />
 								</div>
@@ -132,7 +151,7 @@ export default function OrdersTab({
 									{o.items.map((i, n) => (
 										<li key={n} className="flex justify-between gap-3">
 											<span className="min-w-0 text-slate-700">
-												{i.name} <span className="text-slate-400">× {i.qty}</span>
+												{i.name === GONE ? <T en={GONE} hi="यह उत्पाद अब उपलब्ध नहीं" /> : i.name} <span className="text-slate-400">× {i.qty}</span>
 											</span>
 											<span className="shrink-0 tabular-nums text-slate-600">{formatINR(i.price * i.qty)}</span>
 										</li>
@@ -140,7 +159,9 @@ export default function OrdersTab({
 								</ul>
 								<div className="mt-auto">
 									<p className="mt-3 flex justify-between border-t border-dashed border-slate-200 pt-3 text-sm font-semibold text-slate-900">
-										<span>Total (before GST)</span>
+										<span>
+											<T en="Total (before GST)" hi="कुल (GST से पहले)" />
+										</span>
 										<span className="tabular-nums">{formatINR(o.total)}</span>
 									</p>
 									{(o.bill || o.status === "pending") && (
@@ -151,7 +172,7 @@ export default function OrdersTab({
 													onClick={() => onOpenBill(o.bill!.id)}
 													className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-slate-900 px-4 text-sm font-semibold text-white transition hover:bg-slate-800"
 												>
-													<Icon name="bill" className="h-4 w-4" /> View bill {o.bill.billNumber}
+													<Icon name="bill" className="h-4 w-4" /> <T en="View bill" hi="बिल देखें" /> {o.bill.billNumber}
 												</button>
 											)}
 											{o.status === "pending" && (
@@ -161,7 +182,7 @@ export default function OrdersTab({
 													disabled={cancelling === o.id}
 													className="inline-flex min-h-10 items-center rounded-xl px-4 text-sm font-semibold text-red-600 ring-1 ring-red-200 transition hover:bg-red-50 disabled:opacity-50"
 												>
-													{cancelling === o.id ? "Cancelling…" : "Cancel order"}
+													{cancelling === o.id ? <T en="Cancelling…" hi="रद्द हो रहा है…" /> : <T en="Cancel order" hi="ऑर्डर रद्द करें" />}
 												</button>
 											)}
 										</div>
@@ -172,7 +193,10 @@ export default function OrdersTab({
 					</ul>
 					{olderHidden > 0 && (
 						<p className="mt-4 text-center text-sm text-slate-500">
-							Showing your latest {orders.length} orders. {olderHidden} older order{olderHidden === 1 ? " is" : "s are"} not shown; call us if you need one.
+							<T
+								en={`Showing your latest ${orders.length} orders. ${olderHidden} older order${olderHidden === 1 ? " is" : "s are"} not shown; call us if you need one.`}
+								hi={`आपके आख़िरी ${orders.length} ऑर्डर दिख रहे हैं। ${olderHidden} पुराने ऑर्डर यहाँ नहीं दिख रहे; ज़रूरत हो तो हमें कॉल करें।`}
+							/>
 						</p>
 					)}
 				</section>
@@ -182,6 +206,7 @@ export default function OrdersTab({
 }
 
 function NewOrder({ onDone, onCancel }: { onDone: () => void; onCancel?: () => void }) {
+	const lang = useLang();
 	const router = useRouter();
 	const { notify } = useToast();
 	const [query, setQuery] = useState("");
@@ -227,7 +252,7 @@ function NewOrder({ onDone, onCancel }: { onDone: () => void; onCancel?: () => v
 	const tooFew = lines.find((l) => l.qty < l.minQty);
 
 	async function place() {
-		if (tooFew) return notify(`${tooFew.name}: the minimum order is ${tooFew.minQty}`);
+		if (tooFew) return notify(tr(lang, `${tooFew.name}: the minimum order is ${tooFew.minQty}`, `${tooFew.name}: कम से कम ${tooFew.minQty} का ऑर्डर करें`));
 		setPlacing(true);
 		try {
 			const res = await fetch("/api/me/orders", {
@@ -236,8 +261,8 @@ function NewOrder({ onDone, onCancel }: { onDone: () => void; onCancel?: () => v
 				body: JSON.stringify({ items: lines.map((l) => ({ productId: l.productId, qty: l.qty })) }),
 			});
 			const data = await res.json().catch(() => ({}));
-			if (!res.ok) throw new Error(data.error || "Couldn't place the order");
-			notify("Order placed. Jai Mata Di will confirm it soon.");
+			if (!res.ok) throw new Error(data.error || tr(lang, "Couldn't place the order", "ऑर्डर नहीं हो पाया"));
+			notify(tr(lang, "Order placed. Jai Mata Di will confirm it soon.", "ऑर्डर हो गया। जय माता दी जल्द ही इसे कन्फ़र्म करेंगे।"));
 			setLines([]);
 			onDone();
 			router.refresh();
@@ -254,11 +279,11 @@ function NewOrder({ onDone, onCancel }: { onDone: () => void; onCancel?: () => v
 		<section className="rounded-3xl bg-white p-4 shadow-sm ring-1 ring-slate-200/80 sm:p-6">
 			<div className="flex items-center justify-between gap-3">
 				<h2 className="font-semibold text-slate-900" style={{ fontSize: "1.125rem", lineHeight: 1.4 }}>
-					New order
+					<T en="New order" hi="नया ऑर्डर" />
 				</h2>
 				{onCancel && (
 					<button type="button" onClick={onCancel} className="rounded-lg px-2 py-1 text-sm font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-800">
-						Cancel
+						<T en="Cancel" hi="रद्द करें" />
 					</button>
 				)}
 			</div>
@@ -272,21 +297,24 @@ function NewOrder({ onDone, onCancel }: { onDone: () => void; onCancel?: () => v
 							type="search"
 							value={query}
 							onChange={(e) => setQuery(e.target.value)}
-							placeholder="Search medicine, brand or company…"
-							aria-label="Search products"
+							placeholder={tr(lang, "Search medicine, brand or company…", "दवा, ब्रांड या कंपनी खोजें…")}
+							aria-label={tr(lang, "Search products", "उत्पाद खोजें")}
 							className="h-12 w-full rounded-2xl border border-slate-200 bg-slate-50 pl-12 pr-4 text-base text-slate-900 focus:border-primary focus:bg-white focus:outline-none focus:ring-4 focus:ring-primary/15"
 						/>
 					</div>
 					<ul className="mt-3 max-h-[26rem] space-y-2 overflow-y-auto pr-1" aria-busy={searching}>
 						{results.length === 0 ? (
-							<li className="rounded-2xl bg-slate-50 px-4 py-8 text-center text-sm text-slate-500">{searching ? "Searching…" : "No products found"}</li>
+							<li className="rounded-2xl bg-slate-50 px-4 py-8 text-center text-sm text-slate-500">{searching ? <T en="Searching…" hi="खोज रहे हैं…" /> : <T en="No products found" hi="कोई उत्पाद नहीं मिला" />}</li>
 						) : (
 							results.map((p) => (
 								<li key={p.id} className="flex items-center gap-3 rounded-2xl border border-slate-100 px-3.5 py-3 transition hover:border-slate-200 hover:bg-slate-50/60">
 									<div className="min-w-0 flex-1">
 										<p className="truncate font-medium text-slate-900">{p.name}</p>
 										<p className="truncate text-xs text-slate-500">
-											{[p.pack_size && `Pack ${p.pack_size}`, `MRP ${formatINR(p.mrp)}`, `Min. ${Math.max(1, p.min_order_qty || 1)}`].filter(Boolean).join(" · ")}
+											<T
+												en={[p.pack_size && `Pack ${p.pack_size}`, `MRP ${formatINR(p.mrp)}`, `Min. ${Math.max(1, p.min_order_qty || 1)}`].filter(Boolean).join(" · ")}
+												hi={[p.pack_size && `पैक ${p.pack_size}`, `MRP ${formatINR(p.mrp)}`, `कम से कम ${Math.max(1, p.min_order_qty || 1)}`].filter(Boolean).join(" · ")}
+											/>
 										</p>
 									</div>
 									<p className="text-sm font-bold tabular-nums text-slate-900">{formatINR(p.wholesale_price)}</p>
@@ -296,10 +324,10 @@ function NewOrder({ onDone, onCancel }: { onDone: () => void; onCancel?: () => v
 										className={`inline-flex min-h-9 items-center gap-1 rounded-xl px-3 text-sm font-semibold transition ${
 											inCart.has(p.id) ? "bg-emerald-50 text-emerald-700 hover:bg-emerald-100" : "bg-[#0A7BBF] text-white hover:bg-[#0868A3]"
 										}`}
-										aria-label={`Add ${p.name}`}
+										aria-label={tr(lang, `Add ${p.name}`, `${p.name} जोड़ें`)}
 									>
 										{inCart.has(p.id) ? <Icon name="check" className="h-4 w-4" /> : <Icon name="plus" className="h-4 w-4" />}
-										{inCart.has(p.id) ? "+1" : "Add"}
+										{inCart.has(p.id) ? "+1" : <T en="Add" hi="जोड़ें" />}
 									</button>
 								</li>
 							))
@@ -310,11 +338,17 @@ function NewOrder({ onDone, onCancel }: { onDone: () => void; onCancel?: () => v
 				{/* Cart */}
 				<div className="rounded-2xl bg-slate-50 p-4 ring-1 ring-slate-200/70 lg:sticky lg:top-40 lg:self-start">
 					<h3 className="flex items-center justify-between font-semibold text-slate-900" style={{ fontSize: "0.9375rem", lineHeight: 1.4 }}>
-						In this order
-						{lines.length > 0 && <span className="text-xs font-medium text-slate-500">{units} units</span>}
+						<T en="In this order" hi="इस ऑर्डर में" />
+						{lines.length > 0 && (
+							<span className="text-xs font-medium text-slate-500">
+								<T en={`${units} units`} hi={`${units} यूनिट`} />
+							</span>
+						)}
 					</h3>
 					{lines.length === 0 ? (
-						<p className="py-8 text-center text-sm text-slate-500">Add medicines from the list.</p>
+						<p className="py-8 text-center text-sm text-slate-500">
+							<T en="Add medicines from the list." hi="सूची से दवाइयाँ जोड़ें।" />
+						</p>
 					) : (
 						<ul className="mt-3 space-y-2">
 							{lines.map((l) => (
@@ -325,7 +359,7 @@ function NewOrder({ onDone, onCancel }: { onDone: () => void; onCancel?: () => v
 											type="button"
 											onClick={() => setLines((ls) => ls.filter((x) => x.productId !== l.productId))}
 											className="-m-1 rounded-lg p-1 text-slate-400 hover:bg-red-50 hover:text-red-600"
-											aria-label={`Remove ${l.name}`}
+											aria-label={tr(lang, `Remove ${l.name}`, `${l.name} हटाएँ`)}
 										>
 											<Icon name="x" className="h-4 w-4" />
 										</button>
@@ -337,7 +371,7 @@ function NewOrder({ onDone, onCancel }: { onDone: () => void; onCancel?: () => v
 												onClick={() => setQty(l.productId, l.qty - 1)}
 												disabled={l.qty <= 1}
 												className="flex h-9 w-9 items-center justify-center rounded-l-xl text-slate-600 hover:bg-slate-100 disabled:opacity-40"
-												aria-label={`One less ${l.name}`}
+												aria-label={tr(lang, `One less ${l.name}`, `${l.name} एक कम`)}
 											>
 												<Icon name="minus" className="h-4 w-4" />
 											</button>
@@ -348,14 +382,14 @@ function NewOrder({ onDone, onCancel }: { onDone: () => void; onCancel?: () => v
 												step={1}
 												value={l.qty || ""}
 												onChange={(e) => setQty(l.productId, Math.floor(Number(e.target.value) || 0))}
-												aria-label={`Quantity of ${l.name}`}
+												aria-label={tr(lang, `Quantity of ${l.name}`, `${l.name} की मात्रा`)}
 												className="h-9 w-14 border-x border-slate-200 text-center text-base font-semibold tabular-nums focus:outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
 											/>
 											<button
 												type="button"
 												onClick={() => setQty(l.productId, l.qty + 1)}
 												className="flex h-9 w-9 items-center justify-center rounded-r-xl text-slate-600 hover:bg-slate-100"
-												aria-label={`One more ${l.name}`}
+												aria-label={tr(lang, `One more ${l.name}`, `${l.name} एक और`)}
 											>
 												<Icon name="plus" className="h-4 w-4" />
 											</button>
@@ -363,8 +397,12 @@ function NewOrder({ onDone, onCancel }: { onDone: () => void; onCancel?: () => v
 										<p className="text-sm font-bold tabular-nums text-slate-900">{formatINR(l.price * (l.qty || 0))}</p>
 									</div>
 									<p className="mt-1.5 text-xs text-slate-500">
-										{formatINR(l.price)} each
-										{l.qty < l.minQty && <span className="ml-2 font-semibold text-amber-700">Minimum {l.minQty}</span>}
+										<T en={`${formatINR(l.price)} each`} hi={`${formatINR(l.price)} प्रति यूनिट`} />
+										{l.qty < l.minQty && (
+											<span className="ml-2 font-semibold text-amber-700">
+												<T en={`Minimum ${l.minQty}`} hi={`कम से कम ${l.minQty}`} />
+											</span>
+										)}
 									</p>
 								</li>
 							))}
@@ -378,7 +416,9 @@ function NewOrder({ onDone, onCancel }: { onDone: () => void; onCancel?: () => v
 									<p className="text-xl font-bold tabular-nums text-slate-900" data-testid="order-total">
 										{formatINR(total)}
 									</p>
-									<p className="text-xs text-slate-500">Before GST. Jai Mata Di confirms the final bill.</p>
+									<p className="text-xs text-slate-500">
+										<T en="Before GST. Jai Mata Di confirms the final bill." hi="GST से पहले। फ़ाइनल बिल जय माता दी कन्फ़र्म करेंगे।" />
+									</p>
 								</div>
 							</div>
 							<button
@@ -387,7 +427,7 @@ function NewOrder({ onDone, onCancel }: { onDone: () => void; onCancel?: () => v
 								disabled={placing || lines.some((l) => !l.qty)}
 								className="mt-3 inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-linear-to-r from-[#0A7BBF] to-[#0E9EC4] text-base font-semibold text-white shadow-md shadow-sky-600/20 transition hover:brightness-105 disabled:opacity-60"
 							>
-								{placing ? "Placing order…" : "Place order"}
+								{placing ? <T en="Placing order…" hi="ऑर्डर हो रहा है…" /> : <T en="Place order" hi="ऑर्डर करें" />}
 							</button>
 						</div>
 					)}

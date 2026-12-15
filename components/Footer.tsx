@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
+import { T } from "@/components/i18n/T";
 
 export default function Footer() {
 	const currentYear = new Date().getFullYear();
@@ -24,16 +25,16 @@ export default function Footer() {
 						transition={{ duration: 0.5 }}
 						className="flex flex-col"
 					>
-					<div className="font-bold text-base sm:text-lg text-(--color-darktext) mb-3 sm:mb-4 border-b border-(--border-light) sm:border-b-2 sm:border-(--border-dark) pb-2">Jai Mata Di Enterprises</div>
+					<div className="font-bold text-base sm:text-lg text-(--color-darktext) mb-3 sm:mb-4 border-b border-(--border-light) sm:border-b-2 sm:border-(--border-dark) pb-2"><T en="Jai Mata Di Enterprises" hi="जय माता दी एंटरप्राइजेज़" /></div>
 					<div className="space-y-2 text-(--color-darktext)">
 						<p className="text-xs sm:text-sm leading-relaxed">
-							<strong className="text-(--color-darktext) font-semibold">Proprietor:</strong> Rani Kumari
+							<strong className="text-(--color-darktext) font-semibold"><T en="Proprietor:" hi="प्रोप्राइटर:" /></strong> <T en="Rani Kumari" hi="रानी कुमारी" />
 						</p>
 						<p className="text-xs sm:text-sm">
 							<strong className="text-(--color-darktext) font-semibold">GST:</strong> 10GZAPK5843L1ZB
 						</p>
 						<p className="text-xs sm:text-sm">
-							<strong className="text-(--color-darktext) font-semibold">Location:</strong> Katihar, Bihar (854104)
+							<strong className="text-(--color-darktext) font-semibold"><T en="Location:" hi="पता:" /></strong> <T en="Katihar, Bihar (854104)" hi="कटिहार, बिहार (854104)" />
 						</p>
 					</div>
 					<div className="mt-4 space-y-2">
@@ -55,7 +56,7 @@ export default function Footer() {
 								<svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
 									<path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>
 								</svg>
-								<span className="font-bold">WhatsApp: +91 87898 53926</span>
+								<span className="font-bold"><T en="WhatsApp:" hi="व्हाट्सऐप:" /> +91 87898 53926</span>
 							</a>
 						</div>
 					</motion.div>
@@ -68,30 +69,30 @@ export default function Footer() {
 						transition={{ duration: 0.5, delay: 0.1 }}
 						className="flex flex-col"
 					>
-					<div className="font-bold text-base sm:text-lg text-(--color-darktext) mb-3 sm:mb-4 border-b border-(--border-light) sm:border-b-2 sm:border-(--border-dark) pb-2">Quick Links</div>
+					<div className="font-bold text-base sm:text-lg text-(--color-darktext) mb-3 sm:mb-4 border-b border-(--border-light) sm:border-b-2 sm:border-(--border-dark) pb-2"><T en="Quick Links" hi="ज़रूरी लिंक" /></div>
 					<ul className="space-y-2 sm:space-y-3">
 						<li>
 							<Link href="/about" className="text-(--color-darktext) hover:text-(--color-primary) transition-colors inline-flex items-center gap-2 group font-medium text-xs sm:text-sm">
 								<span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-(--color-primary) opacity-0 group-hover:opacity-100 transition-opacity"></span>
-								<span className="group-hover:underline">About Us</span>
+								<span className="group-hover:underline"><T en="About Us" hi="हमारे बारे में" /></span>
 							</Link>
 						</li>
 							<li>
 								<Link href="/shop" className="text-(--color-darktext) hover:text-(--color-primary) transition-colors inline-flex items-center gap-2 group font-medium text-xs sm:text-sm">
 									<span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-(--color-primary) opacity-0 group-hover:opacity-100 transition-opacity"></span>
-									<span className="group-hover:underline">Shop</span>
+									<span className="group-hover:underline"><T en="Shop" hi="उत्पाद" /></span>
 								</Link>
 							</li>
 							<li>
 								<Link href="/contact" className="text-(--color-darktext) hover:text-(--color-primary) transition-colors inline-flex items-center gap-2 group font-medium text-xs sm:text-sm">
 									<span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-(--color-primary) opacity-0 group-hover:opacity-100 transition-opacity"></span>
-									<span className="group-hover:underline">Contact</span>
+									<span className="group-hover:underline"><T en="Contact" hi="संपर्क" /></span>
 								</Link>
 							</li>
 							<li>
 								<Link href="/account" className="text-(--color-darktext) hover:text-(--color-primary) transition-colors inline-flex items-center gap-2 group font-medium text-xs sm:text-sm">
 									<span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-(--color-primary) opacity-0 group-hover:opacity-100 transition-opacity"></span>
-									<span className="group-hover:underline">Account</span>
+									<span className="group-hover:underline"><T en="Account" hi="अकाउंट" /></span>
 								</Link>
 							</li>
 						</ul>
@@ -105,24 +106,24 @@ export default function Footer() {
 						transition={{ duration: 0.5, delay: 0.2 }}
 						className="flex flex-col"
 					>
-					<div className="font-bold text-base sm:text-lg text-(--color-darktext) mb-3 sm:mb-4 border-b border-(--border-light) sm:border-b-2 sm:border-(--border-dark) pb-2">Legal</div>
+					<div className="font-bold text-base sm:text-lg text-(--color-darktext) mb-3 sm:mb-4 border-b border-(--border-light) sm:border-b-2 sm:border-(--border-dark) pb-2"><T en="Legal" hi="क़ानूनी जानकारी" /></div>
 					<ul className="space-y-2 sm:space-y-3">
 						<li>
 							<Link href="/terms" className="text-(--color-darktext) hover:text-(--color-primary) transition-colors inline-flex items-center gap-2 group font-medium text-xs sm:text-sm">
 								<span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-(--color-primary) opacity-0 group-hover:opacity-100 transition-opacity"></span>
-								<span className="group-hover:underline">Terms & Conditions</span>
+								<span className="group-hover:underline"><T en="Terms & Conditions" hi="नियम और शर्तें" /></span>
 							</Link>
 						</li>
 						<li>
 							<Link href="/privacy" className="text-(--color-darktext) hover:text-(--color-primary) transition-colors inline-flex items-center gap-2 group font-medium text-xs sm:text-sm">
 								<span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-(--color-primary) opacity-0 group-hover:opacity-100 transition-opacity"></span>
-								<span className="group-hover:underline">Privacy Policy</span>
+								<span className="group-hover:underline"><T en="Privacy Policy" hi="प्राइवेसी पॉलिसी" /></span>
 							</Link>
 						</li>
 						<li>
 							<Link href="/faq" className="text-(--color-darktext) hover:text-(--color-primary) transition-colors inline-flex items-center gap-2 group font-medium text-xs sm:text-sm">
 								<span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-(--color-primary) opacity-0 group-hover:opacity-100 transition-opacity"></span>
-								<span className="group-hover:underline">FAQ</span>
+								<span className="group-hover:underline"><T en="FAQ" hi="सवाल-जवाब" /></span>
 							</Link>
 						</li>
 					</ul>
@@ -136,7 +137,7 @@ export default function Footer() {
 						transition={{ duration: 0.5, delay: 0.3 }}
 						className="flex flex-col"
 					>
-					<div className="font-bold text-base sm:text-lg text-(--color-darktext) mb-3 sm:mb-4 border-b border-(--border-light) sm:border-b-2 sm:border-(--border-dark) pb-2">Certifications</div>
+					<div className="font-bold text-base sm:text-lg text-(--color-darktext) mb-3 sm:mb-4 border-b border-(--border-light) sm:border-b-2 sm:border-(--border-dark) pb-2"><T en="Certifications" hi="प्रमाणपत्र" /></div>
 					<div className="space-y-2">
 						<div className="flex items-center gap-2 p-2 sm:p-2.5 rounded-lg border border-(--border-light) sm:border-2 sm:border-(--border-dark) hover:bg-(--surface-2) hover:shadow-sm transition-all bg-white">
 							<div className="h-7 w-7 sm:h-8 sm:w-8 rounded-lg bg-linear-to-br from-blue-600 to-cyan-500 flex items-center justify-center shadow-sm shrink-0">
@@ -144,7 +145,7 @@ export default function Footer() {
 									<path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
 								</svg>
 							</div>
-							<span className="font-semibold text-xs sm:text-sm text-(--color-darktext)">ISO Certified</span>
+							<span className="font-semibold text-xs sm:text-sm text-(--color-darktext)"><T en="ISO Certified" hi="ISO प्रमाणित" /></span>
 						</div>
 						<div className="flex items-center gap-2 p-2 sm:p-2.5 rounded-lg border border-(--border-light) sm:border-2 sm:border-(--border-dark) hover:bg-(--surface-2) hover:shadow-sm transition-all bg-white">
 							<div className="h-7 w-7 sm:h-8 sm:w-8 rounded-lg bg-linear-to-br from-green-600 to-emerald-500 flex items-center justify-center shadow-sm shrink-0">
@@ -152,7 +153,7 @@ export default function Footer() {
 									<path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
 								</svg>
 							</div>
-							<span className="font-semibold text-xs sm:text-sm text-(--color-darktext)">GST Registered</span>
+							<span className="font-semibold text-xs sm:text-sm text-(--color-darktext)"><T en="GST Registered" hi="GST रजिस्टर्ड" /></span>
 						</div>
 						<div className="flex items-center gap-2 p-2 sm:p-2.5 rounded-lg border border-(--border-light) sm:border-2 sm:border-(--border-dark) hover:bg-(--surface-2) hover:shadow-sm transition-all bg-white">
 							<div className="h-7 w-7 sm:h-8 sm:w-8 rounded-lg bg-linear-to-br from-purple-600 to-pink-500 flex items-center justify-center shadow-sm shrink-0">
@@ -160,7 +161,7 @@ export default function Footer() {
 									<path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
 								</svg>
 							</div>
-							<span className="font-semibold text-xs sm:text-sm text-(--color-darktext)">Drug License</span>
+							<span className="font-semibold text-xs sm:text-sm text-(--color-darktext)"><T en="Drug License" hi="ड्रग लाइसेंस" /></span>
 						</div>
 					</div>
 					</motion.div>
@@ -169,9 +170,9 @@ export default function Footer() {
 			
 			<div className="relative max-w-wrap container-px mt-6 sm:mt-8 pt-4 sm:pt-6 border-t border-(--border-light) sm:border-t-2 sm:border-(--border-dark)">
 				<div className="flex flex-col items-center justify-between gap-3 sm:gap-4 text-(--color-darktext) sm:flex-row text-center sm:text-left">
-					<p className="text-xs sm:text-sm font-semibold whitespace-nowrap">© {currentYear} Jai Mata Di Enterprises. All rights reserved.</p>
+					<p className="text-xs sm:text-sm font-semibold whitespace-nowrap"><T en={`© ${currentYear} Jai Mata Di Enterprises. All rights reserved.`} hi={`© ${currentYear} जय माता दी एंटरप्राइजेज़. सर्वाधिकार सुरक्षित।`} /></p>
 					<Link href="/contact" className="text-xs sm:text-sm text-center sm:text-right font-medium text-(--color-muted) lg:whitespace-nowrap hover:text-(--color-primary) transition-colors cursor-pointer">
-						We purchase medicines directly from pharmaceutical manufacturers and supply them to local medical shops.
+						<T en="We purchase medicines directly from pharmaceutical manufacturers and supply them to local medical shops." hi="हम दवाइयाँ सीधे दवा कंपनियों से ख़रीदकर आस-पास की मेडिकल दुकानों तक पहुँचाते हैं।" />
 					</Link>
 				</div>
 			</div>
