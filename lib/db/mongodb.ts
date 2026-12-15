@@ -3,8 +3,14 @@ import { MongoClient, Db, MongoClientOptions } from "mongodb";
 const uri = process.env.MONGO_URI?.trim();
 const dbName = process.env.MONGO_DB_NAME?.trim();
 
-let client: MongoClient | null = null;
-let clientPromise: Promise<MongoClient> | null = null;
+/**
+ * One MongoClient per server process, kept on globalThis. A module-level variable is not enough:
+ * on Netlify this module is loaded again for each request, so the saved client was lost and every
+ * request opened a fresh connection (DNS + TLS + login to the cluster, ~0.6 s from the US to Mumbai).
+ * globalThis lives as long as the process, so warm requests reuse the open connection. The same
+ * holds in development, where hot reloads would otherwise pile up connections.
+ */
+const cache = globalThis as typeof globalThis & { _mongoClientPromise?: Promise<MongoClient> };
 
 // MongoDB connection options for better reliability
 // Generous timeouts and retries for serverless hosting (cold starts)
@@ -25,6 +31,8 @@ const mongoOptions: MongoClientOptions = {
 };
 
 function getMongoClient(): Promise<MongoClient> {
+	if (cache._mongoClientPromise) return cache._mongoClientPromise;
+
 	if (!uri) {
 		console.error("[MongoDB] MONGO_URI is not set");
 		throw new Error("MONGO_URI environment variable is not set. Please configure it in your deployment environment (Netlify → Site configuration → Environment variables).");
@@ -41,90 +49,42 @@ function getMongoClient(): Promise<MongoClient> {
 		throw new Error("Invalid MongoDB URI format. Must start with mongodb:// or mongodb+srv://");
 	}
 
-	// Log connection attempt (without sensitive data)
-	console.log("[MongoDB] Attempting connection to:", uri.split("@")[1] || "MongoDB Atlas");
-	console.log("[MongoDB] Database name:", dbName);
+	// Logged once per process (without sensitive data): a new line on every request means connections aren't reused.
+	console.log("[MongoDB] Opening connection to:", uri.split("@")[1] || "MongoDB Atlas", "| database:", dbName);
 
-	if (process.env.NODE_ENV === "development") {
-		// In development mode, use a global variable so that the value
-		// is preserved across module reloads caused by HMR (Hot Module Replacement).
-		const globalWithMongo = global as typeof globalThis & {
-			_mongoClientPromise?: Promise<MongoClient>;
-		};
+	cache._mongoClientPromise = new MongoClient(uri, mongoOptions).connect().catch((error) => {
+		const errorMessage = error instanceof Error ? error.message : "Unknown error";
+		const errorName = error instanceof Error ? error.name : "MongoDBError";
 
-		if (!globalWithMongo._mongoClientPromise) {
-			client = new MongoClient(uri, mongoOptions);
-			globalWithMongo._mongoClientPromise = client.connect().catch((error) => {
-				const errorMessage = error instanceof Error ? error.message : "Unknown error";
-				const errorName = error instanceof Error ? error.name : "MongoDBError";
-				
-				// Log detailed error for server-side debugging
-				console.error("[MongoDB] Connection error:", {
-					name: errorName,
-					message: errorMessage,
-					code: (error as { code?: unknown })?.code,
-					errorLabels: (error as { errorLabels?: unknown })?.errorLabels,
-				});
-				
-				globalWithMongo._mongoClientPromise = undefined;
-				
-				// Create a sanitized error that doesn't leak the URI
-				let userMessage = "Database connection failed. Please check your MongoDB configuration.";
-				
-				if (errorMessage.includes("authentication") || errorMessage.includes("Authentication failed")) {
-					userMessage = "MongoDB authentication failed. Please check your username and password in the connection string.";
-				} else if (errorMessage.includes("ENOTFOUND") || errorMessage.includes("getaddrinfo") || errorMessage.includes("ENODATA")) {
-					userMessage = "MongoDB server not found. Please check your connection string and ensure MongoDB Atlas Network Access allows the hosting servers (add 0.0.0.0/0 to the IP access list).";
-				} else if (errorMessage.includes("timeout") || errorMessage.includes("ETIMEDOUT") || errorName === "MongoServerSelectionError") {
-					userMessage = "MongoDB connection timeout. Please check your network and MongoDB Atlas IP whitelist. Add 0.0.0.0/0 to allow the hosting servers, whose IPs change.";
-				} else if (errorMessage.includes("ECONNREFUSED")) {
-					userMessage = "MongoDB connection refused. Please check your MongoDB Atlas Network Access settings (IP access list).";
-				}
-				
-				const sanitizedError = new Error(userMessage);
-				sanitizedError.name = errorName;
-				throw sanitizedError;
-			});
+		// Log detailed error for server-side debugging
+		console.error("[MongoDB] Connection error:", {
+			name: errorName,
+			message: errorMessage,
+			code: (error as { code?: unknown })?.code,
+			errorLabels: (error as { errorLabels?: unknown })?.errorLabels,
+		});
+
+		// Forget the failed attempt so the next request tries again.
+		cache._mongoClientPromise = undefined;
+
+		// Create a sanitized error that doesn't leak the URI
+		let userMessage = "Database connection failed. Please check your MongoDB configuration.";
+
+		if (errorMessage.includes("authentication") || errorMessage.includes("Authentication failed")) {
+			userMessage = "MongoDB authentication failed. Please check your username and password in the connection string.";
+		} else if (errorMessage.includes("ENOTFOUND") || errorMessage.includes("getaddrinfo") || errorMessage.includes("ENODATA")) {
+			userMessage = "MongoDB server not found. Please check your connection string and ensure MongoDB Atlas Network Access allows the hosting servers (add 0.0.0.0/0 to the IP access list).";
+		} else if (errorMessage.includes("timeout") || errorMessage.includes("ETIMEDOUT") || errorName === "MongoServerSelectionError") {
+			userMessage = "MongoDB connection timeout. Please check your network and MongoDB Atlas IP whitelist. Add 0.0.0.0/0 to allow the hosting servers, whose IPs change.";
+		} else if (errorMessage.includes("ECONNREFUSED")) {
+			userMessage = "MongoDB connection refused. Please check your MongoDB Atlas Network Access settings (IP access list).";
 		}
-		return globalWithMongo._mongoClientPromise;
-	} else {
-		// In production mode, it's best to not use a global variable.
-		if (!clientPromise) {
-			client = new MongoClient(uri, mongoOptions);
-			clientPromise = client.connect().catch((error) => {
-				const errorMessage = error instanceof Error ? error.message : "Unknown error";
-				const errorName = error instanceof Error ? error.name : "MongoDBError";
-				
-				// Log detailed error for server-side debugging
-				console.error("[MongoDB] Connection error:", {
-					name: errorName,
-					message: errorMessage,
-					code: (error as { code?: unknown })?.code,
-					errorLabels: (error as { errorLabels?: unknown })?.errorLabels,
-				});
-				
-				clientPromise = null;
-				
-				// Create a sanitized error that doesn't leak the URI
-				let userMessage = "Database connection failed. Please check your MongoDB configuration.";
-				
-				if (errorMessage.includes("authentication") || errorMessage.includes("Authentication failed")) {
-					userMessage = "MongoDB authentication failed. Please check your username and password in the connection string.";
-				} else if (errorMessage.includes("ENOTFOUND") || errorMessage.includes("getaddrinfo") || errorMessage.includes("ENODATA")) {
-					userMessage = "MongoDB server not found. Please check your connection string and ensure MongoDB Atlas Network Access allows the hosting servers (add 0.0.0.0/0 to the IP access list).";
-				} else if (errorMessage.includes("timeout") || errorMessage.includes("ETIMEDOUT") || errorName === "MongoServerSelectionError") {
-					userMessage = "MongoDB connection timeout. Please check your network and MongoDB Atlas IP whitelist. Add 0.0.0.0/0 to allow the hosting servers, whose IPs change.";
-				} else if (errorMessage.includes("ECONNREFUSED")) {
-					userMessage = "MongoDB connection refused. Please check your MongoDB Atlas Network Access settings (IP access list).";
-				}
-				
-				const sanitizedError = new Error(userMessage);
-				sanitizedError.name = errorName;
-				throw sanitizedError;
-			});
-		}
-		return clientPromise;
-	}
+
+		const sanitizedError = new Error(userMessage);
+		sanitizedError.name = errorName;
+		throw sanitizedError;
+	});
+	return cache._mongoClientPromise;
 }
 
 export async function getDb(): Promise<Db> {
