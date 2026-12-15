@@ -1,10 +1,14 @@
+import { cache } from "react";
 import { getProductById, listProducts } from "@/lib/db/products";
 import ProductDetailClient from "./ProductDetailClient";
 import { T } from "@/components/i18n/T";
 
+/** The page title and the page itself both need the product: load it from the database once per visit. */
+const loadProduct = cache(getProductById);
+
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
 	const { id } = await params;
-	const product = await getProductById(id);
+	const product = await loadProduct(id);
 	if (!product) return { title: "Product Not Found" };
 	return {
 		title: `${product.name}`,
@@ -33,7 +37,7 @@ function getValidImageUrl(images: string[] | undefined): string {
 
 export default async function ProductPage({ params }: { params: Promise<{ id: string }> }) {
 	const { id } = await params;
-	const product = await getProductById(id);
+	const product = await loadProduct(id);
 	if (!product) {
 		return (
 			<div className="max-w-wrap container-px py-16">

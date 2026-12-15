@@ -3,6 +3,7 @@ import { getDb } from "./mongodb";
 import { anyTermPattern, escapeRegex } from "../utils/regex";
 import { Product, PaginatedResponse } from "../types";
 import { LOW_STOCK_LIMIT, type StockFilter } from "../stock";
+import { findPage } from "./paginate";
 
 export type ProductQuery = {
 	page?: number;
@@ -91,17 +92,8 @@ export async function listProducts(query: ProductQuery): Promise<PaginatedRespon
 			sortOption = { name: 1 };
 	}
 
-	// Get total count
-	const totalCount = await collection.countDocuments(filter);
-
-	// Calculate pagination
-	const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
-	const currentPage = Math.min(Math.max(1, page), totalPages);
-	const skip = (currentPage - 1) * pageSize;
-
-	// Fetch products
-	const cursor = collection.find(filter).sort(sortOption).skip(skip).limit(pageSize);
-	const docs = await cursor.toArray();
+	// Count and fetch the page together: one round trip to the database instead of two.
+	const { totalCount, totalPages, currentPage, docs } = await findPage(collection, filter, sortOption, page, pageSize);
 
 	return {
 		items: docs.map(productFromDoc),

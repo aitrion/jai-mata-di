@@ -2,6 +2,7 @@ import { ObjectId, type Document } from "mongodb";
 import { getDb } from "./mongodb";
 import { Order, OrderItem, PaginatedResponse } from "../types";
 import { anyTermPattern, escapeRegex } from "../utils/regex";
+import { findPage } from "./paginate";
 
 interface OrderDocument extends Omit<Order, "id"> {
 	_id?: ObjectId;
@@ -62,17 +63,8 @@ export async function listOrders(query?: OrderQuery): Promise<PaginatedResponse<
 		filter.$or = or;
 	}
 
-	// Get total count
-	const totalCount = await collection.countDocuments(filter);
-
-	// Calculate pagination
-	const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
-	const currentPage = Math.min(Math.max(1, page), totalPages);
-	const skip = (currentPage - 1) * pageSize;
-
-	// Fetch orders
-	const cursor = collection.find(filter).sort({ createdAt: -1 }).skip(skip).limit(pageSize);
-	const docs = await cursor.toArray();
+	// Count and fetch the page together: one round trip to the database instead of two.
+	const { totalCount, totalPages, currentPage, docs } = await findPage(collection, filter, { createdAt: -1 }, page, pageSize);
 
 	return {
 		items: docs.map(orderFromDoc),
