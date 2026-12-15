@@ -284,11 +284,11 @@ function AdminProductsContent() {
 
 			{loading ? (
 				<div className="flex items-center justify-center py-12">
-					<p className="text-[--color-muted]">Loading products...</p>
+					<p className="text-(--color-muted)">Loading products...</p>
 				</div>
 			) : products.length === 0 ? (
 				<div className="card p-12 text-center">
-					<p className="text-[--color-muted]">No products found. Create your first product to get started.</p>
+					<p className="text-(--color-muted)">No products found. Create your first product to get started.</p>
 				</div>
 			) : (
 				<>
@@ -304,8 +304,8 @@ function AdminProductsContent() {
 				<div className="card overflow-hidden p-0">
 					<div className="overflow-x-auto">
 						<table className="w-full table-auto" role="table" aria-label="Product list">
-							<thead className="bg-[--surface-2]">
-								<tr className="text-left text-sm font-semibold text-[--color-darktext]">
+							<thead className="bg-(--surface-2)">
+								<tr className="text-left text-sm font-semibold text-(--color-darktext)">
 									<th scope="col" className="px-6 py-4">Name</th>
 									<th scope="col" className="px-6 py-4">Brand</th>
 									<th scope="col" className="px-6 py-4">MRP</th>
@@ -316,11 +316,11 @@ function AdminProductsContent() {
 				</thead>
 				<tbody>
 								{products.map((p) => (
-									<tr key={p.id} className="border-b border-[--color-border-light] transition-colors hover:bg-[--surface-2]/50">
-										<td className="px-6 py-4 font-medium text-[--color-darktext]">{p.name}</td>
-										<td className="px-6 py-4 text-[--color-muted]">{p.brand}</td>
+									<tr key={p.id} className="border-b border-(--color-border-light) transition-colors hover:bg-(--surface-2)/50">
+										<td className="px-6 py-4 font-medium text-(--color-darktext)">{p.name}</td>
+										<td className="px-6 py-4 text-(--color-muted)">{p.brand}</td>
 										<td className="px-6 py-4">₹{p.mrp.toFixed(2)}</td>
-										<td className="px-6 py-4 font-semibold text-[--color-primary]">₹{p.wholesale_price.toFixed(2)}</td>
+										<td className="px-6 py-4 font-semibold text-(--color-primary)">₹{p.wholesale_price.toFixed(2)}</td>
 										<td className="px-6 py-4">
 											<span className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${p.stock > 50 ? "bg-green-100 text-green-800" : p.stock > 10 ? "bg-yellow-100 text-yellow-800" : "bg-red-100 text-red-800"}`}>
 												{p.stock}
@@ -330,7 +330,7 @@ function AdminProductsContent() {
 											<div className="flex items-center justify-end gap-2">
 												<button
 													onClick={() => openEditModal(p)}
-													className="rounded-lg px-3 py-1.5 text-sm font-medium text-[--color-primary] transition-colors hover:bg-[--surface-2]"
+													className="rounded-lg px-3 py-1.5 text-sm font-medium text-(--color-primary) transition-colors hover:bg-(--surface-2)"
 													aria-label={`Edit ${p.name}`}
 												>
 													<svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -377,12 +377,12 @@ function AdminProductsContent() {
 					<div className="card max-h-[90vh] w-full max-w-2xl flex flex-col overflow-hidden" onClick={(e) => e.stopPropagation()}>
 						{/* Fixed Header */}
 						<div className="shrink-0 mb-6 flex items-center justify-between p-6 sm:p-8 pb-0">
-							<h2 className="text-2xl font-bold text-[--color-darktext]">
+							<h2 className="text-2xl font-bold text-(--color-darktext)">
 								{editingProduct ? "Edit Product" : "Create Product"}
 							</h2>
 							<button
 								onClick={() => setShowModal(false)}
-								className="rounded-lg p-2 text-[--color-muted] transition-colors hover:bg-[--surface-2]"
+								className="rounded-lg p-2 text-(--color-muted) transition-colors hover:bg-(--surface-2)"
 							>
 								<svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
 									<path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -395,26 +395,26 @@ function AdminProductsContent() {
 							<form onSubmit={handleSubmit} className="space-y-5 pb-4">
 							<div className="grid gap-5 sm:grid-cols-2">
 								<div className="space-y-2">
-									<label className="block text-sm font-semibold text-[--color-darktext]">
+									<label className="block text-sm font-semibold text-(--color-darktext)">
 										Product Name <span className="text-red-500">*</span>
 									</label>
 									<input
 										type="text"
 										value={formData.name}
 										onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-										className="w-full rounded-lg border-2 border-[--color-border-light] bg-white px-4 py-3 text-[--color-darktext] transition-all duration-200 focus:border-[--color-primary] focus:outline-none focus:ring-2 focus:ring-[--color-ring]"
+										className="w-full rounded-lg border-2 border-(--color-border-light) bg-white px-4 py-3 text-(--color-darktext) transition-all duration-200 focus:border-(--color-primary) focus:outline-none focus:ring-2 focus:ring-(--color-ring)"
 										required
 									/>
 								</div>
 								<div className="space-y-2">
-									<label className="block text-sm font-semibold text-[--color-darktext]">
+									<label className="block text-sm font-semibold text-(--color-darktext)">
 										Brand <span className="text-red-500">*</span>
 									</label>
 									<input
 										type="text"
 										value={formData.brand}
 										onChange={(e) => setFormData({ ...formData, brand: e.target.value })}
-										className="w-full rounded-lg border-2 border-[--color-border-light] bg-white px-4 py-3 text-[--color-darktext] transition-all duration-200 focus:border-[--color-primary] focus:outline-none focus:ring-2 focus:ring-[--color-ring]"
+										className="w-full rounded-lg border-2 border-(--color-border-light) bg-white px-4 py-3 text-(--color-darktext) transition-all duration-200 focus:border-(--color-primary) focus:outline-none focus:ring-2 focus:ring-(--color-ring)"
 										required
 									/>
 								</div>
@@ -422,56 +422,56 @@ function AdminProductsContent() {
 
 							<div className="grid gap-5 sm:grid-cols-2">
 								<div className="space-y-2">
-									<label className="block text-sm font-semibold text-[--color-darktext]">
+									<label className="block text-sm font-semibold text-(--color-darktext)">
 										Manufacturer <span className="text-red-500">*</span>
 									</label>
 									<input
 										type="text"
 										value={formData.manufacturer}
 										onChange={(e) => setFormData({ ...formData, manufacturer: e.target.value })}
-										className="w-full rounded-lg border-2 border-[--color-border-light] bg-white px-4 py-3 text-[--color-darktext] transition-all duration-200 focus:border-[--color-primary] focus:outline-none focus:ring-2 focus:ring-[--color-ring]"
+										className="w-full rounded-lg border-2 border-(--color-border-light) bg-white px-4 py-3 text-(--color-darktext) transition-all duration-200 focus:border-(--color-primary) focus:outline-none focus:ring-2 focus:ring-(--color-ring)"
 										required
 									/>
 								</div>
 								<div className="space-y-2">
-									<label className="block text-sm font-semibold text-[--color-darktext]">Pack Size</label>
+									<label className="block text-sm font-semibold text-(--color-darktext)">Pack Size</label>
 									<input
 										type="text"
 										value={formData.pack_size}
 										onChange={(e) => setFormData({ ...formData, pack_size: e.target.value })}
-										className="w-full rounded-lg border-2 border-[--color-border-light] bg-white px-4 py-3 text-[--color-darktext] transition-all duration-200 focus:border-[--color-primary] focus:outline-none focus:ring-2 focus:ring-[--color-ring]"
+										className="w-full rounded-lg border-2 border-(--color-border-light) bg-white px-4 py-3 text-(--color-darktext) transition-all duration-200 focus:border-(--color-primary) focus:outline-none focus:ring-2 focus:ring-(--color-ring)"
 									/>
 								</div>
 							</div>
 
 							<div className="grid gap-5 sm:grid-cols-2">
 								<div className="space-y-2">
-									<label className="block text-sm font-semibold text-[--color-darktext]">
+									<label className="block text-sm font-semibold text-(--color-darktext)">
 										Manufacturing Date
 									</label>
 									<input
 										type="date"
 										value={formData.manufacturing_date}
 										onChange={(e) => setFormData({ ...formData, manufacturing_date: e.target.value })}
-										className="w-full rounded-lg border-2 border-[--color-border-light] bg-white px-4 py-3 text-[--color-darktext] transition-all duration-200 focus:border-[--color-primary] focus:outline-none focus:ring-2 focus:ring-[--color-ring]"
+										className="w-full rounded-lg border-2 border-(--color-border-light) bg-white px-4 py-3 text-(--color-darktext) transition-all duration-200 focus:border-(--color-primary) focus:outline-none focus:ring-2 focus:ring-(--color-ring)"
 									/>
 								</div>
 								<div className="space-y-2">
-									<label className="block text-sm font-semibold text-[--color-darktext]">
+									<label className="block text-sm font-semibold text-(--color-darktext)">
 										Expiry Date
 									</label>
 									<input
 										type="date"
 										value={formData.expiry_date}
 										onChange={(e) => setFormData({ ...formData, expiry_date: e.target.value })}
-										className="w-full rounded-lg border-2 border-[--color-border-light] bg-white px-4 py-3 text-[--color-darktext] transition-all duration-200 focus:border-[--color-primary] focus:outline-none focus:ring-2 focus:ring-[--color-ring]"
+										className="w-full rounded-lg border-2 border-(--color-border-light) bg-white px-4 py-3 text-(--color-darktext) transition-all duration-200 focus:border-(--color-primary) focus:outline-none focus:ring-2 focus:ring-(--color-ring)"
 									/>
 								</div>
 							</div>
 
 							<div className="grid gap-5 sm:grid-cols-3">
 								<div className="space-y-2">
-									<label className="block text-sm font-semibold text-[--color-darktext]">
+									<label className="block text-sm font-semibold text-(--color-darktext)">
 										MRP (₹) <span className="text-red-500">*</span>
 									</label>
 									<input
@@ -479,12 +479,12 @@ function AdminProductsContent() {
 										step="0.01"
 										value={formData.mrp}
 										onChange={(e) => setFormData({ ...formData, mrp: e.target.value })}
-										className="w-full rounded-lg border-2 border-[--color-border-light] bg-white px-4 py-3 text-[--color-darktext] transition-all duration-200 focus:border-[--color-primary] focus:outline-none focus:ring-2 focus:ring-[--color-ring]"
+										className="w-full rounded-lg border-2 border-(--color-border-light) bg-white px-4 py-3 text-(--color-darktext) transition-all duration-200 focus:border-(--color-primary) focus:outline-none focus:ring-2 focus:ring-(--color-ring)"
 										required
 									/>
 								</div>
 								<div className="space-y-2">
-									<label className="block text-sm font-semibold text-[--color-darktext]">
+									<label className="block text-sm font-semibold text-(--color-darktext)">
 										Wholesale Price (₹) <span className="text-red-500">*</span>
 									</label>
 									<input
@@ -492,19 +492,19 @@ function AdminProductsContent() {
 										step="0.01"
 										value={formData.wholesale_price}
 										onChange={(e) => setFormData({ ...formData, wholesale_price: e.target.value })}
-										className="w-full rounded-lg border-2 border-[--color-border-light] bg-white px-4 py-3 text-[--color-darktext] transition-all duration-200 focus:border-[--color-primary] focus:outline-none focus:ring-2 focus:ring-[--color-ring]"
+										className="w-full rounded-lg border-2 border-(--color-border-light) bg-white px-4 py-3 text-(--color-darktext) transition-all duration-200 focus:border-(--color-primary) focus:outline-none focus:ring-2 focus:ring-(--color-ring)"
 										required
 									/>
 								</div>
 								<div className="space-y-2">
-									<label className="block text-sm font-semibold text-[--color-darktext]">
+									<label className="block text-sm font-semibold text-(--color-darktext)">
 										Stock <span className="text-red-500">*</span>
 									</label>
 									<input
 										type="number"
 										value={formData.stock}
 										onChange={(e) => setFormData({ ...formData, stock: e.target.value })}
-										className="w-full rounded-lg border-2 border-[--color-border-light] bg-white px-4 py-3 text-[--color-darktext] transition-all duration-200 focus:border-[--color-primary] focus:outline-none focus:ring-2 focus:ring-[--color-ring]"
+										className="w-full rounded-lg border-2 border-(--color-border-light) bg-white px-4 py-3 text-(--color-darktext) transition-all duration-200 focus:border-(--color-primary) focus:outline-none focus:ring-2 focus:ring-(--color-ring)"
 										required
 									/>
 								</div>
@@ -512,37 +512,37 @@ function AdminProductsContent() {
 
 							<div className="grid gap-5 sm:grid-cols-2">
 								<div className="space-y-2">
-									<label className="block text-sm font-semibold text-[--color-darktext]">SKU</label>
+									<label className="block text-sm font-semibold text-(--color-darktext)">SKU</label>
 									<input
 										type="text"
 										value={formData.sku}
 										onChange={(e) => setFormData({ ...formData, sku: e.target.value })}
-										className="w-full rounded-lg border-2 border-[--color-border-light] bg-white px-4 py-3 text-[--color-darktext] transition-all duration-200 focus:border-[--color-primary] focus:outline-none focus:ring-2 focus:ring-[--color-ring]"
+										className="w-full rounded-lg border-2 border-(--color-border-light) bg-white px-4 py-3 text-(--color-darktext) transition-all duration-200 focus:border-(--color-primary) focus:outline-none focus:ring-2 focus:ring-(--color-ring)"
 									/>
 								</div>
 								<div className="space-y-2">
-									<label className="block text-sm font-semibold text-[--color-darktext]">HSN Code</label>
+									<label className="block text-sm font-semibold text-(--color-darktext)">HSN Code</label>
 									<input
 										type="text"
 										value={formData.hsn_code}
 										onChange={(e) => setFormData({ ...formData, hsn_code: e.target.value })}
-										className="w-full rounded-lg border-2 border-[--color-border-light] bg-white px-4 py-3 text-[--color-darktext] transition-all duration-200 focus:border-[--color-primary] focus:outline-none focus:ring-2 focus:ring-[--color-ring]"
+										className="w-full rounded-lg border-2 border-(--color-border-light) bg-white px-4 py-3 text-(--color-darktext) transition-all duration-200 focus:border-(--color-primary) focus:outline-none focus:ring-2 focus:ring-(--color-ring)"
 									/>
 								</div>
 							</div>
 
 							<div className="space-y-2">
-								<label className="block text-sm font-semibold text-[--color-darktext]">Description</label>
+								<label className="block text-sm font-semibold text-(--color-darktext)">Description</label>
 								<textarea
 									value={formData.description}
 									onChange={(e) => setFormData({ ...formData, description: e.target.value })}
 									rows={3}
-									className="w-full rounded-lg border-2 border-[--color-border-light] bg-white px-4 py-3 text-[--color-darktext] transition-all duration-200 focus:border-[--color-primary] focus:outline-none focus:ring-2 focus:ring-[--color-ring] resize-none"
+									className="w-full rounded-lg border-2 border-(--color-border-light) bg-white px-4 py-3 text-(--color-darktext) transition-all duration-200 focus:border-(--color-primary) focus:outline-none focus:ring-2 focus:ring-(--color-ring) resize-none"
 								/>
 							</div>
 
 							<div className="space-y-2">
-								<label className="block text-sm font-semibold text-[--color-darktext]">
+								<label className="block text-sm font-semibold text-(--color-darktext)">
 									Product Images
 								</label>
 								<div className="space-y-3">
@@ -557,7 +557,7 @@ function AdminProductsContent() {
 												disabled={uploading}
 												className="hidden"
 											/>
-											<div className="flex items-center justify-center gap-2 rounded-lg border-2 border-dashed border-[--color-border-light] bg-[--surface-2] px-4 py-3 text-sm text-[--color-muted] transition-colors hover:border-[--color-primary] hover:bg-[--surface]">
+											<div className="flex items-center justify-center gap-2 rounded-lg border-2 border-dashed border-(--color-border-light) bg-(--surface-2) px-4 py-3 text-sm text-(--color-muted) transition-colors hover:border-(--color-primary) hover:bg-(--surface)">
 												<svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
 													<path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
 												</svg>
@@ -575,7 +575,7 @@ function AdminProductsContent() {
 													<img
 														src={url}
 														alt={`Upload ${index + 1}`}
-														className="h-24 w-full rounded-lg border-2 border-[--color-border-light] object-cover"
+														className="h-24 w-full rounded-lg border-2 border-(--color-border-light) object-cover"
 													/>
 													<button
 														type="button"
@@ -594,7 +594,7 @@ function AdminProductsContent() {
 
 									{/* Manual URL Input (Optional) */}
 									<div className="space-y-2">
-										<label className="block text-xs text-[--color-muted]">
+										<label className="block text-xs text-(--color-muted)">
 											Or enter image URLs manually (comma-separated)
 										</label>
 										<input
@@ -602,24 +602,24 @@ function AdminProductsContent() {
 											value={formData.images}
 											onChange={(e) => setFormData({ ...formData, images: e.target.value })}
 											placeholder="/image1.png, /image2.png"
-											className="w-full rounded-lg border-2 border-[--color-border-light] bg-white px-4 py-2 text-sm text-[--color-darktext] transition-all duration-200 focus:border-[--color-primary] focus:outline-none focus:ring-2 focus:ring-[--color-ring]"
+											className="w-full rounded-lg border-2 border-(--color-border-light) bg-white px-4 py-2 text-sm text-(--color-darktext) transition-all duration-200 focus:border-(--color-primary) focus:outline-none focus:ring-2 focus:ring-(--color-ring)"
 										/>
 									</div>
 								</div>
 							</div>
 
 							<div className="space-y-2">
-								<p className="block text-sm font-semibold text-[--color-darktext]">Categories</p>
+								<p className="block text-sm font-semibold text-(--color-darktext)">Categories</p>
 								<CategoryPicker value={formData.categories} onChange={(categories) => setFormData({ ...formData, categories })} />
 							</div>
 
 							<div className="space-y-2">
-								<label className="block text-sm font-semibold text-[--color-darktext]">Min Order Quantity</label>
+								<label className="block text-sm font-semibold text-(--color-darktext)">Min Order Quantity</label>
 								<input
 									type="number"
 									value={formData.min_order_qty}
 									onChange={(e) => setFormData({ ...formData, min_order_qty: e.target.value })}
-									className="w-full rounded-lg border-2 border-[--color-border-light] bg-white px-4 py-3 text-[--color-darktext] transition-all duration-200 focus:border-[--color-primary] focus:outline-none focus:ring-2 focus:ring-[--color-ring]"
+									className="w-full rounded-lg border-2 border-(--color-border-light) bg-white px-4 py-3 text-(--color-darktext) transition-all duration-200 focus:border-(--color-primary) focus:outline-none focus:ring-2 focus:ring-(--color-ring)"
 								/>
 							</div>
 
@@ -649,7 +649,7 @@ export default function AdminProductsPage() {
 		<Suspense fallback={
 			<div className="max-w-wrap container-px py-12">
 				<div className="card p-12 text-center">
-					<p className="text-[--color-muted]">Loading products...</p>
+					<p className="text-(--color-muted)">Loading products...</p>
 				</div>
 			</div>
 		}>

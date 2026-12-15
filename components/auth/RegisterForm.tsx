@@ -63,67 +63,67 @@ export default function RegisterForm({ onSuccess }: RegisterFormProps) {
 		<form className="space-y-5" onSubmit={handleSubmit}>
 			<div className="grid gap-5 sm:grid-cols-2">
 				<div className="space-y-2">
-					<label className="block text-sm font-semibold text-[--color-darktext]">
+					<label className="block text-sm font-semibold text-(--color-darktext)">
 						Shop Name
 					</label>
 					<input
 						name="name"
 						placeholder="Enter shop name"
-						className="w-full rounded-lg border-2 border-[--color-border-light] bg-white px-4 py-3 text-[--color-darktext] transition-all duration-200 focus:border-[--color-primary] focus:outline-none focus:ring-2 focus:ring-[--color-ring]"
+						className="w-full rounded-lg border-2 border-(--color-border-light) bg-white px-4 py-3 text-(--color-darktext) transition-all duration-200 focus:border-(--color-primary) focus:outline-none focus:ring-2 focus:ring-(--color-ring)"
 						required
 					/>
 				</div>
 				<div className="space-y-2">
-					<label className="block text-sm font-semibold text-[--color-darktext]">
+					<label className="block text-sm font-semibold text-(--color-darktext)">
 						Phone Number
 					</label>
 					<input
 						name="phone"
 						type="tel"
 						placeholder="Enter phone number"
-						className="w-full rounded-lg border-2 border-[--color-border-light] bg-white px-4 py-3 text-[--color-darktext] transition-all duration-200 focus:border-[--color-primary] focus:outline-none focus:ring-2 focus:ring-[--color-ring]"
+						className="w-full rounded-lg border-2 border-(--color-border-light) bg-white px-4 py-3 text-(--color-darktext) transition-all duration-200 focus:border-(--color-primary) focus:outline-none focus:ring-2 focus:ring-(--color-ring)"
 						required
 					/>
 				</div>
 			</div>
 			<div className="space-y-2">
-				<label className="block text-sm font-semibold text-[--color-darktext]">
+				<label className="block text-sm font-semibold text-(--color-darktext)">
 					Address <span className="text-red-500">*</span>
 				</label>
 				<textarea
 					name="address"
 					rows={3}
 					placeholder="Enter shop address"
-					className="w-full rounded-lg border-2 border-[--color-border-light] bg-white px-4 py-3 text-[--color-darktext] transition-all duration-200 focus:border-[--color-primary] focus:outline-none focus:ring-2 focus:ring-[--color-ring] resize-none"
+					className="w-full rounded-lg border-2 border-(--color-border-light) bg-white px-4 py-3 text-(--color-darktext) transition-all duration-200 focus:border-(--color-primary) focus:outline-none focus:ring-2 focus:ring-(--color-ring) resize-none"
 					required
 				/>
 			</div>
 			<div className="grid gap-5 sm:grid-cols-2">
 				<div className="space-y-2">
-					<label className="block text-sm font-semibold text-[--color-darktext]">
+					<label className="block text-sm font-semibold text-(--color-darktext)">
 						Email Address <span className="text-red-500">*</span>
 					</label>
 					<input
 						name="email"
 						type="email"
 						placeholder="Enter your email"
-						className="w-full rounded-lg border-2 border-[--color-border-light] bg-white px-4 py-3 text-[--color-darktext] transition-all duration-200 focus:border-[--color-primary] focus:outline-none focus:ring-2 focus:ring-[--color-ring]"
+						className="w-full rounded-lg border-2 border-(--color-border-light) bg-white px-4 py-3 text-(--color-darktext) transition-all duration-200 focus:border-(--color-primary) focus:outline-none focus:ring-2 focus:ring-(--color-ring)"
 						required
 					/>
 				</div>
 				<div className="space-y-2">
-					<label className="block text-sm font-semibold text-[--color-darktext]">
-						GST Number <span className="font-normal text-[--color-muted]">(optional)</span>
+					<label className="block text-sm font-semibold text-(--color-darktext)">
+						GST Number <span className="font-normal text-(--color-muted)">(optional)</span>
 					</label>
 					<input
 						name="gst_number"
 						placeholder="Enter GST number"
-						className="w-full rounded-lg border-2 border-[--color-border-light] bg-white px-4 py-3 text-[--color-darktext] transition-all duration-200 focus:border-[--color-primary] focus:outline-none focus:ring-2 focus:ring-[--color-ring]"
+						className="w-full rounded-lg border-2 border-(--color-border-light) bg-white px-4 py-3 text-(--color-darktext) transition-all duration-200 focus:border-(--color-primary) focus:outline-none focus:ring-2 focus:ring-(--color-ring)"
 					/>
 				</div>
 			</div>
 			<div className="space-y-2">
-				<label className="block text-sm font-semibold text-[--color-darktext]">
+				<label className="block text-sm font-semibold text-(--color-darktext)">
 					Password <span className="text-red-500">*</span>
 				</label>
 				<PasswordInput name="password" placeholder="Create a password" minLength={6} />
@@ -134,7 +134,7 @@ export default function RegisterForm({ onSuccess }: RegisterFormProps) {
 			>
 				Register Shop
 			</button>
-			<p className="text-center text-xs text-[--color-muted]">
+			<p className="text-center text-xs text-(--color-muted)">
 				By registering, you agree to verify your email address.
 			</p>
 		</form>

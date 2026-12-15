@@ -105,26 +105,26 @@ function AdminInventoryContent() {
 			{/* Stats Cards */}
 			<div className="mb-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
 				<div className="card p-6">
-					<div className="text-sm text-[--color-muted]">Total Products</div>
-					<div className="mt-2 text-3xl font-bold text-[--color-darktext]">{stats.totalProducts}</div>
+					<div className="text-sm text-(--color-muted)">Total Products</div>
+					<div className="mt-2 text-3xl font-bold text-(--color-darktext)">{stats.totalProducts}</div>
 				</div>
 				<div className="card p-6">
-					<div className="text-sm text-[--color-muted]">Low Stock (≤10)</div>
+					<div className="text-sm text-(--color-muted)">Low Stock (≤10)</div>
 					<div className="mt-2 text-3xl font-bold text-yellow-600">{stats.lowStock}</div>
 				</div>
 				<div className="card p-6">
-					<div className="text-sm text-[--color-muted]">Out of Stock</div>
+					<div className="text-sm text-(--color-muted)">Out of Stock</div>
 					<div className="mt-2 text-3xl font-bold text-red-600">{stats.outOfStock}</div>
 				</div>
 				<div className="card p-6">
-					<div className="text-sm text-[--color-muted]">Total Inventory Value</div>
-					<div className="mt-2 text-3xl font-bold text-[--color-primary]">₹{stats.totalValue.toFixed(2)}</div>
+					<div className="text-sm text-(--color-muted)">Total Inventory Value</div>
+					<div className="mt-2 text-3xl font-bold text-(--color-primary)">₹{stats.totalValue.toFixed(2)}</div>
 				</div>
 			</div>
 
 			{loading ? (
 				<div className="flex items-center justify-center py-12">
-					<p className="text-[--color-muted]">Loading inventory...</p>
+					<p className="text-(--color-muted)">Loading inventory...</p>
 				</div>
 			) : (
 				<>
@@ -140,8 +140,8 @@ function AdminInventoryContent() {
 				<div className="card overflow-hidden p-0">
 					<div className="overflow-x-auto">
 						<table className="w-full table-auto" role="table" aria-label="Inventory list">
-							<thead className="bg-[--surface-2]">
-								<tr className="text-left text-sm font-semibold text-[--color-darktext]">
+							<thead className="bg-(--surface-2)">
+								<tr className="text-left text-sm font-semibold text-(--color-darktext)">
 									<th scope="col" className="px-6 py-4">Product</th>
 									<th scope="col" className="px-6 py-4">Brand</th>
 									<th scope="col" className="px-6 py-4">Wholesale Price</th>
@@ -155,12 +155,12 @@ function AdminInventoryContent() {
 									const stockValue = p.stock * p.wholesale_price;
 									const stockStatus = p.stock === 0 ? "out" : p.stock <= 10 ? "low" : "ok";
 									return (
-										<tr key={p.id} className="border-b border-[--color-border-light] transition-colors hover:bg-[--surface-2]/50">
-											<td className="px-6 py-4 font-medium text-[--color-darktext]">{p.name}</td>
-											<td className="px-6 py-4 text-[--color-muted]">{p.brand}</td>
+										<tr key={p.id} className="border-b border-(--color-border-light) transition-colors hover:bg-(--surface-2)/50">
+											<td className="px-6 py-4 font-medium text-(--color-darktext)">{p.name}</td>
+											<td className="px-6 py-4 text-(--color-muted)">{p.brand}</td>
 											<td className="px-6 py-4">₹{p.wholesale_price.toFixed(2)}</td>
 											<td className="px-6 py-4 font-semibold">{p.stock}</td>
-											<td className="px-6 py-4 text-[--color-primary]">₹{stockValue.toFixed(2)}</td>
+											<td className="px-6 py-4 text-(--color-primary)">₹{stockValue.toFixed(2)}</td>
 											<td className="px-6 py-4">
 												<span className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${
 													stockStatus === "out" ? "bg-red-100 text-red-800" :
@@ -201,7 +201,7 @@ export default function AdminInventoryPage() {
 		<Suspense fallback={
 			<div className="max-w-wrap container-px py-12">
 				<div className="card p-12 text-center">
-					<p className="text-[--color-muted]">Loading inventory...</p>
+					<p className="text-(--color-muted)">Loading inventory...</p>
 				</div>
 			</div>
 		}>

@@ -27,10 +27,10 @@ export default function Testimonials({ items = defaultItems }: { items?: Testimo
 				transition={{ duration: 0.6 }}
 				className="text-center mb-8"
 			>
-				<h2 className="heading-underline text-3xl md:text-4xl font-bold text-[--color-darktext] inline-block">
+				<h2 className="heading-underline text-3xl md:text-4xl font-bold text-(--color-darktext) inline-block">
 					What Our Partners Say
 				</h2>
-				<p className="mt-4 text-lg text-[--color-muted] max-w-2xl mx-auto">
+				<p className="mt-4 text-lg text-(--color-muted) max-w-2xl mx-auto">
 					Trusted by medical shops across Katihar for authentic products and reliable service
 				</p>
 			</motion.div>
@@ -51,13 +51,13 @@ export default function Testimonials({ items = defaultItems }: { items?: Testimo
 								</svg>
 							))}
 						</div>
-						<p className="text-xl text-[--color-darktext] leading-relaxed">&quot;{items[idx].quote}&quot;</p>
-						<div className="mt-6 pt-6 border-t border-[--border-light]">
-							<p className="text-lg font-bold text-[--color-darktext]">{items[idx].author}</p>
+						<p className="text-xl text-(--color-darktext) leading-relaxed">&quot;{items[idx].quote}&quot;</p>
+						<div className="mt-6 pt-6 border-t border-(--border-light)">
+							<p className="text-lg font-bold text-(--color-darktext)">{items[idx].author}</p>
 							{items[idx].role ? (
-								<p className="text-sm text-[--color-muted] mt-1">{items[idx].role}</p>
+								<p className="text-sm text-(--color-muted) mt-1">{items[idx].role}</p>
 							) : (
-								<p className="text-sm text-[--color-muted] mt-1">Medical Shop Partner</p>
+								<p className="text-sm text-(--color-muted) mt-1">Medical Shop Partner</p>
 							)}
 						</div>
 				</motion.div>
@@ -70,8 +70,8 @@ export default function Testimonials({ items = defaultItems }: { items?: Testimo
 							onClick={() => setIdx(i)}
 							className={`h-2 rounded-full transition-all ${
 								i === idx
-									? "w-8 bg-linear-to-r from-[--color-primary] to-[--color-secondary]"
-									: "w-2 bg-[--border-light] hover:bg-[--color-primary]/50"
+									? "w-8 bg-linear-to-r from-(--color-primary) to-(--color-secondary)"
+									: "w-2 bg-(--border-light) hover:bg-(--color-primary)/50"
 							}`}
 							aria-label={`Go to testimonial ${i + 1}`}
 						/>

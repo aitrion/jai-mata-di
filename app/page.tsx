@@ -16,7 +16,7 @@ export default function Home() {
 			{/* Featured banner */}
 			<section className="max-w-wrap container-px mt-8 sm:mt-12 md:mt-16">
 				<motion.div
-					className="relative overflow-hidden rounded-2xl sm:rounded-3xl border border-[--border-light] sm:border-2 shadow-xl-enhanced"
+					className="relative overflow-hidden rounded-2xl sm:rounded-3xl border border-(--border-light) sm:border-2 shadow-xl-enhanced"
 					initial={{ opacity: 0, y: 30, scale: 0.95 }}
 					animate={{ opacity: 1, y: 0, scale: 1 }}
 					whileInView={{ opacity: 1, y: 0, scale: 1 }}
@@ -24,7 +24,7 @@ export default function Home() {
 					transition={{ duration: 0.6 }}
 					whileHover={{ scale: 1.01 }}
 				>
-					<div className="absolute inset-0 z-10 bg-linear-to-r from-[--color-primary]/40 via-[--color-secondary]/30 to-transparent" aria-hidden="true" />
+					<div className="absolute inset-0 z-10 bg-linear-to-r from-(--color-primary)/40 via-(--color-secondary)/30 to-transparent" aria-hidden="true" />
 					<Image src="/a.png" alt="Medicines banner" width={1600} height={500} className="h-48 sm:h-64 md:h-72 w-full object-cover transition-transform duration-700 hover:scale-110" priority />
 					<div className="absolute inset-0 z-20 flex items-center justify-center p-4 sm:p-6 md:p-8">
 						<div className="text-center text-white drop-shadow-2xl max-w-2xl">
@@ -81,12 +81,12 @@ export default function Home() {
 					viewport={{ once: true, amount: 0.1 }}
 					transition={{ duration: 0.5 }}
 				>
-					<h2 className="heading-underline text-2xl sm:text-3xl md:text-4xl font-bold text-[--color-darktext] mb-6 sm:mb-8 md:mb-10 text-center lg:text-left">Shop by Category</h2>
+					<h2 className="heading-underline text-2xl sm:text-3xl md:text-4xl font-bold text-(--color-darktext) mb-6 sm:mb-8 md:mb-10 text-center lg:text-left">Shop by Category</h2>
 					<div className="grid gap-4 sm:gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
 						{MAIN_CATEGORIES.map((c, idx) => ({ ...c, color: CATEGORY_COLORS[idx % CATEGORY_COLORS.length] })).map((cat, idx) => (
 							<Link key={cat.name} href={`/shop?category=${encodeURIComponent(cat.name)}`}>
 								<motion.div
-									className="card p-6 sm:p-7 cursor-pointer group h-full flex flex-col hover:border-[--color-primary] transition-all"
+									className="card p-6 sm:p-7 cursor-pointer group h-full flex flex-col hover:border-(--color-primary) transition-all"
 									whileHover={{ y: -8, scale: 1.03 }}
 									initial={{ opacity: 0, y: 20 }}
 									animate={{ opacity: 1, y: 0 }}
@@ -97,7 +97,7 @@ export default function Home() {
 									<div className={`h-16 w-16 sm:h-20 sm:w-20 rounded-2xl bg-linear-to-br ${cat.color} flex items-center justify-center text-3xl sm:text-4xl mb-4 shadow-lg group-hover:scale-110 group-hover:rotate-3 transition-all duration-300 shrink-0`}>
 										{cat.icon}
 									</div>
-									<h3 className="text-lg sm:text-xl font-bold text-[--color-darktext] group-hover:text-[--color-primary] transition-colors leading-tight mb-2">
+									<h3 className="text-lg sm:text-xl font-bold text-(--color-darktext) group-hover:text-(--color-primary) transition-colors leading-tight mb-2">
 										{cat.name}
 									</h3>
 									<p className="text-sm text-slate-500 leading-snug">{cat.blurb}</p>
@@ -119,7 +119,7 @@ export default function Home() {
 					].map((feature, idx) => (
 						<motion.div
 							key={feature.title}
-							className="card p-6 sm:p-7 group hover:border-[--color-primary] transition-all"
+							className="card p-6 sm:p-7 group hover:border-(--color-primary) transition-all"
 							whileHover={{ y: -6, scale: 1.02 }}
 							initial={{ opacity: 0, y: 20 }}
 							animate={{ opacity: 1, y: 0 }}
@@ -127,13 +127,13 @@ export default function Home() {
 							viewport={{ once: true, amount: 0.1 }}
 							transition={{ duration: 0.4, delay: idx * 0.1 }}
 						>
-							<div className="h-14 w-14 sm:h-16 sm:w-16 rounded-xl bg-linear-to-br from-[--color-primary] to-[--color-secondary] flex items-center justify-center text-2xl sm:text-3xl mb-4 shadow-md group-hover:scale-110 group-hover:rotate-3 transition-all duration-300">
+							<div className="h-14 w-14 sm:h-16 sm:w-16 rounded-xl bg-linear-to-br from-(--color-primary) to-(--color-secondary) flex items-center justify-center text-2xl sm:text-3xl mb-4 shadow-md group-hover:scale-110 group-hover:rotate-3 transition-all duration-300">
 								{feature.icon}
 							</div>
-							<h3 className="text-lg sm:text-xl font-bold text-[--color-darktext] group-hover:text-[--color-primary] transition-colors mb-2">
+							<h3 className="text-lg sm:text-xl font-bold text-(--color-darktext) group-hover:text-(--color-primary) transition-colors mb-2">
 								{feature.title}
 							</h3>
-							<p className="text-sm sm:text-base text-[--color-muted] leading-relaxed">{feature.desc}</p>
+							<p className="text-sm sm:text-base text-(--color-muted) leading-relaxed">{feature.desc}</p>
 						</motion.div>
 					))}
 				</div>
@@ -146,7 +146,7 @@ export default function Home() {
 					whileInView={{ opacity: 1, y: 0 }}
 					viewport={{ once: true, amount: 0.1 }}
 					transition={{ duration: 0.6 }}
-					className="card p-8 sm:p-10 md:p-12 bg-linear-to-br from-white to-[--surface-2] border-2 border-[--color-primary]/20 shadow-xl-enhanced"
+					className="card p-8 sm:p-10 md:p-12 bg-linear-to-br from-white to-(--surface-2) border-2 border-(--color-primary)/20 shadow-xl-enhanced"
 				>
 					<div className="grid gap-8 sm:gap-10 sm:grid-cols-3">
 						{[
@@ -181,7 +181,7 @@ export default function Home() {
 					transition={{ duration: 0.6 }}
 					className="text-center mb-10 sm:mb-12 md:mb-16"
 				>
-					<h2 className="heading-underline text-3xl sm:text-4xl md:text-5xl font-bold text-[--color-darktext] inline-block">
+					<h2 className="heading-underline text-3xl sm:text-4xl md:text-5xl font-bold text-(--color-darktext) inline-block">
 						Why Choose Us
 					</h2>
 					<p className="mt-4 sm:mt-6 text-base sm:text-lg md:text-xl text-black max-w-2xl mx-auto leading-relaxed">
@@ -197,7 +197,7 @@ export default function Home() {
 					].map((item, idx) => (
 						<motion.div
 							key={item.title}
-							className="card p-6 sm:p-7 group text-center hover:border-[--color-primary] transition-all"
+							className="card p-6 sm:p-7 group text-center hover:border-(--color-primary) transition-all"
 							whileHover={{ y: -10, scale: 1.03 }}
 							initial={{ opacity: 0, y: 30 }}
 							animate={{ opacity: 1, y: 0 }}
@@ -208,10 +208,10 @@ export default function Home() {
 							<div className={`h-20 w-20 sm:h-24 sm:w-24 mx-auto rounded-2xl bg-linear-to-br ${item.color} flex items-center justify-center text-4xl sm:text-5xl mb-4 sm:mb-5 shadow-lg group-hover:scale-110 group-hover:rotate-6 transition-all duration-300`}>
 								{item.icon}
 							</div>
-							<h3 className="text-lg sm:text-xl font-bold text-[--color-darktext] mb-2 sm:mb-3 group-hover:text-[--color-primary] transition-colors">
+							<h3 className="text-lg sm:text-xl font-bold text-(--color-darktext) mb-2 sm:mb-3 group-hover:text-(--color-primary) transition-colors">
 								{item.title}
 							</h3>
-							<p className="text-sm sm:text-base text-[--color-muted] leading-relaxed">{item.desc}</p>
+							<p className="text-sm sm:text-base text-(--color-muted) leading-relaxed">{item.desc}</p>
 						</motion.div>
 					))}
 				</div>
@@ -279,7 +279,7 @@ export default function Home() {
 				<Testimonials />
 			</section>
 			{/* Services Section */}
-			<section className="bg-linear-to-br from-[--surface-2] to-white mt-16 sm:mt-20 md:mt-24 py-12 sm:py-16 md:py-20">
+			<section className="bg-linear-to-br from-(--surface-2) to-white mt-16 sm:mt-20 md:mt-24 py-12 sm:py-16 md:py-20">
 				<div className="max-w-wrap container-px">
 					<motion.div
 						initial={{ opacity: 0, y: 20 }}
@@ -289,7 +289,7 @@ export default function Home() {
 						transition={{ duration: 0.6 }}
 						className="text-center mb-10 sm:mb-12 md:mb-16"
 					>
-						<h2 className="heading-underline text-3xl sm:text-4xl md:text-5xl font-bold text-[--color-darktext] inline-block">
+						<h2 className="heading-underline text-3xl sm:text-4xl md:text-5xl font-bold text-(--color-darktext) inline-block">
 							Our Services
 						</h2>
 						<p className="mt-4 sm:mt-6 text-base sm:text-lg md:text-xl text-black max-w-2xl mx-auto leading-relaxed">
@@ -307,7 +307,7 @@ export default function Home() {
 						].map((service, idx) => (
 							<motion.div
 								key={service.title}
-								className="card p-6 sm:p-7 group hover:border-[--color-primary] transition-all"
+								className="card p-6 sm:p-7 group hover:border-(--color-primary) transition-all"
 								whileHover={{ y: -8, scale: 1.02 }}
 								initial={{ opacity: 0, y: 30 }}
 								animate={{ opacity: 1, y: 0 }}
@@ -318,10 +318,10 @@ export default function Home() {
 								<div className={`h-16 w-16 sm:h-20 sm:w-20 rounded-xl bg-linear-to-br ${service.gradient} flex items-center justify-center text-3xl sm:text-4xl mb-4 sm:mb-5 shadow-lg group-hover:scale-110 group-hover:rotate-6 transition-all duration-300`}>
 									{service.icon}
 								</div>
-								<h3 className="text-xl sm:text-2xl font-bold text-[--color-darktext] mb-2 sm:mb-3 group-hover:text-[--color-primary] transition-colors">
+								<h3 className="text-xl sm:text-2xl font-bold text-(--color-darktext) mb-2 sm:mb-3 group-hover:text-(--color-primary) transition-colors">
 									{service.title}
 								</h3>
-								<p className="text-sm sm:text-base text-[--color-muted] leading-relaxed">{service.desc}</p>
+								<p className="text-sm sm:text-base text-(--color-muted) leading-relaxed">{service.desc}</p>
 							</motion.div>
 						))}
 					</div>
@@ -332,7 +332,7 @@ export default function Home() {
 			<section className="max-w-wrap container-px mt-16 sm:mt-20 md:mt-24">
 				<div className="grid gap-6 sm:gap-8 lg:grid-cols-2">
 				<motion.div
-					className="card p-6 sm:p-8 md:p-10 hover:border-[--color-primary] transition-all"
+					className="card p-6 sm:p-8 md:p-10 hover:border-(--color-primary) transition-all"
 					initial={{ opacity: 0, x: -30 }}
 					animate={{ opacity: 1, x: 0 }}
 					whileInView={{ opacity: 1, x: 0 }}
@@ -340,15 +340,15 @@ export default function Home() {
 					transition={{ duration: 0.6 }}
 				>
 					<div className="flex items-center gap-3 sm:gap-4 mb-4 sm:mb-6">
-						<div className="h-12 w-12 sm:h-14 sm:w-14 rounded-xl bg-linear-to-br from-[--color-primary] to-[--color-secondary] flex items-center justify-center text-2xl sm:text-3xl shadow-lg">
+						<div className="h-12 w-12 sm:h-14 sm:w-14 rounded-xl bg-linear-to-br from-(--color-primary) to-(--color-secondary) flex items-center justify-center text-2xl sm:text-3xl shadow-lg">
 							📞
 						</div>
-						<h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-[--color-darktext]">Get in touch</h2>
+						<h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-(--color-darktext)">Get in touch</h2>
 					</div>
-					<p className="mt-4 sm:mt-6 text-base sm:text-lg text-[--color-muted] leading-relaxed">
+					<p className="mt-4 sm:mt-6 text-base sm:text-lg text-(--color-muted) leading-relaxed">
 						Jai Mata Di Enterprises — Katihar, Bihar (854104). Call{" "}
 						<a
-							className="font-semibold text-[--color-primary] hover:text-[--color-secondary] transition-colors underline underline-offset-2"
+							className="font-semibold text-(--color-primary) hover:text-(--color-secondary) transition-colors underline underline-offset-2"
 							href="tel:+918789853926"
 						>
 							+91 87898 53926
@@ -362,21 +362,21 @@ export default function Home() {
 							WhatsApp
 						</a>
 					</div>
-					<div className="mt-6 sm:mt-8 pt-6 sm:pt-8 border-t border-[--border-light]">
+					<div className="mt-6 sm:mt-8 pt-6 sm:pt-8 border-t border-(--border-light)">
 						<div className="grid grid-cols-2 gap-4 sm:gap-6 text-sm sm:text-base">
 							<div>
-								<div className="text-[--color-muted] font-medium mb-1 sm:mb-2">Business Hours</div>
-								<div className="font-semibold text-[--color-darktext]">Mon - Sat: 9AM - 7PM</div>
+								<div className="text-(--color-muted) font-medium mb-1 sm:mb-2">Business Hours</div>
+								<div className="font-semibold text-(--color-darktext)">Mon - Sat: 9AM - 7PM</div>
 							</div>
 							<div>
-								<div className="text-[--color-muted] font-medium mb-1 sm:mb-2">Response Time</div>
-								<div className="font-semibold text-[--color-darktext]">Within 2 hours</div>
+								<div className="text-(--color-muted) font-medium mb-1 sm:mb-2">Response Time</div>
+								<div className="font-semibold text-(--color-darktext)">Within 2 hours</div>
 							</div>
 						</div>
 					</div>
 				</motion.div>
 				<motion.div
-					className="card overflow-hidden hover:border-[--color-primary] transition-all"
+					className="card overflow-hidden hover:border-(--color-primary) transition-all"
 					initial={{ opacity: 0, x: 30 }}
 					animate={{ opacity: 1, x: 0 }}
 					whileInView={{ opacity: 1, x: 0 }}
