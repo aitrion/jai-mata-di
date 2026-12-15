@@ -45,6 +45,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 			entries={ledger.entries}
 			bills={ledger.bills}
 			orders={orders}
+			olderOrders={Math.max(0, orderPage.totalCount - orderPage.items.length)}
 			initialTab={initialTab}
 			focusPassword={tab === "password"}
 		/>

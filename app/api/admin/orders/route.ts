@@ -14,12 +14,14 @@ export async function GET(req: NextRequest) {
 		const pageSize = Number(searchParams.get("pageSize") || "20");
 		const status = searchParams.get("status") as Order["status"] | null;
 		const shopId = searchParams.get("shopId") || undefined;
+		const search = searchParams.get("search")?.trim().slice(0, 100) || undefined;
 
 		const data = await listOrders({
 			page: Number.isFinite(page) ? page : 1,
 			pageSize: [10, 20, 50, 100].includes(pageSize) ? pageSize : 20,
 			status: status || undefined,
 			shopId,
+			search,
 		});
 
 		// Which orders already have a bill (so the page shows "Bill …" instead of "Make bill").

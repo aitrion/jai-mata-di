@@ -1,6 +1,7 @@
 import { ObjectId, type Document } from "mongodb";
 import { getDb } from "./mongodb";
 import { Order, OrderItem, PaginatedResponse } from "../types";
+import { anyTermPattern, escapeRegex } from "../utils/regex";
 
 interface OrderDocument extends Omit<Order, "id"> {
 	_id?: ObjectId;
@@ -19,6 +20,8 @@ export type OrderQuery = {
 	pageSize?: number;
 	status?: Order["status"];
 	shopId?: string;
+	/** Order number (e.g. "CCE681" or "#cce681") or the shop's name, owner or phone. */
+	search?: string;
 };
 
 export async function listOrders(query?: OrderQuery): Promise<PaginatedResponse<Order>> {
@@ -30,6 +33,7 @@ export async function listOrders(query?: OrderQuery): Promise<PaginatedResponse<
 		pageSize = 20,
 		status,
 		shopId,
+		search,
 	} = query || {};
 
 	// Build filter
@@ -39,6 +43,23 @@ export async function listOrders(query?: OrderQuery): Promise<PaginatedResponse<
 	}
 	if (shopId) {
 		filter.shopId = shopId;
+	}
+	const term = search?.trim().replace(/^#/, "");
+	if (term) {
+		const pattern = anyTermPattern(term);
+		const shops = await db
+			.collection("shops")
+			.find(
+				{ $or: [{ name: { $regex: pattern, $options: "i" } }, { owner_name: { $regex: pattern, $options: "i" } }, { phone: { $regex: pattern, $options: "i" } }] },
+				{ projection: { _id: 1 } },
+			)
+			.toArray();
+		const or: Document[] = [{ shopId: { $in: shops.map((s) => s._id.toString()) } }];
+		// The order number shown everywhere is the end of the order's id, e.g. #CCE681 (a full id works too).
+		if (/^[0-9a-f]{3,24}$/i.test(term)) {
+			or.push({ $expr: { $regexMatch: { input: { $toString: "$_id" }, regex: `${escapeRegex(term.toLowerCase())}$` } } });
+		}
+		filter.$or = or;
 	}
 
 	// Get total count

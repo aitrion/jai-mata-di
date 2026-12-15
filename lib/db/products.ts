@@ -2,6 +2,7 @@ import { ObjectId, type Document, type Sort } from "mongodb";
 import { getDb } from "./mongodb";
 import { anyTermPattern, escapeRegex } from "../utils/regex";
 import { Product, PaginatedResponse } from "../types";
+import { LOW_STOCK_LIMIT, type StockFilter } from "../stock";
 
 export type ProductQuery = {
 	page?: number;
@@ -10,6 +11,8 @@ export type ProductQuery = {
 	category?: string;
 	manufacturer?: string;
 	min_order_qty?: number;
+	/** Only low-stock or out-of-stock products (Inventory). */
+	stock?: StockFilter;
 	sort?: "relevance" | "price_asc" | "price_desc" | "newest";
 };
 
@@ -36,6 +39,7 @@ export async function listProducts(query: ProductQuery): Promise<PaginatedRespon
 		category,
 		manufacturer,
 		min_order_qty,
+		stock,
 		sort = "relevance",
 	} = query;
 
@@ -62,6 +66,13 @@ export async function listProducts(query: ProductQuery): Promise<PaginatedRespon
 
 	if (typeof min_order_qty === "number") {
 		filter.min_order_qty = { $gte: min_order_qty };
+	}
+
+	if (stock === "out") {
+		// { stock: null } also matches products with no stock field.
+		filter.$and = [...(filter.$and ?? []), { $or: [{ stock: { $lte: 0 } }, { stock: null }] }];
+	} else if (stock === "low") {
+		filter.stock = { $gt: 0, $lt: LOW_STOCK_LIMIT };
 	}
 
 	// Build sort
@@ -223,4 +234,32 @@ export async function getBillingInfo(ids: string[]): Promise<Map<string, { label
 			},
 		]),
 	);
+}
+
+export type StockStats = { products: number; low: number; out: number; value: number };
+
+/**
+ * Counts for the Inventory cards, worked out in the database: total products, low stock, out of
+ * stock, and stock value at wholesale price. (Before, the page downloaded every product, photos
+ * included, to count them in the browser.)
+ */
+export async function getStockStats(): Promise<StockStats> {
+	const db = await getDb();
+	const stock = { $ifNull: ["$stock", 0] };
+	const [row] = await db
+		.collection<ProductDocument>("products")
+		.aggregate<StockStats>([
+			{
+				$group: {
+					_id: null,
+					products: { $sum: 1 },
+					low: { $sum: { $cond: [{ $and: [{ $gt: [stock, 0] }, { $lt: [stock, LOW_STOCK_LIMIT] }] }, 1, 0] } },
+					out: { $sum: { $cond: [{ $lte: [stock, 0] }, 1, 0] } },
+					value: { $sum: { $multiply: [stock, { $ifNull: ["$wholesale_price", 0] }] } },
+				},
+			},
+			{ $project: { _id: 0, products: 1, low: 1, out: 1, value: { $round: ["$value", 2] } } },
+		])
+		.toArray();
+	return row ?? { products: 0, low: 0, out: 0, value: 0 };
 }

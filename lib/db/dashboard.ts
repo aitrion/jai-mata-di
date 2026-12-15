@@ -1,9 +1,10 @@
 import { ObjectId } from "mongodb";
 import { getDb } from "./mongodb";
 import { round2 } from "../billing";
+import { LOW_STOCK_LIMIT } from "../stock";
 
-/** Products with fewer than this many units (but more than 0) count as "low stock". */
-export const LOW_STOCK_LIMIT = 20;
+/** Products with fewer than this many units (but more than 0) count as "low stock" (see lib/stock.ts). */
+export { LOW_STOCK_LIMIT };
 const TIME_ZONE = "Asia/Kolkata";
 const CHART_DAYS = 30;
 
