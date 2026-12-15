@@ -87,13 +87,13 @@ export default function SearchBar({
 					value={search}
 					onChange={(e) => setSearch(e.target.value)}
 					onKeyDown={(e) => e.key === "Enter" && handleSearch()}
-					className="flex-1 rounded-lg border-2 border-[--color-border-light] bg-white px-4 py-2 text-[--color-darktext] focus:border-[--color-primary] focus:outline-none focus:ring-2 focus:ring-[--color-ring]"
+					className="flex-1 rounded-lg border-2 border-(--color-border-light) bg-white px-4 py-2 text-(--color-darktext) focus:border-(--color-primary) focus:outline-none focus:ring-2 focus:ring-(--color-ring)"
 				/>
 				{filterOptions && (
 					<select
 						value={filter}
 						onChange={(e) => setFilter(e.target.value)}
-						className="rounded-lg border-2 border-[--color-border-light] bg-white px-4 py-2 text-[--color-darktext] focus:border-[--color-primary] focus:outline-none focus:ring-2 focus:ring-[--color-ring]"
+						className="rounded-lg border-2 border-(--color-border-light) bg-white px-4 py-2 text-(--color-darktext) focus:border-(--color-primary) focus:outline-none focus:ring-2 focus:ring-(--color-ring)"
 					>
 						<option value="">All {filterLabel}</option>
 						{filterOptions.map((option) => (

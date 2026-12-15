@@ -36,14 +36,14 @@ export default function Pagination({ page, totalPages, basePath, params = {} }: 
 					>
 						<Link
 							href={`${basePath}?${qs({ ...params, page: n })}`}
-							className={`rounded-md px-3 py-2 ${n === page ? "bg-[--color-primary] text-white" : "bg-[--surface] text-[--color-darktext] border border-[--color-border-light]"}`}
+							className={`rounded-md px-3 py-2 ${n === page ? "bg-(--color-primary) text-white" : "bg-(--surface) text-(--color-darktext) border border-(--color-border-light)"}`}
 							aria-current={n === page ? "page" : undefined}
 						>
 							{n}
 						</Link>
 					</motion.div>
 				) : (
-					<motion.span key={`${n}-${idx}`} className="px-2 text-[--color-muted]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }}>
+					<motion.span key={`${n}-${idx}`} className="px-2 text-(--color-muted)" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }}>
 						…
 					</motion.span>
 				),

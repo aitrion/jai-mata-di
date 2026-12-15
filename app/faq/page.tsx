@@ -149,10 +149,10 @@ export default function FAQPage() {
 	return (
 		<div className="relative">
 			{/* Hero banner */}
-			<section className="relative overflow-hidden hero-gradient border-b border-[--color-border-light]">
+			<section className="relative overflow-hidden hero-gradient border-b border-(--color-border-light)">
 				<div className="absolute inset-0 overflow-hidden pointer-events-none">
-					<div className="absolute -top-40 -right-40 w-80 h-80 bg-[--color-primary]/5 rounded-full blur-3xl"></div>
-					<div className="absolute -bottom-40 -left-40 w-80 h-80 bg-[--color-secondary]/5 rounded-full blur-3xl"></div>
+					<div className="absolute -top-40 -right-40 w-80 h-80 bg-(--color-primary)/5 rounded-full blur-3xl"></div>
+					<div className="absolute -bottom-40 -left-40 w-80 h-80 bg-(--color-secondary)/5 rounded-full blur-3xl"></div>
 				</div>
 
 				<div className="relative max-w-wrap container-px py-16 sm:py-24">
@@ -161,10 +161,10 @@ export default function FAQPage() {
 						animate={{ opacity: 1, y: 0 }}
 						transition={{ duration: 0.3 }}
 					>
-						<h1 className="heading-underline text-[--text-h1] font-bold tracking-wide text-[--color-darktext] inline-block">
+						<h1 className="heading-underline text-(length:--text-h1) font-bold tracking-wide text-(--color-darktext) inline-block">
 							Frequently Asked Questions
 						</h1>
-						<p className="mt-4 max-w-2xl text-lg text-[--color-muted] leading-relaxed">
+						<p className="mt-4 max-w-2xl text-lg text-(--color-muted) leading-relaxed">
 							Find answers to common questions about our products, services, orders, shipping, payments, and more.
 						</p>
 					</motion.div>
@@ -190,8 +190,8 @@ export default function FAQPage() {
 								}}
 								className={`px-4 py-2 rounded-lg font-semibold text-sm sm:text-base transition-all ${
 									selectedCategory === category.id
-										? "bg-linear-to-r from-[--color-primary] to-[--color-secondary] text-white shadow-lg"
-										: "bg-white text-[--color-darktext] border-2 border-[--border-light] hover:border-[--color-primary] hover:shadow-md"
+										? "bg-linear-to-r from-(--color-primary) to-(--color-secondary) text-white shadow-lg"
+										: "bg-white text-(--color-darktext) border-2 border-(--border-light) hover:border-(--color-primary) hover:shadow-md"
 								}`}
 							>
 								{category.label}
@@ -212,10 +212,10 @@ export default function FAQPage() {
 							<div className="card overflow-hidden">
 								<button
 									onClick={() => setOpenIndex(openIndex === index ? null : index)}
-									className="w-full px-6 py-5 sm:px-8 sm:py-6 flex items-center justify-between text-left hover:bg-[--surface-2] transition-colors"
+									className="w-full px-6 py-5 sm:px-8 sm:py-6 flex items-center justify-between text-left hover:bg-(--surface-2) transition-colors"
 									aria-expanded={openIndex === index}
 								>
-									<h3 className="text-lg sm:text-xl font-bold text-[--color-darktext] pr-4 flex-1">
+									<h3 className="text-lg sm:text-xl font-bold text-(--color-darktext) pr-4 flex-1">
 										{faq.question}
 									</h3>
 									<motion.div
@@ -224,7 +224,7 @@ export default function FAQPage() {
 										className="shrink-0"
 									>
 										<svg
-											className="w-6 h-6 text-[--color-primary]"
+											className="w-6 h-6 text-(--color-primary)"
 											fill="none"
 											stroke="currentColor"
 											viewBox="0 0 24 24"
@@ -248,7 +248,7 @@ export default function FAQPage() {
 											className="overflow-hidden"
 										>
 											<div className="px-6 sm:px-8 pb-5 sm:pb-6 pt-2">
-												<p className="text-[--color-muted] leading-relaxed">
+												<p className="text-(--color-muted) leading-relaxed">
 													{faq.answer}
 												</p>
 											</div>
@@ -267,9 +267,9 @@ export default function FAQPage() {
 					transition={{ duration: 0.6, delay: 0.3 }}
 					className="mt-12 text-center"
 				>
-					<div className="card p-8 bg-linear-to-br from-[--color-primary]/10 to-[--color-secondary]/10 border-2 border-[--color-primary]/20">
-						<h3 className="text-2xl font-bold text-[--color-darktext] mb-4">Still Have Questions?</h3>
-						<p className="text-[--color-muted] mb-6 max-w-2xl mx-auto">
+					<div className="card p-8 bg-linear-to-br from-(--color-primary)/10 to-(--color-secondary)/10 border-2 border-(--color-primary)/20">
+						<h3 className="text-2xl font-bold text-(--color-darktext) mb-4">Still Have Questions?</h3>
+						<p className="text-(--color-muted) mb-6 max-w-2xl mx-auto">
 							Can&apos;t find the answer you&apos;re looking for? Our team is here to help. Contact us and we&apos;ll respond within 2 hours.
 						</p>
 						<div className="flex flex-wrap justify-center gap-4">

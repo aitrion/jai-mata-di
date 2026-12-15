@@ -77,8 +77,8 @@ export default function AccountPage() {
 		<div className="max-w-wrap container-px py-12 min-h-[calc(100vh-200px)] flex items-center justify-center">
 			<div className="w-full max-w-2xl">
 				<div className="mb-8 text-center">
-					<h1 className="heading-underline text-[--text-h1] font-semibold tracking-wide text-[--color-darktext]">Account</h1>
-					<p className="mt-3 text-[--color-muted]">
+					<h1 className="heading-underline text-(length:--text-h1) font-semibold tracking-wide text-(--color-darktext)">Account</h1>
+					<p className="mt-3 text-(--color-muted)">
 						{signedInAs ? "Welcome back" : "Sign in to your account or register as a new partner shop"}
 					</p>
 				</div>
@@ -89,8 +89,8 @@ export default function AccountPage() {
 								<path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
 							</svg>
 						</div>
-						<p className="text-lg font-semibold text-[--color-darktext]">You&apos;re signed in</p>
-						<p className="mt-1 text-sm text-[--color-muted]">
+						<p className="text-lg font-semibold text-(--color-darktext)">You&apos;re signed in</p>
+						<p className="mt-1 text-sm text-(--color-muted)">
 							{signedInAs === "admin" ? "Go straight back to your business dashboard." : "See your bills, khata and orders, or continue shopping."}
 						</p>
 						<div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">

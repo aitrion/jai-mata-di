@@ -170,11 +170,11 @@ function AdminShopsContent() {
 
 			{loading ? (
 				<div className="flex items-center justify-center py-12">
-					<p className="text-[--color-muted]">Loading shops...</p>
+					<p className="text-(--color-muted)">Loading shops...</p>
 				</div>
 			) : shops.length === 0 ? (
 				<div className="card p-12 text-center">
-					<p className="text-[--color-muted]">No shops found. Create your first shop to get started.</p>
+					<p className="text-(--color-muted)">No shops found. Create your first shop to get started.</p>
 				</div>
 			) : (
 				<>
@@ -190,8 +190,8 @@ function AdminShopsContent() {
 				<div className="card overflow-hidden p-0">
 					<div className="overflow-x-auto">
 						<table className="w-full table-auto" role="table" aria-label="Shops list">
-							<thead className="bg-[--surface-2]">
-								<tr className="text-left text-sm font-semibold text-[--color-darktext]">
+							<thead className="bg-(--surface-2)">
+								<tr className="text-left text-sm font-semibold text-(--color-darktext)">
 									<th scope="col" className="px-6 py-4">Name</th>
 									<th scope="col" className="px-6 py-4">Owner</th>
 									<th scope="col" className="px-6 py-4">Contact</th>
@@ -203,26 +203,26 @@ function AdminShopsContent() {
 				</thead>
 				<tbody>
 								{shops.map((s) => (
-									<tr key={s.id} className="border-b border-[--color-border-light] transition-colors hover:bg-[--surface-2]/50">
-										<td className="px-6 py-4 font-medium text-[--color-darktext]">{s.name}</td>
+									<tr key={s.id} className="border-b border-(--color-border-light) transition-colors hover:bg-(--surface-2)/50">
+										<td className="px-6 py-4 font-medium text-(--color-darktext)">{s.name}</td>
 										<td className="px-6 py-4">{s.owner_name}</td>
 										<td className="px-6 py-4">
 											<div className="flex flex-col gap-1">
-												<a href={`tel:${s.phone}`} className="text-[--color-primary] hover:underline">
+												<a href={`tel:${s.phone}`} className="text-(--color-primary) hover:underline">
 													{s.phone}
 												</a>
 												{s.address && (
-													<span className="text-xs text-[--color-muted] line-clamp-1">{s.address}</span>
+													<span className="text-xs text-(--color-muted) line-clamp-1">{s.address}</span>
 												)}
 											</div>
 										</td>
 										<td className="px-6 py-4">
 											{s.email ? (
-												<a href={`mailto:${s.email}`} className="text-[--color-primary] hover:underline">
+												<a href={`mailto:${s.email}`} className="text-(--color-primary) hover:underline">
 													{s.email}
 												</a>
 											) : (
-												<span className="text-[--color-muted]">-</span>
+												<span className="text-(--color-muted)">-</span>
 											)}
 										</td>
 										<td className="px-6 py-4">{s.gst_number || "-"}</td>
@@ -245,7 +245,7 @@ function AdminShopsContent() {
 												{s.email && (
 													<a
 														href={`mailto:${s.email}`}
-														className="rounded-lg px-3 py-1.5 text-sm font-medium text-[--color-primary] transition-colors hover:bg-[--surface-2]"
+														className="rounded-lg px-3 py-1.5 text-sm font-medium text-(--color-primary) transition-colors hover:bg-(--surface-2)"
 														aria-label={`Email ${s.name}`}
 														title={`Email ${s.email}`}
 													>
@@ -256,7 +256,7 @@ function AdminShopsContent() {
 												)}
 												<a
 													href={`tel:${s.phone}`}
-													className="rounded-lg px-3 py-1.5 text-sm font-medium text-[--color-primary] transition-colors hover:bg-[--surface-2]"
+													className="rounded-lg px-3 py-1.5 text-sm font-medium text-(--color-primary) transition-colors hover:bg-(--surface-2)"
 													aria-label={`Call ${s.phone}`}
 													title={`Call ${s.phone}`}
 												>
@@ -266,14 +266,14 @@ function AdminShopsContent() {
 												</a>
 												<Link
 													href={`/admin/shops/${s.id}`}
-													className="rounded-lg px-3 py-1.5 text-sm font-semibold text-[--color-primary] transition-colors hover:bg-[--surface-2]"
+													className="rounded-lg px-3 py-1.5 text-sm font-semibold text-(--color-primary) transition-colors hover:bg-(--surface-2)"
 													title={`Bills, payments and balance of ${s.name}`}
 												>
 													Khata
 												</Link>
 												<button
 													onClick={() => openEditModal(s)}
-													className="rounded-lg px-3 py-1.5 text-sm font-medium text-[--color-primary] transition-colors hover:bg-[--surface-2]"
+													className="rounded-lg px-3 py-1.5 text-sm font-medium text-(--color-primary) transition-colors hover:bg-(--surface-2)"
 													aria-label={`Edit ${s.name}`}
 												>
 													<svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -318,12 +318,12 @@ function AdminShopsContent() {
 				<div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={() => setShowModal(false)}>
 					<div className="card max-h-[90vh] w-full max-w-2xl overflow-y-auto p-6 sm:p-8" onClick={(e) => e.stopPropagation()}>
 						<div className="mb-6 flex items-center justify-between">
-							<h2 className="text-2xl font-bold text-[--color-darktext]">
+							<h2 className="text-2xl font-bold text-(--color-darktext)">
 								{editingShop ? "Edit Shop" : "Create Shop"}
 							</h2>
 							<button
 								onClick={() => setShowModal(false)}
-								className="rounded-lg p-2 text-[--color-muted] transition-colors hover:bg-[--surface-2]"
+								className="rounded-lg p-2 text-(--color-muted) transition-colors hover:bg-(--surface-2)"
 							>
 								<svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
 									<path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -334,7 +334,7 @@ function AdminShopsContent() {
 						<form onSubmit={handleSubmit} className="space-y-5">
 							<div className="grid gap-5 sm:grid-cols-2">
 								<div className="space-y-2">
-									<label className="block text-sm font-semibold text-[--color-darktext]">
+									<label className="block text-sm font-semibold text-(--color-darktext)">
 										Shop Name <span className="text-red-500">*</span>
 									</label>
 									<input
@@ -342,12 +342,12 @@ function AdminShopsContent() {
 										value={formData.name}
 										onChange={(e) => setFormData({ ...formData, name: e.target.value })}
 										placeholder="Enter shop name"
-										className="w-full rounded-lg border-2 border-[--color-border-light] bg-white px-4 py-3 text-[--color-darktext] transition-all duration-200 focus:border-[--color-primary] focus:outline-none focus:ring-2 focus:ring-[--color-ring]"
+										className="w-full rounded-lg border-2 border-(--color-border-light) bg-white px-4 py-3 text-(--color-darktext) transition-all duration-200 focus:border-(--color-primary) focus:outline-none focus:ring-2 focus:ring-(--color-ring)"
 										required
 									/>
 								</div>
 								<div className="space-y-2">
-									<label className="block text-sm font-semibold text-[--color-darktext]">
+									<label className="block text-sm font-semibold text-(--color-darktext)">
 										Owner Name <span className="text-red-500">*</span>
 									</label>
 									<input
@@ -355,13 +355,13 @@ function AdminShopsContent() {
 										value={formData.owner_name}
 										onChange={(e) => setFormData({ ...formData, owner_name: e.target.value })}
 										placeholder="Enter owner name"
-										className="w-full rounded-lg border-2 border-[--color-border-light] bg-white px-4 py-3 text-[--color-darktext] transition-all duration-200 focus:border-[--color-primary] focus:outline-none focus:ring-2 focus:ring-[--color-ring]"
+										className="w-full rounded-lg border-2 border-(--color-border-light) bg-white px-4 py-3 text-(--color-darktext) transition-all duration-200 focus:border-(--color-primary) focus:outline-none focus:ring-2 focus:ring-(--color-ring)"
 										required
 									/>
 								</div>
 							</div>
 							<div className="space-y-2">
-								<label className="block text-sm font-semibold text-[--color-darktext]">
+								<label className="block text-sm font-semibold text-(--color-darktext)">
 									Phone Number <span className="text-red-500">*</span>
 								</label>
 								<input
@@ -369,12 +369,12 @@ function AdminShopsContent() {
 									value={formData.phone}
 									onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
 									placeholder="+91 12345 67890"
-									className="w-full rounded-lg border-2 border-[--color-border-light] bg-white px-4 py-3 text-[--color-darktext] transition-all duration-200 focus:border-[--color-primary] focus:outline-none focus:ring-2 focus:ring-[--color-ring]"
+									className="w-full rounded-lg border-2 border-(--color-border-light) bg-white px-4 py-3 text-(--color-darktext) transition-all duration-200 focus:border-(--color-primary) focus:outline-none focus:ring-2 focus:ring-(--color-ring)"
 									required
 								/>
 							</div>
 							<div className="space-y-2">
-								<label className="block text-sm font-semibold text-[--color-darktext]">
+								<label className="block text-sm font-semibold text-(--color-darktext)">
 									Address <span className="text-red-500">*</span>
 								</label>
 								<textarea
@@ -382,20 +382,20 @@ function AdminShopsContent() {
 									onChange={(e) => setFormData({ ...formData, address: e.target.value })}
 									rows={3}
 									placeholder="Enter shop address"
-									className="w-full rounded-lg border-2 border-[--color-border-light] bg-white px-4 py-3 text-[--color-darktext] transition-all duration-200 focus:border-[--color-primary] focus:outline-none focus:ring-2 focus:ring-[--color-ring] resize-none"
+									className="w-full rounded-lg border-2 border-(--color-border-light) bg-white px-4 py-3 text-(--color-darktext) transition-all duration-200 focus:border-(--color-primary) focus:outline-none focus:ring-2 focus:ring-(--color-ring) resize-none"
 									required
 								/>
 							</div>
 							<div className="space-y-2">
-								<label className="block text-sm font-semibold text-[--color-darktext]">
-									GST Number <span className="font-normal text-[--color-muted]">(optional)</span>
+								<label className="block text-sm font-semibold text-(--color-darktext)">
+									GST Number <span className="font-normal text-(--color-muted)">(optional)</span>
 								</label>
 								<input
 									type="text"
 									value={formData.gst_number}
 									onChange={(e) => setFormData({ ...formData, gst_number: e.target.value })}
 									placeholder="Enter GST number"
-									className="w-full rounded-lg border-2 border-[--color-border-light] bg-white px-4 py-3 text-[--color-darktext] transition-all duration-200 focus:border-[--color-primary] focus:outline-none focus:ring-2 focus:ring-[--color-ring]"
+									className="w-full rounded-lg border-2 border-(--color-border-light) bg-white px-4 py-3 text-(--color-darktext) transition-all duration-200 focus:border-(--color-primary) focus:outline-none focus:ring-2 focus:ring-(--color-ring)"
 								/>
 							</div>
 							<div className="flex gap-3 pt-4">
@@ -423,7 +423,7 @@ export default function AdminShopsPage() {
 		<Suspense fallback={
 			<div className="max-w-wrap container-px py-12">
 				<div className="card p-12 text-center">
-					<p className="text-[--color-muted]">Loading shops...</p>
+					<p className="text-(--color-muted)">Loading shops...</p>
 				</div>
 			</div>
 		}>

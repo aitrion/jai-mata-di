@@ -26,19 +26,19 @@ export default function Header() {
 	const onDashPage = pathname.startsWith(dashHref);
 
 	return (
-		<header className="sticky top-0 z-50 border-b border-[--border-light] bg-white/95 backdrop-blur-lg shadow-sm" role="banner">
+		<header className="sticky top-0 z-50 border-b border-(--border-light) bg-white/95 backdrop-blur-lg shadow-sm" role="banner">
 			<div className="max-w-wrap container-px flex h-16 sm:h-20 items-center justify-between gap-4">
-				<Link href="/" className="flex items-center gap-2 sm:gap-3 font-bold text-base sm:text-lg tracking-tight text-[--color-primary] transition-transform hover:scale-105 active:scale-95">
+				<Link href="/" className="flex items-center gap-2 sm:gap-3 font-bold text-base sm:text-lg tracking-tight text-(--color-primary) transition-transform hover:scale-105 active:scale-95">
 					<Image
 						src="/logo.png"
 						alt="Jai Mata Di Enterprises logo"
 						width={36}
 						height={36}
-						className="sm:w-10 sm:h-10 rounded-xl ring-2 ring-[--color-primary]/20 shadow-sm shrink-0"
+						className="sm:w-10 sm:h-10 rounded-xl ring-2 ring-(--color-primary)/20 shadow-sm shrink-0"
 						priority
 					/>
-					<span className="hidden sm:inline text-[--color-darktext]">Jai Mata Di Enterprises</span>
-					<span className="sm:hidden text-sm text-[--color-darktext]">JMD Enterprises</span>
+					<span className="hidden sm:inline text-(--color-darktext)">Jai Mata Di Enterprises</span>
+					<span className="sm:hidden text-sm text-(--color-darktext)">JMD Enterprises</span>
 				</Link>
 				<nav className="hidden md:flex items-center gap-4 lg:gap-6" aria-label="Primary">
 					{NAV.map((n) => {
@@ -48,7 +48,7 @@ export default function Header() {
 								key={n.href}
 								href={n.href}
 								className={`nav-link text-sm font-medium transition-colors ${
-									active ? "text-[--color-primary]" : "text-[--color-muted]"
+									active ? "text-(--color-primary)" : "text-(--color-muted)"
 								}`}
 								aria-current={active ? "page" : undefined}
 							>
@@ -94,13 +94,13 @@ export default function Header() {
 					</Link>
 				)}
 				<button
-					className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[--border-light] bg-white shadow-sm transition-all hover:bg-[--surface-2] active:scale-95"
+					className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-(--border-light) bg-white shadow-sm transition-all hover:bg-(--surface-2) active:scale-95"
 					aria-label="Toggle Menu"
 					aria-expanded={open}
 					aria-controls="mobile-menu"
 					onClick={() => setOpen((s) => !s)}
 				>
-					<svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-[--color-primary]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+					<svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-(--color-primary)" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
 						{open ? (
 							<path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
 						) : (
@@ -115,7 +115,7 @@ export default function Header() {
 				{open && (
 					<motion.div 
 						id="mobile-menu" 
-						className="md:hidden border-t border-[--border-light] bg-white shadow-lg"
+						className="md:hidden border-t border-(--border-light) bg-white shadow-lg"
 						initial={{ opacity: 0, height: 0 }}
 						animate={{ opacity: 1, height: "auto" }}
 						exit={{ opacity: 0, height: 0 }}
@@ -129,7 +129,7 @@ export default function Header() {
 									key={n.href} 
 									href={n.href} 
 									className={`py-3 px-4 rounded-lg font-medium transition-colors ${
-										active ? "text-[--color-primary] bg-[--surface-2]" : "text-[--color-muted] hover:bg-[--surface-2]"
+										active ? "text-(--color-primary) bg-(--surface-2)" : "text-(--color-muted) hover:bg-(--surface-2)"
 									}`} 
 									role="menuitem"
 									onClick={() => setOpen(false)}

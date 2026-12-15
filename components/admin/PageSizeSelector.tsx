@@ -30,7 +30,7 @@ export default function PageSizeSelector({ currentPageSize, options = [10, 20, 5
 		<select
 			value={currentPageSize}
 			onChange={handleChange}
-			className={className || "rounded-lg border-2 border-[--color-border-light] bg-white px-3 py-1.5 text-sm text-[--color-darktext] focus:border-[--color-primary] focus:outline-none focus:ring-2 focus:ring-[--color-ring]"}
+			className={className || "rounded-lg border-2 border-(--color-border-light) bg-white px-3 py-1.5 text-sm text-(--color-darktext) focus:border-(--color-primary) focus:outline-none focus:ring-2 focus:ring-(--color-ring)"}
 		>
 			{options.map((size) => (
 				<option key={size} value={size}>

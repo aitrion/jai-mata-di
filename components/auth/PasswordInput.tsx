@@ -28,13 +28,13 @@ export default function PasswordInput({ name, placeholder = "Enter password", mi
 				type={showPassword ? "text" : "password"}
 				placeholder={placeholder}
 				minLength={minLength}
-				className={className || "w-full rounded-lg border border-[--border-light] bg-white px-4 py-3 pr-12 text-sm sm:text-base text-[--color-darktext] transition-all duration-200 focus:border-[--color-primary] focus:outline-none focus:ring-2 focus:ring-[--color-ring] placeholder:text-[--color-muted]"}
+				className={className || "w-full rounded-lg border border-(--border-light) bg-white px-4 py-3 pr-12 text-sm sm:text-base text-(--color-darktext) transition-all duration-200 focus:border-(--color-primary) focus:outline-none focus:ring-2 focus:ring-(--color-ring) placeholder:text-(--color-muted)"}
 				required={required}
 			/>
 			<button
 				type="button"
 				onClick={() => setShowPassword(!showPassword)}
-				className="absolute right-3 top-1/2 -translate-y-1/2 text-[--color-muted] transition-colors hover:text-[--color-darktext]"
+				className="absolute right-3 top-1/2 -translate-y-1/2 text-(--color-muted) transition-colors hover:text-(--color-darktext)"
 				aria-label={showPassword ? "Hide password" : "Show password"}
 			>
 				{showPassword ? (

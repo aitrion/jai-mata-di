@@ -10,7 +10,7 @@ export default function LoadingSpinner({ size = "md" }: { size?: "sm" | "md" | "
 	return (
 		<div className="flex items-center justify-center">
 			<svg
-				className={`${sizeClasses[size]} animate-spin text-[--color-primary]`}
+				className={`${sizeClasses[size]} animate-spin text-(--color-primary)`}
 				xmlns="http://www.w3.org/2000/svg"
 				fill="none"
 				viewBox="0 0 24 24"

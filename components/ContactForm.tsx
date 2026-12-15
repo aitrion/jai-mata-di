@@ -68,49 +68,49 @@ export default function ContactForm() {
 	return (
 		<form className="card p-6 sm:p-8 space-y-6" onSubmit={handleSubmit}>
 			<div className="flex items-center gap-3 mb-2">
-				<div className="h-12 w-12 rounded-xl bg-linear-to-br from-[--color-primary] to-[--color-secondary] flex items-center justify-center text-2xl shadow-lg">
+				<div className="h-12 w-12 rounded-xl bg-linear-to-br from-(--color-primary) to-(--color-secondary) flex items-center justify-center text-2xl shadow-lg">
 					✉️
 				</div>
 				<div>
-					<h2 className="text-2xl font-bold text-[--color-darktext]">Send us a Message</h2>
-					<p className="text-sm text-[--color-muted] mt-1">We&apos;ll get back to you within 2 hours</p>
+					<h2 className="text-2xl font-bold text-(--color-darktext)">Send us a Message</h2>
+					<p className="text-sm text-(--color-muted) mt-1">We&apos;ll get back to you within 2 hours</p>
 				</div>
 			</div>
 			<div>
-				<label className="block text-sm font-semibold text-[--color-darktext] mb-2">Name</label>
+				<label className="block text-sm font-semibold text-(--color-darktext) mb-2">Name</label>
 				<input
 					name="name"
 					value={formData.name}
 					onChange={(e) => setFormData({ ...formData, name: e.target.value })}
 					placeholder="Your full name"
-					className="w-full rounded-xl border-2 border-[--color-border-light] bg-white px-4 py-3.5 text-[--color-darktext] transition-all duration-200 focus:border-[--color-primary] focus:outline-none focus:ring-4 focus:ring-[--color-primary]/10 shadow-sm hover:border-[--color-primary]/50"
+					className="w-full rounded-xl border-2 border-(--color-border-light) bg-white px-4 py-3.5 text-(--color-darktext) transition-all duration-200 focus:border-(--color-primary) focus:outline-none focus:ring-4 focus:ring-(--color-primary)/10 shadow-sm hover:border-(--color-primary)/50"
 					minLength={2}
 					required
 					disabled={loading}
 				/>
 			</div>
 			<div>
-				<label className="block text-sm font-semibold text-[--color-darktext] mb-2">Email</label>
+				<label className="block text-sm font-semibold text-(--color-darktext) mb-2">Email</label>
 				<input
 					type="email"
 					name="email"
 					value={formData.email}
 					onChange={(e) => setFormData({ ...formData, email: e.target.value })}
 					placeholder="name@example.com"
-					className="w-full rounded-xl border-2 border-[--color-border-light] bg-white px-4 py-3.5 text-[--color-darktext] transition-all duration-200 focus:border-[--color-primary] focus:outline-none focus:ring-4 focus:ring-[--color-primary]/10 shadow-sm hover:border-[--color-primary]/50"
+					className="w-full rounded-xl border-2 border-(--color-border-light) bg-white px-4 py-3.5 text-(--color-darktext) transition-all duration-200 focus:border-(--color-primary) focus:outline-none focus:ring-4 focus:ring-(--color-primary)/10 shadow-sm hover:border-(--color-primary)/50"
 					required
 					disabled={loading}
 				/>
 			</div>
 			<div>
-				<label className="block text-sm font-semibold text-[--color-darktext] mb-2">Message</label>
+				<label className="block text-sm font-semibold text-(--color-darktext) mb-2">Message</label>
 				<textarea
 					name="message"
 					value={formData.message}
 					onChange={(e) => setFormData({ ...formData, message: e.target.value })}
 					rows={6}
 					placeholder="Tell us how we can help…"
-					className="w-full rounded-xl border-2 border-[--color-border-light] bg-white px-4 py-3.5 text-[--color-darktext] transition-all duration-200 focus:border-[--color-primary] focus:outline-none focus:ring-4 focus:ring-[--color-primary]/10 resize-none shadow-sm hover:border-[--color-primary]/50"
+					className="w-full rounded-xl border-2 border-(--color-border-light) bg-white px-4 py-3.5 text-(--color-darktext) transition-all duration-200 focus:border-(--color-primary) focus:outline-none focus:ring-4 focus:ring-(--color-primary)/10 resize-none shadow-sm hover:border-(--color-primary)/50"
 					required
 					disabled={loading}
 				/>
@@ -145,8 +145,8 @@ export default function ContactForm() {
 					WhatsApp
 				</a>
 			</div>
-			<div className="pt-4 border-t border-[--border-light]">
-				<p className="text-xs text-[--color-muted] text-center">
+			<div className="pt-4 border-t border-(--border-light)">
+				<p className="text-xs text-(--color-muted) text-center">
 					By submitting, you agree to let us contact you about your enquiry. We respect your privacy.
 				</p>
 			</div>

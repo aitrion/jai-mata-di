@@ -21,11 +21,11 @@ export default function AboutPage() {
 	return (
 		<div className="relative">
 			{/* Hero banner */}
-			<section className="relative overflow-hidden hero-gradient border-b border-[--color-border-light]">
+			<section className="relative overflow-hidden hero-gradient border-b border-(--color-border-light)">
 				{/* Decorative background elements */}
 				<div className="absolute inset-0 overflow-hidden pointer-events-none">
-					<div className="absolute -top-40 -right-40 w-80 h-80 bg-[--color-primary]/5 rounded-full blur-3xl"></div>
-					<div className="absolute -bottom-40 -left-40 w-80 h-80 bg-[--color-secondary]/5 rounded-full blur-3xl"></div>
+					<div className="absolute -top-40 -right-40 w-80 h-80 bg-(--color-primary)/5 rounded-full blur-3xl"></div>
+					<div className="absolute -bottom-40 -left-40 w-80 h-80 bg-(--color-secondary)/5 rounded-full blur-3xl"></div>
 				</div>
 
 				<div className="relative max-w-wrap container-px py-16 sm:py-24">
@@ -45,7 +45,7 @@ export default function AboutPage() {
 									alt="Jai Mata Di Enterprises logo"
 									width={100}
 									height={100}
-									className="rounded-2xl ring-4 ring-[--color-primary]/20 shadow-xl"
+									className="rounded-2xl ring-4 ring-(--color-primary)/20 shadow-xl"
 									priority
 								/>
 							</motion.div>
@@ -59,25 +59,25 @@ export default function AboutPage() {
 									alt="Rani Kumari - Proprietor"
 									width={120}
 									height={120}
-									className="rounded-2xl ring-4 ring-[--color-primary]/20 shadow-xl mx-auto object-cover"
+									className="rounded-2xl ring-4 ring-(--color-primary)/20 shadow-xl mx-auto object-cover"
 									priority
 								/>
-								<p className="mt-2 text-sm font-semibold text-[--color-darktext]">Mrs. Rani Kumari</p>
-								<p className="text-xs text-[--color-muted]">Proprietor</p>
+								<p className="mt-2 text-sm font-semibold text-(--color-darktext)">Mrs. Rani Kumari</p>
+								<p className="text-xs text-(--color-muted)">Proprietor</p>
 							</motion.div>
 						</div>
 						<div className="flex-1">
-							<h1 className="heading-underline text-[--text-h1] font-bold tracking-tight text-[--color-darktext]">
+							<h1 className="heading-underline text-(length:--text-h1) font-bold tracking-tight text-(--color-darktext)">
 								About Jai Mata Di Enterprises
 							</h1>
 							<p className="mt-6 max-w-3xl text-lg leading-relaxed text-black">
 								Jai Mata Di Enterprises is a trusted wholesale medical supplier serving the Katihar region with genuine pharmaceutical products. 
-								Founded and led by <strong className="text-[--color-primary]">Mrs. Rani Kumari</strong>, we have built a reputation for authenticity, 
+								Founded and led by <strong className="text-(--color-primary)">Mrs. Rani Kumari</strong>, we have built a reputation for authenticity, 
 								competitive pricing, and reliable service.
 							</p>
 							<p className="mt-4 max-w-3xl text-lg leading-relaxed text-black">
 								We purchase medicines directly from pharmaceutical manufacturers and supply them to local medical shops, ensuring 
-								<strong className="text-[--color-darktext]"> 20+ medical shops</strong> receive authentic products with prompt deliveries. 
+								<strong className="text-(--color-darktext)"> 20+ medical shops</strong> receive authentic products with prompt deliveries. 
 								Our commitment to quality and customer satisfaction has made us a preferred partner in the healthcare supply chain.
 							</p>
 						</div>
@@ -106,9 +106,9 @@ export default function AboutPage() {
 								<div className={`h-16 w-16 rounded-2xl bg-linear-to-br ${stat.gradient} flex items-center justify-center text-3xl mb-4 shadow-lg group-hover:scale-110 transition-transform`}>
 									{stat.icon}
 								</div>
-								<div className="text-sm font-semibold text-[--color-primary] mb-1">{stat.label}</div>
-								<div className="text-2xl font-bold text-[--color-darktext]">{stat.value}</div>
-								<div className="text-sm text-[--color-muted] mt-1">{stat.desc}</div>
+								<div className="text-sm font-semibold text-(--color-primary) mb-1">{stat.label}</div>
+								<div className="text-2xl font-bold text-(--color-darktext)">{stat.value}</div>
+								<div className="text-sm text-(--color-muted) mt-1">{stat.desc}</div>
 							</motion.div>
 						))}
 					</motion.div>
@@ -122,7 +122,7 @@ export default function AboutPage() {
 					animate={{ opacity: 1, y: 0 }}
 					transition={{ duration: 0.3 }}
 				>
-					<h2 className="heading-underline text-[--text-h2] font-bold text-[--color-darktext] text-center mb-12">
+					<h2 className="heading-underline text-(length:--text-h2) font-bold text-(--color-darktext) text-center mb-12">
 						How We Work
 					</h2>
 					<div className="grid gap-8 sm:grid-cols-3">
@@ -164,11 +164,11 @@ export default function AboutPage() {
 											{step.icon}
 										</div>
 										<div>
-											<div className="text-xs font-bold text-[--color-primary] mb-1">STEP {step.number}</div>
-											<h3 className="text-xl font-bold text-[--color-darktext]">{step.title}</h3>
+											<div className="text-xs font-bold text-(--color-primary) mb-1">STEP {step.number}</div>
+											<h3 className="text-xl font-bold text-(--color-darktext)">{step.title}</h3>
 										</div>
 									</div>
-									<p className="text-[--color-muted] leading-relaxed">{step.description}</p>
+									<p className="text-(--color-muted) leading-relaxed">{step.description}</p>
 								</div>
 							</motion.div>
 						))}
@@ -177,7 +177,7 @@ export default function AboutPage() {
 			</section>
 
 			{/* Values Section */}
-			<section className="bg-linear-to-br from-[--surface-2] to-white py-16">
+			<section className="bg-linear-to-br from-(--surface-2) to-white py-16">
 				<div className="max-w-wrap container-px">
 					<motion.div
 						initial={{ opacity: 0, y: 20 }}
@@ -185,7 +185,7 @@ export default function AboutPage() {
 						transition={{ duration: 0.3 }}
 						className="text-center mb-12"
 					>
-						<h2 className="heading-underline text-[--text-h2] font-bold text-[--color-darktext] inline-block">
+						<h2 className="heading-underline text-(length:--text-h2) font-bold text-(--color-darktext) inline-block">
 							Our Core Values
 						</h2>
 						<p className="mt-4 text-lg text-black max-w-2xl mx-auto">
@@ -210,8 +210,8 @@ export default function AboutPage() {
 								className="card p-6 text-center"
 							>
 								<div className="text-4xl mb-3">{value.icon}</div>
-								<h3 className="font-bold text-lg text-[--color-darktext] mb-2">{value.title}</h3>
-								<p className="text-sm text-[--color-muted]">{value.desc}</p>
+								<h3 className="font-bold text-lg text-(--color-darktext) mb-2">{value.title}</h3>
+								<p className="text-sm text-(--color-muted)">{value.desc}</p>
 							</motion.div>
 						))}
 					</div>
@@ -228,13 +228,13 @@ export default function AboutPage() {
 					transition={{ duration: 0.6 }}
 					className="text-center mb-12"
 				>
-					<h2 className="heading-underline text-[--text-h2] font-bold text-[--color-darktext] inline-block">
+					<h2 className="heading-underline text-(length:--text-h2) font-bold text-(--color-darktext) inline-block">
 						Our Journey
 					</h2>
 				</motion.div>
 				<div className="relative">
 					{/* Timeline line */}
-					<div className="absolute left-8 top-0 bottom-0 w-0.5 bg-linear-to-b from-[--color-primary] to-[--color-secondary] hidden sm:block"></div>
+					<div className="absolute left-8 top-0 bottom-0 w-0.5 bg-linear-to-b from-(--color-primary) to-(--color-secondary) hidden sm:block"></div>
 					<div className="space-y-8">
 						{[
 							{
@@ -266,14 +266,14 @@ export default function AboutPage() {
 								className="relative flex gap-6 items-start"
 							>
 								<div className="shrink-0">
-									<div className="h-16 w-16 rounded-full bg-linear-to-br from-[--color-primary] to-[--color-secondary] flex items-center justify-center text-2xl shadow-lg relative z-10">
+									<div className="h-16 w-16 rounded-full bg-linear-to-br from-(--color-primary) to-(--color-secondary) flex items-center justify-center text-2xl shadow-lg relative z-10">
 										{milestone.icon}
 									</div>
 								</div>
 								<div className="flex-1 card p-6">
-									<div className="text-sm font-bold text-[--color-primary] mb-2">{milestone.year}</div>
-									<h3 className="text-xl font-bold text-[--color-darktext] mb-3">{milestone.title}</h3>
-									<p className="text-[--color-muted] leading-relaxed">{milestone.description}</p>
+									<div className="text-sm font-bold text-(--color-primary) mb-2">{milestone.year}</div>
+									<h3 className="text-xl font-bold text-(--color-darktext) mb-3">{milestone.title}</h3>
+									<p className="text-(--color-muted) leading-relaxed">{milestone.description}</p>
 								</div>
 							</motion.div>
 						))}

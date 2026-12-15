@@ -179,11 +179,11 @@ function BillsListContent() {
 
 			{loading ? (
 				<div className="card p-12 text-center">
-					<p className="text-[--color-muted]">Loading bills...</p>
+					<p className="text-(--color-muted)">Loading bills...</p>
 				</div>
 			) : bills.length === 0 ? (
 				<div className="card p-12 text-center">
-					<p className="text-[--color-muted]">No bills found. Generate your first bill to get started.</p>
+					<p className="text-(--color-muted)">No bills found. Generate your first bill to get started.</p>
 					<Link href="/admin/bills" className="btn btn-primary mt-4">
 						Generate Bill
 					</Link>
@@ -202,8 +202,8 @@ function BillsListContent() {
 				<div className="card overflow-hidden p-0">
 					<div className="overflow-x-auto">
 						<table className="w-full table-auto" role="table" aria-label="Bills list">
-								<thead className="bg-[--surface-2]">
-									<tr className="text-left text-sm font-semibold text-[--color-darktext]">
+								<thead className="bg-(--surface-2)">
+									<tr className="text-left text-sm font-semibold text-(--color-darktext)">
 									<th scope="col" className="px-6 py-4">Bill Number</th>
 									<th scope="col" className="px-6 py-4">Date</th>
 									<th scope="col" className="px-6 py-4">Customer</th>
@@ -228,7 +228,7 @@ function BillsListContent() {
 											<div className="flex items-center justify-end gap-2">
 												<button
 													onClick={() => setSelectedBill(bill)}
-													className="rounded-lg px-3 py-1.5 text-sm font-medium text-[--color-primary] transition-colors hover:bg-gray-100 border border-black"
+													className="rounded-lg px-3 py-1.5 text-sm font-medium text-(--color-primary) transition-colors hover:bg-gray-100 border border-black"
 													aria-label={`View ${bill.billNumber}`}
 												>
 													View
@@ -288,7 +288,7 @@ export default function BillsListPage() {
 		<Suspense fallback={
 			<div className="max-w-wrap container-px py-12">
 				<div className="card p-12 text-center">
-					<p className="text-[--color-muted]">Loading bills...</p>
+					<p className="text-(--color-muted)">Loading bills...</p>
 				</div>
 			</div>
 		}>
