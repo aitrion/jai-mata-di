@@ -55,7 +55,18 @@ function Progress({ status }: { status: Order["status"] }) {
 type Line = { productId: string; name: string; price: number; mrp: number; minQty: number; qty: number };
 
 /** The shop's orders with their progress, and a form to place a new one from the catalogue. */
-export default function OrdersTab({ orders, startOrdering, onOpenBill }: { orders: DashboardOrder[]; startOrdering: boolean; onOpenBill: (billId: string) => void }) {
+export default function OrdersTab({
+	orders,
+	olderHidden = 0,
+	startOrdering,
+	onOpenBill,
+}: {
+	orders: DashboardOrder[];
+	/** How many older orders are left out (the dashboard loads the latest 100). */
+	olderHidden?: number;
+	startOrdering: boolean;
+	onOpenBill: (billId: string) => void;
+}) {
 	const router = useRouter();
 	const { notify } = useToast();
 	const [ordering, setOrdering] = useState(startOrdering);
@@ -159,6 +170,11 @@ export default function OrdersTab({ orders, startOrdering, onOpenBill }: { order
 							</li>
 						))}
 					</ul>
+					{olderHidden > 0 && (
+						<p className="mt-4 text-center text-sm text-slate-500">
+							Showing your latest {orders.length} orders. {olderHidden} older order{olderHidden === 1 ? " is" : "s are"} not shown; call us if you need one.
+						</p>
+					)}
 				</section>
 			)}
 		</div>

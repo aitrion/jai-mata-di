@@ -108,7 +108,9 @@ export async function listBills(query?: BillQuery): Promise<PaginatedResponse<Bi
 	if (startDate || endDate) {
 		filter.billDate = {};
 		if (startDate) filter.billDate.$gte = startDate;
-		if (endDate) filter.billDate.$lte = endDate;
+		// billDate is "YYYY-MM-DD" (older bills may hold a full timestamp, "YYYY-MM-DDT…"). "~" sorts
+		// after "T", so the whole end day is included for both kinds.
+		if (endDate) filter.billDate.$lte = `${endDate}~`;
 	}
 
 	if (customerPhone) {

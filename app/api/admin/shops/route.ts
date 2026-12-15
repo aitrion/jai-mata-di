@@ -1,6 +1,6 @@
 import { requireAdmin } from "../_guard";
 import { gstin, phone, str } from "@/lib/validate";
-import { listShops, createShop } from "@/lib/db/shops";
+import { listShops, listAllShops, createShop } from "@/lib/db/shops";
 import { NextRequest, NextResponse } from "next/server";
 import { Shop } from "@/lib/types";
 
@@ -10,6 +10,11 @@ export async function GET(req: NextRequest) {
 	if (guard) return guard;
 
 		const { searchParams } = new URL(req.url);
+		// ?all=1: every shop in one list, for pickers such as the Orders page's shop menu and names.
+		if (searchParams.get("all") === "1") {
+			const items = await listAllShops();
+			return Response.json({ items, totalCount: items.length, page: 1, pageSize: items.length, totalPages: 1 });
+		}
 		const page = Number(searchParams.get("page") || "1");
 		const pageSize = Number(searchParams.get("pageSize") || "20");
 		const search = searchParams.get("search") || undefined;

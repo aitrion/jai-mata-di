@@ -2,7 +2,7 @@
 
 import { useState, useEffect, Suspense, useCallback } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import BillPreview from "@/components/BillPreview";
 import Pagination from "@/components/Pagination";
 import PageHeader from "@/components/admin/PageHeader";
@@ -11,6 +11,10 @@ import PaginationInfo from "@/components/admin/PaginationInfo";
 import PageSizeSelector from "@/components/admin/PageSizeSelector";
 import { useToast } from "@/components/microcopy/Toast";
 import { useInvoicePdf } from "@/components/bills/useInvoicePdf";
+import { formatDay, istDay } from "@/lib/khata";
+
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+const dayParam = (v: string | null) => (v && DAY.test(v) ? v : "");
 
 interface BillItem {
 	productId: string;
@@ -54,6 +58,8 @@ function BillsListContent() {
 	const currentPage = Number(searchParams.get("page")) || 1;
 	const currentPageSize = Number(searchParams.get("pageSize")) || 20;
 	const currentSearch = searchParams.get("search") || "";
+	const currentStart = dayParam(searchParams.get("startDate"));
+	const currentEnd = dayParam(searchParams.get("endDate"));
 
 
 	const fetchBills = useCallback(async () => {
@@ -64,6 +70,8 @@ function BillsListContent() {
 				pageSize: currentPageSize.toString(),
 			});
 			if (currentSearch) params.append("search", currentSearch);
+			if (currentStart) params.append("startDate", currentStart);
+			if (currentEnd) params.append("endDate", currentEnd);
 
 			const res = await fetch(`/api/admin/bills?${params.toString()}`);
 			if (res.ok) {
@@ -81,7 +89,7 @@ function BillsListContent() {
 		} finally {
 			setLoading(false);
 		}
-	}, [currentPage, currentPageSize, currentSearch]);
+	}, [currentPage, currentPageSize, currentSearch, currentStart, currentEnd]);
 
 	useEffect(() => {
 		// eslint-disable-next-line react-hooks/set-state-in-effect -- fetches data for the current URL; the loader shows a spinner, then fills the list
@@ -173,9 +181,12 @@ function BillsListContent() {
 
 			<SearchBar
 				currentSearch={currentSearch}
-					placeholder="Search by bill number, customer name, or phone..."
+				placeholder="Search by bill number, customer name, or phone..."
 				basePath="/admin/bills/list"
-				/>
+				className="mb-3 card p-4"
+				keepParams={["startDate", "endDate"]}
+			/>
+			<DateRangeFilter start={currentStart} end={currentEnd} />
 
 			{loading ? (
 				<div className="card p-12 text-center">
@@ -183,7 +194,11 @@ function BillsListContent() {
 				</div>
 			) : bills.length === 0 ? (
 				<div className="card p-12 text-center">
-					<p className="text-(--color-muted)">No bills found. Generate your first bill to get started.</p>
+					<p className="text-(--color-muted)">
+						{currentSearch || currentStart || currentEnd
+							? "No bills match this search or these dates."
+							: "No bills found. Generate your first bill to get started."}
+					</p>
 					<Link href="/admin/bills" className="btn btn-primary mt-4">
 						Generate Bill
 					</Link>
@@ -272,12 +287,89 @@ function BillsListContent() {
 								basePath="/admin/bills/list"
 								params={{
 									search: currentSearch || undefined,
+									startDate: currentStart || undefined,
+									endDate: currentEnd || undefined,
 									pageSize: currentPageSize,
 								}}
 							/>
 						</div>
 					)}
 				</>
+			)}
+		</div>
+	);
+}
+
+/** "2026-12" → first and last day of that month. */
+function monthRange(year: number, month: number): [string, string] {
+	const pad = (n: number) => String(n).padStart(2, "0");
+	const last = new Date(Date.UTC(year, month, 0)).getUTCDate(); // month is 1-12 here
+	return [`${year}-${pad(month)}-01`, `${year}-${pad(month)}-${pad(last)}`];
+}
+
+/** From / To bill-date filter, with quick picks. Kept in the URL with the search and page size. */
+function DateRangeFilter({ start, end }: { start: string; end: string }) {
+	const router = useRouter();
+	const searchParams = useSearchParams();
+
+	const apply = (startDate: string, endDate: string) => {
+		const params = new URLSearchParams(searchParams.toString());
+		params.set("page", "1");
+		if (startDate) params.set("startDate", startDate);
+		else params.delete("startDate");
+		if (endDate) params.set("endDate", endDate);
+		else params.delete("endDate");
+		router.push(`/admin/bills/list?${params.toString()}`);
+	};
+
+	const today = istDay(new Date().toISOString());
+	const [y, m] = today.split("-").map(Number);
+	const presets: { label: string; range: [string, string] }[] = [
+		{ label: "Today", range: [today, today] },
+		{ label: "This month", range: [monthRange(y, m)[0], today] },
+		{ label: "Last month", range: m === 1 ? monthRange(y - 1, 12) : monthRange(y, m - 1) },
+	];
+	const inputCls =
+		"h-10 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/15";
+
+	return (
+		<div className="mb-6 card p-4">
+			<div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+				<div className="flex flex-wrap items-end gap-3">
+					<label className="text-sm font-semibold text-slate-700">
+						<span className="mb-1 block">From</span>
+						<input type="date" value={start} max={end || undefined} onChange={(e) => apply(e.target.value, end)} className={inputCls} />
+					</label>
+					<label className="text-sm font-semibold text-slate-700">
+						<span className="mb-1 block">To</span>
+						<input type="date" value={end} min={start || undefined} onChange={(e) => apply(start, e.target.value)} className={inputCls} />
+					</label>
+					{(start || end) && (
+						<button type="button" onClick={() => apply("", "")} className="h-10 rounded-lg px-3 text-sm font-semibold text-primary hover:bg-primary/10">
+							Clear dates
+						</button>
+					)}
+				</div>
+				<div className="flex flex-wrap gap-2">
+					{presets.map((p) => {
+						const active = start === p.range[0] && end === p.range[1];
+						return (
+							<button
+								key={p.label}
+								type="button"
+								onClick={() => apply(...p.range)}
+								className={`h-9 rounded-full px-4 text-sm font-semibold transition ${active ? "bg-primary text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`}
+							>
+								{p.label}
+							</button>
+						);
+					})}
+				</div>
+			</div>
+			{(start || end) && (
+				<p className="mt-3 text-sm text-slate-500">
+					Bills dated {start ? `from ${formatDay(start)}` : "up to"} {end ? `${start ? "to " : ""}${formatDay(end)}` : "onwards"}
+				</p>
 			)}
 		</div>
 	);

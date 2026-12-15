@@ -15,8 +15,10 @@ export async function GET(req: NextRequest) {
 		const page = Number(searchParams.get("page") || "1");
 		const pageSize = Number(searchParams.get("pageSize") || "20");
 		const search = searchParams.get("search") || undefined;
-		const startDate = searchParams.get("startDate") || undefined;
-		const endDate = searchParams.get("endDate") || undefined;
+		// Dates as YYYY-MM-DD; anything else is ignored.
+		const isDay = (v: string | null) => (v && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : undefined);
+		const startDate = isDay(searchParams.get("startDate"));
+		const endDate = isDay(searchParams.get("endDate"));
 		const customerPhone = searchParams.get("customerPhone") || undefined;
 
 		const data = await listBills({

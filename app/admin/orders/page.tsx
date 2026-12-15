@@ -50,6 +50,7 @@ function AdminOrdersContent() {
 	const currentPage = Number(searchParams.get("page")) || 1;
 	const currentPageSize = Number(searchParams.get("pageSize")) || 20;
 	const currentStatus = searchParams.get("status") as Order["status"] | null;
+	const currentSearch = searchParams.get("search") || "";
 
 
 	const fetchData = useCallback(async () => {
@@ -60,11 +61,13 @@ function AdminOrdersContent() {
 				pageSize: currentPageSize.toString(),
 			});
 			if (currentStatus) params.append("status", currentStatus);
+			if (currentSearch) params.append("search", currentSearch);
 
 			const [ordersRes, shopsRes, productsRes] = await Promise.all([
 				fetch(`/api/admin/orders?${params.toString()}`),
-				fetch("/api/admin/shops?pageSize=1000"),
-				fetch("/api/admin/products?pageSize=1000"),
+				// Every shop (the API's normal page sizes stop at 100), and products without their photos.
+				fetch("/api/admin/shops?all=1"),
+				fetch("/api/admin/products?pageSize=1000&lite=1"),
 			]);
 
 			if (ordersRes.ok) {
@@ -92,7 +95,7 @@ function AdminOrdersContent() {
 		} finally {
 			setLoading(false);
 		}
-	}, [currentPage, currentPageSize, currentStatus, notify]);
+	}, [currentPage, currentPageSize, currentStatus, currentSearch, notify]);
 
 	useEffect(() => {
 		// eslint-disable-next-line react-hooks/set-state-in-effect -- fetches data for the current URL; the loader shows a spinner, then fills the list
@@ -289,10 +292,10 @@ function AdminOrdersContent() {
 			/>
 
 			<SearchBar
-				placeholder="Filter orders by status..."
+				currentSearch={currentSearch}
+				placeholder="Search by order no. (e.g. CCE681) or shop name, owner or phone..."
 				basePath="/admin/orders"
 				filterOptions={[
-					{ value: "", label: "All Statuses" },
 					{ value: "pending", label: "Pending" },
 					{ value: "confirmed", label: "Confirmed" },
 					{ value: "shipped", label: "Shipped" },
@@ -300,7 +303,7 @@ function AdminOrdersContent() {
 					{ value: "cancelled", label: "Cancelled" },
 				]}
 				currentFilter={currentStatus || ""}
-				filterLabel="Status"
+				filterLabel="statuses"
 				filterParamName="status"
 			/>
 
@@ -310,7 +313,9 @@ function AdminOrdersContent() {
 				</div>
 			) : orders.length === 0 ? (
 				<div className="card p-12 text-center">
-					<p className="text-(--color-muted)">No orders found. Create your first order to get started.</p>
+					<p className="text-(--color-muted)">
+						{currentSearch || currentStatus ? "No orders match this search." : "No orders found. Create your first order to get started."}
+					</p>
 				</div>
 			) : (
 				<>
@@ -410,6 +415,7 @@ function AdminOrdersContent() {
 								basePath="/admin/orders"
 								params={{
 									status: currentStatus || undefined,
+									search: currentSearch || undefined,
 									pageSize: currentPageSize,
 								}}
 							/>

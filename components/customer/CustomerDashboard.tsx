@@ -35,6 +35,8 @@ type Props = {
 	entries: LedgerEntry[];
 	bills: Bill[];
 	orders: DashboardOrder[];
+	/** Orders older than the ones loaded (only the latest 100 are shown). */
+	olderOrders?: number;
 	initialTab: DashboardTab;
 	focusPassword?: boolean;
 };
@@ -47,7 +49,7 @@ const TABS: { id: DashboardTab; label: string; short: string; icon: IconName }[]
 	{ id: "account", label: "Account", short: "Account", icon: "user" },
 ];
 
-export default function CustomerDashboard({ email, shop, summary, entries, bills, orders, initialTab, focusPassword }: Props) {
+export default function CustomerDashboard({ email, shop, summary, entries, bills, orders, olderOrders = 0, initialTab, focusPassword }: Props) {
 	const [tab, setTab] = useState<DashboardTab>(initialTab);
 	const [openBillId, setOpenBillId] = useState<string | null>(null);
 	// Bumped to open the "new order" form from anywhere (header button, overview).
@@ -152,7 +154,7 @@ export default function CustomerDashboard({ email, shop, summary, entries, bills
 
 				<div role="tabpanel" aria-label={TABS.find((t) => t.id === tab)?.label}>
 					{tab === "home" && <Overview summary={summary} entries={entries} orders={orders} onGo={choose} onNewOrder={newOrder} onOpenBill={openBill} />}
-					{tab === "orders" && <OrdersTab key={composeKey} orders={orders} startOrdering={composeKey > 0 || orders.length === 0} onOpenBill={openBill} />}
+					{tab === "orders" && <OrdersTab key={composeKey} orders={orders} olderHidden={olderOrders} startOrdering={composeKey > 0 || orders.length === 0} onOpenBill={openBill} />}
 					{tab === "khata" && (
 						<div className="space-y-5">
 							<KhataSummary {...summary} />

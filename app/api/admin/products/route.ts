@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { listProducts, createProduct, type ProductQuery } from "@/lib/db/products";
+import { listProducts, createProduct, getStockStats, type ProductQuery } from "@/lib/db/products";
+import { STOCK_FILTERS, type StockFilter } from "@/lib/stock";
 import { requireAdmin } from "../_guard";
 import { Product } from "@/lib/types";
 import { num, str } from "@/lib/validate";
@@ -11,13 +12,17 @@ export async function GET(req: NextRequest) {
 	const guard = await requireAdmin();
 	if (guard) return guard;
 	const { searchParams } = new URL(req.url);
+	// ?stats=1: just the Inventory counts (total, low, out, value), worked out in the database.
+	if (searchParams.get("stats") === "1") return Response.json(await getStockStats());
 	const page = Number(searchParams.get("page") || "1");
 		const pageSize = Math.min(Math.max(Number(searchParams.get("pageSize")) || 50, 1), 10000);
 	const search = searchParams.get("search") || undefined;
 	const category = searchParams.get("category") || undefined;
 	const sortParam = searchParams.get("sort");
 	const sort: ProductQuery["sort"] = SORTS.includes(sortParam as never) ? (sortParam as ProductQuery["sort"]) : "relevance";
-		const data = await listProducts({ page, pageSize, search, category, sort });
+		const stockParam = searchParams.get("stock");
+		const stock = STOCK_FILTERS.includes(stockParam as StockFilter) ? (stockParam as StockFilter) : undefined;
+		const data = await listProducts({ page, pageSize, search, category, stock, sort });
 	// ?lite=1 drops images/description (images are base64 and can be megabytes each);
 	// used by pickers such as the bill generator that only need name, price and stock.
 	if (searchParams.get("lite") === "1") {

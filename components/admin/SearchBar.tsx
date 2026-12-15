@@ -20,6 +20,8 @@ interface SearchBarProps {
 	basePath?: string;
 	/** Optional custom className for container */
 	className?: string;
+	/** Other URL parameters to keep when searching (e.g. a date range set elsewhere on the page). */
+	keepParams?: string[];
 }
 
 /**
@@ -35,6 +37,7 @@ export default function SearchBar({
 	filterParamName,
 	basePath,
 	className,
+	keepParams = [],
 }: SearchBarProps) {
 	const router = useRouter();
 	const searchParams = useSearchParams();
@@ -61,6 +64,10 @@ export default function SearchBar({
 		params.set("page", "1");
 		params.set("pageSize", searchParams.get("pageSize") || "20");
 		if (search) params.set("search", search);
+		for (const key of keepParams) {
+			const value = searchParams.get(key);
+			if (value) params.set(key, value);
+		}
 		if (filter && filterOptions) {
 			const filterKey = filterParamName || filterLabel?.toLowerCase().replace(/\s+/g, "") || "filter";
 			params.set(filterKey, filter);
