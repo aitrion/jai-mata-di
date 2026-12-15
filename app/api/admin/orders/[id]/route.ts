@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "../../_guard";
-import { getOrderById, updateOrder, updateOrderStatus, deleteOrder, ORDER_STATUSES, priceOrderItems } from "@/lib/db/orders";
+import { getOrderById, updateOrder, deleteOrder, ORDER_STATUSES, priceOrderItems } from "@/lib/db/orders";
 import { Order } from "@/lib/types";
 
 export async function GET(
@@ -37,21 +37,15 @@ export async function PUT(
 		const body = await req.json().catch(() => null);
 		if (!body || typeof body !== "object") return NextResponse.json({ error: "Invalid request" }, { status: 400 });
 
-		// Status change only
+		// Any of status, shop and items, in one request (the Edit order form sends all three).
+		// The total is always recalculated from database prices; a total sent in the request is ignored.
+		const updates: Partial<Omit<Order, "id" | "createdAt">> = {};
 		if (body.status !== undefined) {
 			if (!ORDER_STATUSES.includes(body.status)) {
 				return NextResponse.json({ error: `Status must be one of: ${ORDER_STATUSES.join(", ")}` }, { status: 400 });
 			}
-			const updated = await updateOrderStatus(id, body.status);
-			if (!updated) {
-				return NextResponse.json({ error: "Order not found" }, { status: 404 });
-			}
-			return Response.json(updated);
+			updates.status = body.status;
 		}
-
-		// Otherwise shop and/or items. The total is always recalculated from database prices;
-		// a total sent in the request is ignored.
-		const updates: Partial<Omit<Order, "id" | "createdAt">> = {};
 		if (body.shopId !== undefined) {
 			if (typeof body.shopId !== "string" || !body.shopId) return NextResponse.json({ error: "Invalid shop" }, { status: 400 });
 			updates.shopId = body.shopId;
