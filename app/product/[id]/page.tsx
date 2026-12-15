@@ -1,5 +1,6 @@
 import { getProductById, listProducts } from "@/lib/db/products";
 import ProductDetailClient from "./ProductDetailClient";
+import { T } from "@/components/i18n/T";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
 	const { id } = await params;
@@ -38,9 +39,15 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
 			<div className="max-w-wrap container-px py-16">
 				<div className="card p-12 text-center">
 					<div className="text-6xl mb-4">❌</div>
-					<h1 className="text-2xl font-bold text-(--color-darktext) mb-3">Product Not Found</h1>
-					<p className="text-lg text-(--color-muted) mb-6">The product you&apos;re looking for doesn&apos;t exist or has been removed.</p>
-					<a href="/shop" className="btn btn-primary">Browse Products</a>
+					<h1 className="text-2xl font-bold text-(--color-darktext) mb-3">
+						<T en="Product Not Found" hi="उत्पाद नहीं मिला" />
+					</h1>
+					<p className="text-lg text-(--color-muted) mb-6">
+						<T en={<>The product you&apos;re looking for doesn&apos;t exist or has been removed.</>} hi="आप जो उत्पाद ढूँढ रहे हैं, वह मौजूद नहीं है या हटा दिया गया है।" />
+					</p>
+					<a href="/shop" className="btn btn-primary">
+						<T en="Browse Products" hi="उत्पाद देखें" />
+					</a>
 				</div>
 			</div>
 		);

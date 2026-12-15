@@ -4,6 +4,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/components/microcopy/Toast";
 import PasswordInput from "./PasswordInput";
+import { T } from "@/components/i18n/T";
+import { tr, useLang } from "@/lib/i18n-client";
 
 interface LoginFormProps {
 	/** Callback when forgot password is clicked */
@@ -16,6 +18,7 @@ interface LoginFormProps {
 export default function LoginForm({ onForgotPassword }: LoginFormProps) {
 	const { notify } = useToast();
 	const router = useRouter();
+	const lang = useLang();
 	/** "signing-in" while the login request runs, "opening" while the dashboard loads. */
 	const [status, setStatus] = useState<"idle" | "signing-in" | "opening">("idle");
 
@@ -42,11 +45,11 @@ export default function LoginForm({ onForgotPassword }: LoginFormProps) {
 				router.replace(data.role === "admin" ? "/admin" : "/shop");
 			} else {
 				const error = await res.json().catch(() => null);
-				notify(error?.error || "Invalid credentials");
+				notify(error?.error || tr(lang, "Invalid credentials", "ईमेल या पासवर्ड ग़लत है"));
 				setStatus("idle");
 			}
 		} catch {
-			notify("Error logging in");
+			notify(tr(lang, "Error logging in", "लॉग इन करने में गड़बड़ हो गई"));
 			setStatus("idle");
 		}
 	}
@@ -57,21 +60,21 @@ export default function LoginForm({ onForgotPassword }: LoginFormProps) {
 		<form className="space-y-4 sm:space-y-5" onSubmit={handleSubmit}>
 			<div className="space-y-2">
 				<label className="block text-sm font-semibold text-(--color-darktext)">
-					Email Address
+					<T en="Email Address" hi="ईमेल" />
 				</label>
 				<input
 					name="email"
 					type="email"
-					placeholder="Enter your email"
+					placeholder={tr(lang, "Enter your email", "अपना ईमेल डालें")}
 					className="w-full rounded-lg border border-(--border-light) bg-white px-4 py-3 text-sm sm:text-base text-(--color-darktext) transition-all duration-200 focus:border-(--color-primary) focus:outline-none focus:ring-2 focus:ring-(--color-ring) placeholder:text-(--color-muted)"
 					required
 				/>
 			</div>
 			<div className="space-y-2">
 				<label className="block text-sm font-semibold text-(--color-darktext)">
-					Password
+					<T en="Password" hi="पासवर्ड" />
 				</label>
-				<PasswordInput name="password" placeholder="Enter your password" />
+				<PasswordInput name="password" placeholder={tr(lang, "Enter your password", "अपना पासवर्ड डालें")} />
 			</div>
 			<div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 sm:gap-4 pt-2">
 				<button
@@ -81,14 +84,14 @@ export default function LoginForm({ onForgotPassword }: LoginFormProps) {
 					className="btn btn-primary text-sm sm:text-base font-semibold w-full sm:w-auto disabled:cursor-wait disabled:opacity-80"
 				>
 					{busy && <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" aria-hidden />}
-					{status === "signing-in" ? "Signing in…" : status === "opening" ? "Opening…" : "Sign In"}
+					{status === "signing-in" ? <T en="Signing in…" hi="लॉग इन हो रहा है…" /> : status === "opening" ? <T en="Opening…" hi="खुल रहा है…" /> : <T en="Sign In" hi="लॉग इन करें" />}
 				</button>
 				<button
 					type="button"
 					onClick={onForgotPassword}
 					className="text-xs sm:text-sm text-(--color-primary) hover:underline text-center sm:text-right"
 				>
-					Forgot Password?
+					<T en="Forgot Password?" hi="पासवर्ड भूल गए?" />
 				</button>
 			</div>
 		</form>

@@ -2,7 +2,9 @@
 
 import { useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
+import { T } from "@/components/i18n/T";
 import { useToast } from "@/components/microcopy/Toast";
+import { useLang, tr } from "@/lib/i18n-client";
 import type { Shop } from "@/lib/types";
 
 const input =
@@ -20,6 +22,7 @@ const fromShop = (s: Shop): Form => ({
 
 /** The customer's shop details. These are printed on the bills Jai Mata Di makes for them. */
 export default function ProfileTab({ shop, email }: { shop: Shop; email: string }) {
+	const lang = useLang();
 	const router = useRouter();
 	const { notify } = useToast();
 	const [saved, setSaved] = useState<Form>(() => fromShop(shop));
@@ -44,11 +47,11 @@ export default function ProfileTab({ shop, email }: { shop: Shop; email: string 
 				body: JSON.stringify(form),
 			});
 			const data = await res.json().catch(() => ({}));
-			if (!res.ok) throw new Error(data.error || "Couldn't save your profile");
+			if (!res.ok) throw new Error(data.error || tr(lang, "Couldn't save your profile", "आपकी प्रोफ़ाइल सेव नहीं हो पाई"));
 			const next = data.shop ? fromShop(data.shop) : form;
 			setSaved(next);
 			setForm(next);
-			notify("Profile saved");
+			notify(tr(lang, "Profile saved", "प्रोफ़ाइल सेव हो गई"));
 			router.refresh(); // the dashboard heading shows the shop name
 		} catch (err) {
 			setError((err as Error).message);
@@ -59,35 +62,39 @@ export default function ProfileTab({ shop, email }: { shop: Shop; email: string 
 
 	return (
 		<form onSubmit={save} className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-200/80 sm:p-6" noValidate>
-			<h2 className="font-semibold text-slate-900" style={{ fontSize: "1.125rem", lineHeight: 1.4 }}>Shop profile</h2>
-			<p className="mt-1 text-sm text-slate-600">These details appear on the bills Jai Mata Di makes for your shop.</p>
+			<h2 className="font-semibold text-slate-900" style={{ fontSize: "1.125rem", lineHeight: 1.4 }}>
+				<T en="Shop profile" hi="दुकान की प्रोफ़ाइल" />
+			</h2>
+			<p className="mt-1 text-sm text-slate-600">
+				<T en="These details appear on the bills Jai Mata Di makes for your shop." hi="यह जानकारी उन बिलों पर छपती है जो जय माता दी आपकी दुकान के लिए बनाते हैं।" />
+			</p>
 
 			<div className="mt-5 grid gap-4 sm:grid-cols-2">
-				<Field label="Shop name" htmlFor="p-name">
+				<Field label={<T en="Shop name" hi="दुकान का नाम" />} htmlFor="p-name">
 					<input id="p-name" value={form.name} onChange={set("name")} autoComplete="organization" className={input} required />
 				</Field>
-				<Field label="Owner name" htmlFor="p-owner">
+				<Field label={<T en="Owner name" hi="मालिक का नाम" />} htmlFor="p-owner">
 					<input id="p-owner" value={form.owner_name} onChange={set("owner_name")} autoComplete="name" className={input} required />
 				</Field>
-				<Field label="Phone" htmlFor="p-phone">
-					<input id="p-phone" value={form.phone} onChange={set("phone")} inputMode="tel" autoComplete="tel" placeholder="10-digit mobile number" className={input} required />
+				<Field label={<T en="Phone" hi="फ़ोन" />} htmlFor="p-phone">
+					<input id="p-phone" value={form.phone} onChange={set("phone")} inputMode="tel" autoComplete="tel" placeholder={tr(lang, "10-digit mobile number", "10 अंकों का मोबाइल नंबर")} className={input} required />
 				</Field>
-				<Field label="GSTIN" hint="Optional" htmlFor="p-gst">
-					<input id="p-gst" value={form.gst_number} onChange={set("gst_number")} maxLength={15} placeholder="e.g. 10ABCDE1234F1Z5" className={`${input} font-mono`} />
+				<Field label="GSTIN" hint={<T en="Optional" hi="ज़रूरी नहीं" />} htmlFor="p-gst">
+					<input id="p-gst" value={form.gst_number} onChange={set("gst_number")} maxLength={15} placeholder={tr(lang, "e.g. 10ABCDE1234F1Z5", "जैसे 10ABCDE1234F1Z5")} className={`${input} font-mono`} />
 				</Field>
-				<Field label="Shop address" htmlFor="p-address" className="sm:col-span-2">
+				<Field label={<T en="Shop address" hi="दुकान का पता" />} htmlFor="p-address" className="sm:col-span-2">
 					<textarea
 						id="p-address"
 						value={form.address}
 						onChange={set("address")}
 						rows={3}
 						autoComplete="street-address"
-						placeholder="Shop address, town, PIN"
+						placeholder={tr(lang, "Shop address, town, PIN", "दुकान का पता, शहर, पिन कोड")}
 						className={`${input} h-auto py-2.5`}
 						required
 					/>
 				</Field>
-				<Field label="Email" hint="Your login, can't be changed here" htmlFor="p-email" className="sm:col-span-2">
+				<Field label={<T en="Email" hi="ईमेल" />} hint={<T en="Your login, can't be changed here" hi="आपका लॉग इन, यहाँ नहीं बदल सकते" />} htmlFor="p-email" className="sm:col-span-2">
 					<input id="p-email" value={email} disabled className={input} />
 				</Field>
 			</div>
@@ -100,11 +107,11 @@ export default function ProfileTab({ shop, email }: { shop: Shop; email: string 
 
 			<div className="mt-6 flex flex-wrap items-center gap-3">
 				<button type="submit" disabled={saving || !dirty} className="btn btn-primary px-6 py-2.5 disabled:cursor-not-allowed disabled:opacity-60">
-					{saving ? "Saving…" : "Save profile"}
+					{saving ? <T en="Saving…" hi="सेव हो रहा है…" /> : <T en="Save profile" hi="प्रोफ़ाइल सेव करें" />}
 				</button>
 				{dirty && !saving && (
 					<button type="button" onClick={() => (setForm(saved), setError(""))} className="text-sm font-medium text-slate-500 hover:text-slate-800">
-						Undo changes
+						<T en="Undo changes" hi="बदलाव वापस लें" />
 					</button>
 				)}
 			</div>
@@ -112,7 +119,7 @@ export default function ProfileTab({ shop, email }: { shop: Shop; email: string 
 	);
 }
 
-function Field({ label, hint, htmlFor, className = "", children }: { label: string; hint?: string; htmlFor: string; className?: string; children: ReactNode }) {
+function Field({ label, hint, htmlFor, className = "", children }: { label: ReactNode; hint?: ReactNode; htmlFor: string; className?: string; children: ReactNode }) {
 	return (
 		<div className={className}>
 			<label htmlFor={htmlFor} className="mb-1.5 block text-sm font-semibold text-slate-800">

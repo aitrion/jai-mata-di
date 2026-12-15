@@ -1,6 +1,8 @@
 "use client";
 
 import { useToast } from "@/components/microcopy/Toast";
+import { T } from "@/components/i18n/T";
+import { tr, useLang } from "@/lib/i18n-client";
 
 interface ForgotPasswordFormProps {
 	/** Callback when OTP is sent successfully */
@@ -14,6 +16,7 @@ interface ForgotPasswordFormProps {
  */
 export default function ForgotPasswordForm({ onSuccess, onBackToLogin }: ForgotPasswordFormProps) {
 	const { notify } = useToast();
+	const lang = useLang();
 
 	async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
 		e.preventDefault();
@@ -21,7 +24,7 @@ export default function ForgotPasswordForm({ onSuccess, onBackToLogin }: ForgotP
 		const email = String(form.get("email") || "");
 
 		if (!email) {
-			notify("Email is required");
+			notify(tr(lang, "Email is required", "ईमेल डालना ज़रूरी है"));
 			return;
 		}
 
@@ -34,7 +37,7 @@ export default function ForgotPasswordForm({ onSuccess, onBackToLogin }: ForgotP
 
 			if (res.ok) {
 				const data = await res.json();
-				notify(data.message || "OTP sent to your email");
+				notify(data.message || tr(lang, "OTP sent to your email", "OTP आपके ईमेल पर भेज दिया गया है"));
 				if (data.otp) {
 					console.log("OTP (dev only):", data.otp);
 					notify(`OTP (dev): ${data.otp}`);
@@ -42,10 +45,10 @@ export default function ForgotPasswordForm({ onSuccess, onBackToLogin }: ForgotP
 				onSuccess(email);
 			} else {
 				const error = await res.json();
-				notify(error.error || "Failed to send reset OTP");
+				notify(error.error || tr(lang, "Failed to send reset OTP", "रीसेट OTP नहीं भेजा जा सका"));
 			}
 		} catch {
-			notify("Error processing request");
+			notify(tr(lang, "Error processing request", "कुछ गड़बड़ हो गई, फिर से कोशिश करें"));
 		}
 	}
 
@@ -57,19 +60,19 @@ export default function ForgotPasswordForm({ onSuccess, onBackToLogin }: ForgotP
 						<path strokeLinecap="round" strokeLinejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
 					</svg>
 				</div>
-				<h2 className="text-xl font-bold text-(--color-darktext)">Reset Password</h2>
+				<h2 className="text-xl font-bold text-(--color-darktext)"><T en="Reset Password" hi="पासवर्ड रीसेट करें" /></h2>
 				<p className="mt-2 text-sm text-(--color-muted)">
-					Enter your email address and we&apos;ll send you an OTP to reset your password.
+					<T en={<>Enter your email address and we&apos;ll send you an OTP to reset your password.</>} hi="अपना ईमेल डालें, हम पासवर्ड रीसेट करने के लिए आपको OTP भेजेंगे।" />
 				</p>
 			</div>
 			<div className="space-y-2">
 				<label className="block text-sm font-semibold text-(--color-darktext)">
-					Email Address
+					<T en="Email Address" hi="ईमेल" />
 				</label>
 				<input
 					name="email"
 					type="email"
-					placeholder="Enter your email"
+					placeholder={tr(lang, "Enter your email", "अपना ईमेल डालें")}
 					className="w-full rounded-lg border-2 border-(--color-border-light) bg-white px-4 py-3 text-(--color-darktext) transition-all duration-200 focus:border-(--color-primary) focus:outline-none focus:ring-2 focus:ring-(--color-ring)"
 					required
 				/>
@@ -78,14 +81,14 @@ export default function ForgotPasswordForm({ onSuccess, onBackToLogin }: ForgotP
 				type="submit"
 				className="btn btn-primary w-full text-base font-semibold"
 			>
-				Send Reset OTP
+				<T en="Send Reset OTP" hi="रीसेट OTP भेजें" />
 			</button>
 			<button
 				type="button"
 				onClick={onBackToLogin}
 				className="w-full text-sm text-(--color-muted) hover:text-(--color-darktext)"
 			>
-				Back to Login
+				<T en="Back to Login" hi="लॉग इन पर वापस जाएँ" />
 			</button>
 		</form>
 	);

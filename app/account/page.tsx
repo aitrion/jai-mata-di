@@ -11,6 +11,8 @@ import RegisterForm from "@/components/auth/RegisterForm";
 import VerifyOTPForm from "@/components/auth/VerifyOTPForm";
 import ForgotPasswordForm from "@/components/auth/ForgotPasswordForm";
 import ResetPasswordForm from "@/components/auth/ResetPasswordForm";
+import { T } from "@/components/i18n/T";
+import { tr, useLang } from "@/lib/i18n-client";
 
 export default function AccountPage() {
 	const [mode, setMode] = useState<"login" | "register" | "verify" | "forgot-password" | "reset-password">("login");
@@ -20,6 +22,7 @@ export default function AccountPage() {
 	// Display-only hint set at login; the pages it links to check the real session themselves.
 	const signedInAs = useSignedInRole();
 	const router = useRouter();
+	const lang = useLang();
 
 	// An admin who is already signed in goes straight to the business dashboard (no "You're signed in" stop).
 	useEffect(() => {
@@ -36,17 +39,17 @@ export default function AccountPage() {
 
 			if (res.ok) {
 				const data = await res.json();
-				notify("OTP resent to your email");
+				notify(tr(lang, "OTP resent to your email", "OTP आपके ईमेल पर दोबारा भेज दिया गया है"));
 				if (data.otp) {
 					console.log("OTP (dev only):", data.otp);
 					notify(`OTP (dev): ${data.otp}`);
 				}
 			} else {
 				const error = await res.json();
-				notify(error.error || "Failed to resend OTP");
+				notify(error.error || tr(lang, "Failed to resend OTP", "OTP दोबारा नहीं भेजा जा सका"));
 			}
 		} catch {
-			notify("Error resending OTP");
+			notify(tr(lang, "Error resending OTP", "OTP दोबारा भेजने में गड़बड़ हो गई"));
 		}
 	}
 
@@ -84,17 +87,17 @@ export default function AccountPage() {
 		<div className="max-w-wrap container-px py-12 min-h-[calc(100vh-200px)] flex items-center justify-center">
 			<div className="w-full max-w-2xl">
 				<div className="mb-8 text-center">
-					<h1 className="heading-underline text-(length:--text-h1) font-semibold tracking-wide text-(--color-darktext)">Account</h1>
+					<h1 className="heading-underline text-(length:--text-h1) font-semibold tracking-wide text-(--color-darktext)"><T en="Account" hi="अकाउंट" /></h1>
 					<p className="mt-3 text-(--color-muted)">
-						{signedInAs ? "Welcome back" : "Sign in to your account or register as a new partner shop"}
+						{signedInAs ? <T en="Welcome back" hi="आपका फिर से स्वागत है" /> : <T en="Sign in to your account or register as a new partner shop" hi="अपने अकाउंट में लॉग इन करें या नई पार्टनर दुकान के रूप में रजिस्टर करें" />}
 					</p>
 				</div>
 				{signedInAs === "admin" ? (
 					<div className="card flex flex-col items-center p-8 text-center sm:p-10" role="status" aria-live="polite">
 						<span className="h-8 w-8 animate-spin rounded-full border-[3px] border-primary/20 border-t-primary" aria-hidden />
-						<p className="mt-4 text-lg font-semibold text-(--color-darktext)">Opening your dashboard…</p>
+						<p className="mt-4 text-lg font-semibold text-(--color-darktext)"><T en="Opening your dashboard…" hi="आपका डैशबोर्ड खुल रहा है…" /></p>
 						<Link href="/admin" replace className="mt-2 text-sm font-semibold text-primary hover:underline">
-							Not opening? Tap here
+							<T en="Not opening? Tap here" hi="नहीं खुल रहा? यहाँ टैप करें" />
 						</Link>
 					</div>
 				) : signedInAs ? (
@@ -104,20 +107,20 @@ export default function AccountPage() {
 								<path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
 							</svg>
 						</div>
-						<p className="text-lg font-semibold text-(--color-darktext)">You&apos;re signed in</p>
+						<p className="text-lg font-semibold text-(--color-darktext)"><T en={<>You&apos;re signed in</>} hi="आप लॉग इन हैं" /></p>
 						<p className="mt-1 text-sm text-(--color-muted)">
-							See your bills, khata and orders, or continue shopping.
+							<T en="See your bills, khata and orders, or continue shopping." hi="अपने बिल, खाता और ऑर्डर देखें, या ख़रीदारी जारी रखें।" />
 						</p>
 						<div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
 							<Link href="/dashboard" className="btn btn-primary px-6 py-3">
-								Go to my dashboard
+								<T en="Go to my dashboard" hi="मेरे डैशबोर्ड पर जाएँ" />
 							</Link>
 							<Link href="/shop" className="btn btn-outline px-6 py-3">
-								Go to shop
+								<T en="Go to shop" hi="उत्पाद देखें" />
 							</Link>
 							<form action="/api/auth/logout" method="post">
 								<button type="submit" className="btn btn-outline w-full px-6 py-3">
-									Log out
+									<T en="Log out" hi="लॉग आउट" />
 								</button>
 							</form>
 						</div>

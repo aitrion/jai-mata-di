@@ -1,10 +1,13 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { listProducts, getCategoryCounts } from "@/lib/db/products";
 import type { PaginatedResponse, Product } from "@/lib/types";
 import FilterBar from "@/components/FilterBar";
 import ProductCard from "@/components/ProductCard";
 import Pagination from "@/components/Pagination";
 import ShopHero from "./ShopHero";
+import { T } from "@/components/i18n/T";
+import { categoryHi } from "@/lib/categories";
 
 type SearchParams = {
 	page?: string;
@@ -15,6 +18,7 @@ type SearchParams = {
 };
 
 const SORTS = ["relevance", "price_asc", "price_desc", "newest"] as const;
+
 
 /** /shop link that keeps the other filters but changes the given ones. */
 function shopHref(sp: SearchParams, changes: Partial<SearchParams>) {
@@ -53,16 +57,22 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
 		<div>
 			<ShopHero search={search} />
 			<div className="max-w-wrap container-px py-6 sm:py-8 md:py-10" id="products">
-				<FilterBar search={search} category={category} sort={sort} categories={categories} />
+				<FilterBar search={search} category={category} sort={sort} categories={categories.map((c) => ({ ...c, hi: categoryHi(c.name) }))} />
 
 				{/* Active filters */}
 				{filtered && (
 					<div className="mt-4 flex flex-wrap items-center gap-2 text-sm">
-						<span className="text-slate-500">Showing:</span>
-						{category && <FilterChip label={`Category: ${categoryLabel}`} href={shopHref(sp, { category: undefined })} />}
+						<span className="text-slate-500">
+							<T en="Showing:" hi="दिखा रहे हैं:" />
+						</span>
+						{category && (
+							<FilterChip label={`Category: ${categoryLabel}`} href={shopHref(sp, { category: undefined })}>
+								<T en={`Category: ${categoryLabel}`} hi={`कैटेगरी: ${categoryHi(categoryLabel)}`} />
+							</FilterChip>
+						)}
 						{search && <FilterChip label={`“${search}”`} href={shopHref(sp, { search: undefined })} />}
 						<Link href="/shop#products" className="rounded-lg px-2 py-1 font-semibold text-primary hover:bg-primary/10">
-							Clear all
+							<T en="Clear all" hi="सब हटाएँ" />
 						</Link>
 					</div>
 				)}
@@ -74,30 +84,43 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
 								{loadFailed ? "⚠️" : filtered ? "🔍" : "📦"}
 							</span>
 							<h2 className="mt-5 text-slate-900" style={{ fontSize: "clamp(1.25rem, 1vw + 1rem, 1.625rem)", lineHeight: 1.3 }}>
-								{loadFailed
-									? "We couldn't load the catalogue"
-									: category && !search
-										? `No products in “${categoryLabel}” yet`
-										: filtered
-											? "No products match your search"
-											: "The catalogue is being updated"}
+								{loadFailed ? (
+									<T en="We couldn't load the catalogue" hi="कैटलॉग लोड नहीं हो पाया" />
+								) : category && !search ? (
+									<T en={`No products in “${categoryLabel}” yet`} hi={`“${categoryHi(categoryLabel)}” में अभी कोई उत्पाद नहीं है`} />
+								) : filtered ? (
+									<T en="No products match your search" hi="आपकी खोज से कोई उत्पाद नहीं मिला" />
+								) : (
+									<T en="The catalogue is being updated" hi="कैटलॉग अपडेट हो रहा है" />
+								)}
 							</h2>
 							<p className="mt-2 text-sm leading-relaxed text-slate-600 sm:text-base">
-								{loadFailed
-									? "Something went wrong on our side. Please refresh the page in a moment, or call us and we'll help you directly."
-									: filtered
-										? "We may still be able to supply it. Try another category or a different spelling, or ask us and we'll arrange it for you."
-										: "New products are being added. Call or WhatsApp us for today's price list."}
+								{loadFailed ? (
+									<T
+										en="Something went wrong on our side. Please refresh the page in a moment, or call us and we'll help you directly."
+										hi="हमारी तरफ़ से कुछ गड़बड़ हो गई। थोड़ी देर में पेज रिफ़्रेश करें, या हमें कॉल करें, हम सीधे आपकी मदद करेंगे।"
+									/>
+								) : filtered ? (
+									<T
+										en="We may still be able to supply it. Try another category or a different spelling, or ask us and we'll arrange it for you."
+										hi="हो सकता है हम फिर भी इसे दे सकें। दूसरी कैटेगरी या दूसरी स्पेलिंग से खोजें, या हमसे पूछें, हम आपके लिए मँगवा देंगे।"
+									/>
+								) : (
+									<T
+										en="New products are being added. Call or WhatsApp us for today's price list."
+										hi="नए उत्पाद जोड़े जा रहे हैं। आज की रेट लिस्ट के लिए हमें कॉल या WhatsApp करें।"
+									/>
+								)}
 							</p>
 
 							<div className="mt-6 flex w-full flex-col justify-center gap-2.5 sm:w-auto sm:flex-row">
 								{filtered ? (
 									<Link href="/shop#products" className="inline-flex h-11 items-center justify-center rounded-xl bg-linear-to-r from-primary to-secondary px-5 text-sm font-semibold text-white shadow-sm transition hover:shadow-md">
-										View all products
+										<T en="View all products" hi="सभी उत्पाद देखें" />
 									</Link>
 								) : (
 									<Link href="/shop" className="inline-flex h-11 items-center justify-center rounded-xl bg-linear-to-r from-primary to-secondary px-5 text-sm font-semibold text-white shadow-sm transition hover:shadow-md">
-										Refresh
+										<T en="Refresh" hi="रिफ़्रेश करें" />
 									</Link>
 								)}
 								<a
@@ -106,16 +129,18 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
 									rel="noopener noreferrer"
 									className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-5 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-100"
 								>
-									Ask on WhatsApp
+									<T en="Ask on WhatsApp" hi="WhatsApp पर पूछें" />
 								</a>
 								<Link href="/contact" className="inline-flex h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">
-									Contact us
+									<T en="Contact us" hi="संपर्क करें" />
 								</Link>
 							</div>
 
 							{!loadFailed && otherCategories.length > 0 && (
 								<div className="mt-8 w-full border-t border-slate-100 pt-6">
-									<p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Browse categories with products</p>
+									<p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+										<T en="Browse categories with products" hi="इन कैटेगरी में उत्पाद देखें" />
+									</p>
 									<div className="mt-3 flex flex-wrap justify-center gap-2">
 										{otherCategories.map((c) => (
 											<Link
@@ -123,7 +148,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
 												href={shopHref({}, { category: c.name })}
 												className="rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-sm font-medium text-slate-700 transition hover:border-primary hover:text-primary"
 											>
-												{c.name} <span className="text-slate-400">{c.count}</span>
+												<T en={c.name} hi={categoryHi(c.name)} /> <span className="text-slate-400">{c.count}</span>
 											</Link>
 										))}
 									</div>
@@ -135,10 +160,16 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
 					<>
 						<div className="mb-4 mt-6 flex flex-col items-start justify-between gap-1 sm:mb-6 sm:mt-8 sm:flex-row sm:items-end sm:gap-4">
 							<h2 className="min-w-0 text-slate-900" style={{ fontSize: "clamp(1.125rem, 0.5vw + 1rem, 1.375rem)", lineHeight: 1.3 }}>
-								{search ? `Results for “${search}”` : categoryLabel ?? "All products"}
+								{search ? (
+									<T en={`Results for “${search}”`} hi={`“${search}” के नतीजे`} />
+								) : categoryLabel ? (
+									<T en={categoryLabel} hi={categoryHi(categoryLabel)} />
+								) : (
+									<T en="All products" hi="सभी उत्पाद" />
+								)}
 							</h2>
 							<p className="whitespace-nowrap text-sm text-slate-500">
-								{data.totalCount} {data.totalCount === 1 ? "product" : "products"}
+								{data.totalCount} <T en={data.totalCount === 1 ? "product" : "products"} hi="उत्पाद" />
 							</p>
 						</div>
 						<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4">
@@ -152,9 +183,22 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
 				{data.totalCount > 0 && (
 					<div className="mt-8 flex flex-col items-center justify-between gap-4 text-xs sm:mt-12 sm:flex-row sm:text-sm">
 						<p className="text-center text-slate-500 sm:text-left">
-							Showing <span className="font-semibold text-slate-900">{(data.page - 1) * data.pageSize + 1}</span>–
-							<span className="font-semibold text-slate-900">{Math.min(data.page * data.pageSize, data.totalCount)}</span> of{" "}
-							<span className="font-semibold text-slate-900">{data.totalCount}</span> results
+							<T
+								en={
+									<>
+										Showing <span className="font-semibold text-slate-900">{(data.page - 1) * data.pageSize + 1}</span>–
+										<span className="font-semibold text-slate-900">{Math.min(data.page * data.pageSize, data.totalCount)}</span> of{" "}
+										<span className="font-semibold text-slate-900">{data.totalCount}</span> results
+									</>
+								}
+								hi={
+									<>
+										<span className="font-semibold text-slate-900">{data.totalCount}</span> में से{" "}
+										<span className="font-semibold text-slate-900">{(data.page - 1) * data.pageSize + 1}</span>–
+										<span className="font-semibold text-slate-900">{Math.min(data.page * data.pageSize, data.totalCount)}</span> दिखा रहे हैं
+									</>
+								}
+							/>
 						</p>
 						<Pagination page={data.page} totalPages={data.totalPages} basePath="/shop" params={{ search, category, sort, pageSize }} />
 					</div>
@@ -164,14 +208,15 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
 	);
 }
 
-function FilterChip({ label, href }: { label: string; href: string }) {
+/** `label` is the English text (also used for the aria-label); `children` overrides what is shown. */
+function FilterChip({ label, href, children }: { label: string; href: string; children?: ReactNode }) {
 	return (
 		<Link
 			href={href}
 			className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 py-1 pl-3 pr-2 font-medium text-primary transition hover:bg-primary/15"
 			aria-label={`Remove filter ${label}`}
 		>
-			{label}
+			{children ?? label}
 			<span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary/15 text-xs" aria-hidden>
 				✕
 			</span>

@@ -1,13 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
+import { T } from "@/components/i18n/T";
 import { formatINR } from "@/lib/billing";
+import { useLang, tr } from "@/lib/i18n-client";
 import { formatDay, formatTime } from "@/lib/khata";
 import type { Bill } from "@/lib/db/bills";
 import type { LedgerEntry } from "@/lib/db/ledger";
 import type { Order, Shop } from "@/lib/types";
-import { KhataLedger, KhataSummary } from "./khata";
+import { entryLabel, KhataLedger, KhataSummary } from "./khata";
 import { Icon, type IconName } from "./icons";
 import BillsTab from "./BillsTab";
 import OrdersTab, { OrderStatusChip } from "./OrdersTab";
@@ -41,15 +43,16 @@ type Props = {
 	focusPassword?: boolean;
 };
 
-const TABS: { id: DashboardTab; label: string; short: string; icon: IconName }[] = [
-	{ id: "home", label: "Overview", short: "Home", icon: "home" },
-	{ id: "orders", label: "Orders", short: "Orders", icon: "orders" },
-	{ id: "khata", label: "Khata", short: "Khata", icon: "khata" },
-	{ id: "bills", label: "Bills", short: "Bills", icon: "bill" },
-	{ id: "account", label: "Account", short: "Account", icon: "user" },
+const TABS: { id: DashboardTab; label: string; labelHi: string; short: string; shortHi: string; icon: IconName }[] = [
+	{ id: "home", label: "Overview", labelHi: "सारांश", short: "Home", shortHi: "होम", icon: "home" },
+	{ id: "orders", label: "Orders", labelHi: "ऑर्डर", short: "Orders", shortHi: "ऑर्डर", icon: "orders" },
+	{ id: "khata", label: "Khata", labelHi: "खाता", short: "Khata", shortHi: "खाता", icon: "khata" },
+	{ id: "bills", label: "Bills", labelHi: "बिल", short: "Bills", shortHi: "बिल", icon: "bill" },
+	{ id: "account", label: "Account", labelHi: "अकाउंट", short: "Account", shortHi: "अकाउंट", icon: "user" },
 ];
 
 export default function CustomerDashboard({ email, shop, summary, entries, bills, orders, olderOrders = 0, initialTab, focusPassword }: Props) {
+	const lang = useLang();
 	const [tab, setTab] = useState<DashboardTab>(initialTab);
 	const [openBillId, setOpenBillId] = useState<string | null>(null);
 	// Bumped to open the "new order" form from anywhere (header button, overview).
@@ -77,6 +80,7 @@ export default function CustomerDashboard({ email, shop, summary, entries, bills
 	const pending = orders.filter((o) => o.status === "pending" || o.status === "confirmed" || o.status === "shipped").length;
 	const greetName = shop.owner_name?.trim() || shop.name;
 	const counts: Partial<Record<DashboardTab, number>> = { orders: pending, bills: bills.length };
+	const current = TABS.find((t) => t.id === tab);
 
 	return (
 		<div className="bg-linear-to-b from-sky-50/60 via-slate-50 to-slate-50">
@@ -85,7 +89,7 @@ export default function CustomerDashboard({ email, shop, summary, entries, bills
 				{tab !== "home" && (
 					<div className="flex items-center justify-between gap-3 md:hidden">
 						<p className="font-bold text-slate-900" style={{ fontSize: "1.375rem", lineHeight: 1.2 }}>
-							{TABS.find((t) => t.id === tab)?.label}
+							{current && <T en={current.label} hi={current.labelHi} />}
 						</p>
 						<p className="truncate text-sm text-slate-500">{shop.name}</p>
 					</div>
@@ -101,7 +105,9 @@ export default function CustomerDashboard({ email, shop, summary, entries, bills
 								{shop.name.trim().charAt(0).toUpperCase() || "?"}
 							</span>
 							<div className="min-w-0">
-								<p className="text-sm text-white/80">Namaste, {greetName}</p>
+								<p className="text-sm text-white/80">
+									<T en="Namaste" hi="नमस्ते" />, {greetName}
+								</p>
 								<h1 className="truncate font-bold tracking-tight" style={{ fontSize: "clamp(1.375rem, 2vw + 0.875rem, 2rem)", lineHeight: 1.2, color: "#fff" }}>
 									{shop.name}
 								</h1>
@@ -114,22 +120,26 @@ export default function CustomerDashboard({ email, shop, summary, entries, bills
 								onClick={newOrder}
 								className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-white px-4 text-sm font-semibold text-[#0A7BBF] shadow-sm transition hover:bg-sky-50"
 							>
-								<Icon name="plus" className="h-4 w-4" /> New order
+								<Icon name="plus" className="h-4 w-4" /> <T en="New order" hi="नया ऑर्डर" />
 							</button>
 							<Link
 								href="/shop"
 								className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-white/10 px-4 text-sm font-semibold text-white ring-1 ring-white/40 transition hover:bg-white/20"
 							>
 								<Icon name="store" className="h-4 w-4" />
-								<span className="sm:hidden">Products</span>
-								<span className="hidden sm:inline">Browse products</span>
+								<span className="sm:hidden">
+									<T en="Products" hi="उत्पाद" />
+								</span>
+								<span className="hidden sm:inline">
+									<T en="Browse products" hi="उत्पाद देखें" />
+								</span>
 							</Link>
 						</div>
 					</div>
 				</section>
 
 				{/* Tabs: a bar on tablets and computers, a bottom bar on phones */}
-				<nav aria-label="Dashboard sections" className="sticky top-[5.75rem] z-30 hidden md:block">
+				<nav aria-label={tr(lang, "Dashboard sections", "डैशबोर्ड के हिस्से")} className="sticky top-[5.75rem] z-30 hidden md:block">
 					<div role="tablist" className="flex gap-1 rounded-2xl bg-white/90 p-1.5 shadow-sm ring-1 ring-slate-200/80 backdrop-blur">
 						{TABS.map((t) => (
 							<button
@@ -143,7 +153,7 @@ export default function CustomerDashboard({ email, shop, summary, entries, bills
 								}`}
 							>
 								<Icon name={t.icon} className="h-4.5 w-4.5" />
-								{t.label}
+								<T en={t.label} hi={t.labelHi} />
 								{!!counts[t.id] && (
 									<span className={`rounded-full px-2 py-0.5 text-xs ${tab === t.id ? "bg-white/20 text-white" : "bg-slate-100 text-slate-600"}`}>{counts[t.id]}</span>
 								)}
@@ -152,7 +162,7 @@ export default function CustomerDashboard({ email, shop, summary, entries, bills
 					</div>
 				</nav>
 
-				<div role="tabpanel" aria-label={TABS.find((t) => t.id === tab)?.label}>
+				<div role="tabpanel" aria-label={current && tr(lang, current.label, current.labelHi)}>
 					{tab === "home" && <Overview summary={summary} entries={entries} orders={orders} onGo={choose} onNewOrder={newOrder} onOpenBill={openBill} />}
 					{tab === "orders" && <OrdersTab key={composeKey} orders={orders} olderHidden={olderOrders} startOrdering={composeKey > 0 || orders.length === 0} onOpenBill={openBill} />}
 					{tab === "khata" && (
@@ -160,9 +170,15 @@ export default function CustomerDashboard({ email, shop, summary, entries, bills
 							<KhataSummary {...summary} />
 							<p className="flex items-start gap-2 rounded-2xl bg-white px-4 py-3 text-sm text-slate-600 ring-1 ring-slate-200/80">
 								<Icon name="eye" className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
-								Bills, delivered orders and amounts due add to your balance; payments take it off. Only Jai Mata Di can add or change entries. Call us if something looks wrong.
+								<T
+									en="Bills, delivered orders and amounts due add to your balance; payments take it off. Only Jai Mata Di can add or change entries. Call us if something looks wrong."
+									hi="बिल, डिलीवर हुए ऑर्डर और बकाया रकम आपके बैलेंस में जुड़ते हैं; भुगतान से बैलेंस घटता है। एंट्री सिर्फ़ जय माता दी ही जोड़ या बदल सकते हैं। कुछ गलत लगे तो हमें कॉल करें।"
+								/>
 							</p>
-							<KhataLedger entries={entries} emptyText="Nothing in your khata yet. Bills and payments will show up here." />
+							<KhataLedger
+								entries={entries}
+								emptyText={<T en="Nothing in your khata yet. Bills and payments will show up here." hi="आपके खाते में अभी कुछ नहीं है। बिल और भुगतान यहाँ दिखेंगे।" />}
+							/>
 						</div>
 					)}
 					{tab === "bills" && <BillsTab bills={bills} openId={openBillId} onOpenChange={setOpenBillId} />}
@@ -177,7 +193,7 @@ export default function CustomerDashboard({ email, shop, summary, entries, bills
 
 			{/* Phone bottom bar */}
 			<nav
-				aria-label="Dashboard sections"
+				aria-label={tr(lang, "Dashboard sections", "डैशबोर्ड के हिस्से")}
 				data-bottom-nav
 				className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_20px_rgba(15,23,42,0.06)] backdrop-blur md:hidden"
 			>
@@ -198,7 +214,7 @@ export default function CustomerDashboard({ email, shop, summary, entries, bills
 									<span className="absolute -right-2 -top-1 min-w-4 rounded-full bg-rose-500 px-1 text-center text-[10px] leading-4 text-white">{counts[t.id]}</span>
 								)}
 							</span>
-							{t.short}
+							<T en={t.short} hi={t.shortHi} />
 						</button>
 					))}
 				</div>
@@ -231,9 +247,12 @@ function Overview({
 			<KhataSummary {...summary} />
 
 			<div className="grid gap-5 lg:grid-cols-2">
-				<Card title="Recent activity" action={entries.length > 0 ? { label: "Full khata", onClick: () => onGo("khata") } : undefined}>
+				<Card
+					title={<T en="Recent activity" hi="हाल का लेन-देन" />}
+					action={entries.length > 0 ? { label: <T en="Full khata" hi="पूरा खाता" />, onClick: () => onGo("khata") } : undefined}
+				>
 					{recent.length === 0 ? (
-						<Empty icon="khata" text="No bills or payments yet." />
+						<Empty icon="khata" text={<T en="No bills or payments yet." hi="अभी कोई बिल या भुगतान नहीं है।" />} />
 					) : (
 						<ul className="divide-y divide-slate-100">
 							{recent.map((e) => {
@@ -244,7 +263,7 @@ function Overview({
 											<Icon name={owed ? "arrowUp" : "arrowDown"} className="h-4 w-4" />
 										</span>
 										<div className="min-w-0 flex-1">
-											<p className="truncate text-sm font-semibold text-slate-900">{e.label}</p>
+											<p className="truncate text-sm font-semibold text-slate-900">{entryLabel(e)}</p>
 											<p className="text-xs text-slate-500">
 												{formatDay(e.at)}
 												{e.timed && <> · {formatTime(e.at)}</>}
@@ -261,12 +280,15 @@ function Overview({
 					)}
 				</Card>
 
-				<Card title="Recent orders" action={orders.length > 0 ? { label: "All orders", onClick: () => onGo("orders") } : undefined}>
+				<Card
+					title={<T en="Recent orders" hi="हाल के ऑर्डर" />}
+					action={orders.length > 0 ? { label: <T en="All orders" hi="सभी ऑर्डर" />, onClick: () => onGo("orders") } : undefined}
+				>
 					{recentOrders.length === 0 ? (
 						<div className="flex flex-col items-center py-6 text-center">
-							<Empty icon="orders" text="You haven't ordered yet." />
+							<Empty icon="orders" text={<T en="You haven't ordered yet." hi="आपने अभी तक कोई ऑर्डर नहीं किया है।" />} />
 							<button type="button" onClick={onNewOrder} className="btn btn-primary mt-3">
-								Place your first order
+								<T en="Place your first order" hi="अपना पहला ऑर्डर करें" />
 							</button>
 						</div>
 					) : (
@@ -275,7 +297,9 @@ function Overview({
 								<li key={o.id} className="flex items-center gap-3 py-3">
 									<div className="min-w-0 flex-1">
 										<p className="text-sm font-semibold text-slate-900">
-											#{o.id.slice(-6).toUpperCase()} <span className="font-normal text-slate-500">· {o.items.length} item{o.items.length === 1 ? "" : "s"}</span>
+											#{o.id.slice(-6).toUpperCase()} <span className="font-normal text-slate-500">
+												· <T en={`${o.items.length} item${o.items.length === 1 ? "" : "s"}`} hi={`${o.items.length} आइटम`} />
+											</span>
 										</p>
 										<p className="text-xs text-slate-500">{formatDay(o.createdAt)}</p>
 									</div>
@@ -283,7 +307,7 @@ function Overview({
 										<p className="text-sm font-bold tabular-nums text-slate-900">{formatINR(o.total)}</p>
 										{o.bill ? (
 											<button type="button" onClick={() => onOpenBill(o.bill!.id)} className="text-xs font-semibold text-primary hover:underline">
-												View bill
+												<T en="View bill" hi="बिल देखें" />
 											</button>
 										) : (
 											<OrderStatusChip status={o.status} small />
@@ -299,12 +323,12 @@ function Overview({
 			<div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
 				{(
 					[
-						["orders", "New order", "plus", onNewOrder],
-						["khata", "My khata", "khata", () => onGo("khata")],
-						["bills", "My bills", "bill", () => onGo("bills")],
-						["account", "Shop profile", "user", () => onGo("account")],
+						["orders", "New order", "नया ऑर्डर", "plus", onNewOrder],
+						["khata", "My khata", "मेरा खाता", "khata", () => onGo("khata")],
+						["bills", "My bills", "मेरे बिल", "bill", () => onGo("bills")],
+						["account", "Shop profile", "दुकान की प्रोफ़ाइल", "user", () => onGo("account")],
 					] as const
-				).map(([id, label, icon, onClick]) => (
+				).map(([id, label, labelHi, icon, onClick]) => (
 					<button
 						key={id}
 						type="button"
@@ -314,7 +338,9 @@ function Overview({
 						<span className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-50 text-[#0A7BBF] transition group-hover:bg-[#0A7BBF] group-hover:text-white">
 							<Icon name={icon} />
 						</span>
-						<span className="text-sm font-semibold text-slate-800">{label}</span>
+						<span className="text-sm font-semibold text-slate-800">
+							<T en={label} hi={labelHi} />
+						</span>
 					</button>
 				))}
 			</div>
@@ -322,7 +348,7 @@ function Overview({
 	);
 }
 
-function Card({ title, action, children }: { title: string; action?: { label: string; onClick: () => void }; children: React.ReactNode }) {
+function Card({ title, action, children }: { title: ReactNode; action?: { label: ReactNode; onClick: () => void }; children: React.ReactNode }) {
 	return (
 		<section className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-200/80 sm:p-6">
 			<div className="mb-1 flex items-center justify-between gap-3">
@@ -340,7 +366,7 @@ function Card({ title, action, children }: { title: string; action?: { label: st
 	);
 }
 
-function Empty({ icon, text }: { icon: IconName; text: string }) {
+function Empty({ icon, text }: { icon: IconName; text: ReactNode }) {
 	return (
 		<div className="flex flex-col items-center py-6 text-center">
 			<span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">

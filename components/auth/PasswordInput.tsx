@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { tr, useLang } from "@/lib/i18n-client";
 
 interface PasswordInputProps {
 	/** Input name attribute */
@@ -18,15 +19,16 @@ interface PasswordInputProps {
 /**
  * Reusable password input field with show/hide toggle
  */
-export default function PasswordInput({ name, placeholder = "Enter password", minLength, required = true, className }: PasswordInputProps) {
+export default function PasswordInput({ name, placeholder, minLength, required = true, className }: PasswordInputProps) {
 	const [showPassword, setShowPassword] = useState(false);
+	const lang = useLang();
 
 	return (
 		<div className="relative">
 			<input
 				name={name}
 				type={showPassword ? "text" : "password"}
-				placeholder={placeholder}
+				placeholder={placeholder ?? tr(lang, "Enter password", "पासवर्ड डालें")}
 				minLength={minLength}
 				className={className || "w-full rounded-lg border border-(--border-light) bg-white px-4 py-3 pr-12 text-sm sm:text-base text-(--color-darktext) transition-all duration-200 focus:border-(--color-primary) focus:outline-none focus:ring-2 focus:ring-(--color-ring) placeholder:text-(--color-muted)"}
 				required={required}
@@ -35,7 +37,7 @@ export default function PasswordInput({ name, placeholder = "Enter password", mi
 				type="button"
 				onClick={() => setShowPassword(!showPassword)}
 				className="absolute right-3 top-1/2 -translate-y-1/2 text-(--color-muted) transition-colors hover:text-(--color-darktext)"
-				aria-label={showPassword ? "Hide password" : "Show password"}
+				aria-label={showPassword ? tr(lang, "Hide password", "पासवर्ड छिपाएँ") : tr(lang, "Show password", "पासवर्ड दिखाएँ")}
 			>
 				{showPassword ? (
 					<svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
