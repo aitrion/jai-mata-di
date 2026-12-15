@@ -11,10 +11,10 @@ export default function ContactPage() {
 	return (
 		<div>
 			{/* Top banner */}
-			<section className="hero-gradient border-b border-(--color-border-light) relative overflow-hidden">
+			<section className="hero-gradient border-b border-border-light relative overflow-hidden">
 				<div className="absolute inset-0 overflow-hidden pointer-events-none">
-					<div className="absolute -top-40 -right-40 w-80 h-80 bg-(--color-primary)/5 rounded-full blur-3xl"></div>
-					<div className="absolute -bottom-40 -left-40 w-80 h-80 bg-(--color-secondary)/5 rounded-full blur-3xl"></div>
+					<div className="absolute -top-40 -right-40 w-80 h-80 bg-primary/5 rounded-full blur-3xl"></div>
+					<div className="absolute -bottom-40 -left-40 w-80 h-80 bg-secondary/5 rounded-full blur-3xl"></div>
 				</div>
 				<div className="relative max-w-wrap container-px py-16 sm:py-24">
 					<motion.div
@@ -22,7 +22,7 @@ export default function ContactPage() {
 						animate={{ opacity: 1, y: 0 }}
 						transition={{ duration: 0.3 }}
 					>
-						<h1 className="heading-underline text-(length:--text-h1) font-bold tracking-wide text-(--color-darktext)"><T en="Contact Us" hi="हमसे संपर्क करें" /></h1>
+						<h1 className="heading-underline text-(length:--text-h1) font-bold tracking-wide text-darktext"><T en="Contact Us" hi="हमसे संपर्क करें" /></h1>
 						<p className="mt-4 max-w-2xl text-lg text-black leading-relaxed">
 							<T
 								en={<>
@@ -59,23 +59,23 @@ export default function ContactPage() {
 						>
 							<div className="card p-6 sm:p-8 group hover-lift flex-1">
 								<div className="flex items-center gap-4">
-									<div className="h-14 w-14 rounded-xl bg-linear-to-br from-(--color-primary) to-(--color-secondary) flex items-center justify-center text-2xl shadow-lg shrink-0">
+									<div className="h-14 w-14 rounded-xl bg-linear-to-br from-primary to-secondary flex items-center justify-center text-2xl shadow-lg shrink-0">
 										⏰
 									</div>
 									<div>
-										<div className="text-sm font-semibold text-(--color-muted) mb-1"><T en="Business Hours" hi="काम का समय" /></div>
-										<div className="text-lg font-bold text-(--color-darktext)"><T en="Mon - Sat: 9AM - 7PM" hi="सोम - शनि: सुबह 9 - शाम 7" /></div>
+										<div className="text-sm font-semibold text-muted mb-1"><T en="Business Hours" hi="काम का समय" /></div>
+										<div className="text-lg font-bold text-darktext"><T en="Mon - Sat: 9AM - 7PM" hi="सोम - शनि: सुबह 9 - शाम 7" /></div>
 									</div>
 								</div>
 							</div>
 							<div className="card p-6 sm:p-8 group hover-lift flex-1">
 								<div className="flex items-center gap-4">
-									<div className="h-14 w-14 rounded-xl bg-linear-to-br from-(--color-primary) to-(--color-secondary) flex items-center justify-center text-2xl shadow-lg shrink-0">
+									<div className="h-14 w-14 rounded-xl bg-linear-to-br from-primary to-secondary flex items-center justify-center text-2xl shadow-lg shrink-0">
 										⚡
 									</div>
 									<div>
-										<div className="text-sm font-semibold text-(--color-muted) mb-1"><T en="Response Time" hi="जवाब का समय" /></div>
-										<div className="text-lg font-bold text-(--color-darktext)"><T en="Within 2 hours" hi="2 घंटे के अंदर" /></div>
+										<div className="text-sm font-semibold text-muted mb-1"><T en="Response Time" hi="जवाब का समय" /></div>
+										<div className="text-lg font-bold text-darktext"><T en="Within 2 hours" hi="2 घंटे के अंदर" /></div>
 									</div>
 								</div>
 							</div>
@@ -92,10 +92,10 @@ export default function ContactPage() {
 							transition={{ duration: 0.4, delay: 0.1 }}
 						>
 							<div className="flex items-center gap-3 mb-6">
-								<div className="h-12 w-12 rounded-xl bg-linear-to-br from-(--color-primary) to-(--color-secondary) flex items-center justify-center text-2xl shadow-lg">
+								<div className="h-12 w-12 rounded-xl bg-linear-to-br from-primary to-secondary flex items-center justify-center text-2xl shadow-lg">
 									🏢
 								</div>
-								<h2 className="text-2xl font-bold text-(--color-darktext)"><T en="Company Info" hi="कंपनी की जानकारी" /></h2>
+								<h2 className="text-2xl font-bold text-darktext"><T en="Company Info" hi="कंपनी की जानकारी" /></h2>
 							</div>
 							<div className="space-y-4">
 								<div className="text-center mb-6">
@@ -110,30 +110,30 @@ export default function ContactPage() {
 									<div className="text-sm text-black mt-1"><T en={<>Proprietor: <strong className="text-black">Rani Kumari</strong></>} hi={<>प्रोप्राइटर: <strong className="text-black">रानी कुमारी</strong></>} /></div>
 								</div>
 								<div className="flex items-start gap-3">
-									<div className="h-10 w-10 rounded-lg bg-linear-to-br from-(--color-primary)/10 to-(--color-secondary)/10 flex items-center justify-center shrink-0">
+									<div className="h-10 w-10 rounded-lg bg-linear-to-br from-primary/10 to-secondary/10 flex items-center justify-center shrink-0">
 										<span className="text-lg">📋</span>
 									</div>
 									<div>
-										<div className="text-sm text-(--color-muted)"><T en="GST Number" hi="GST नंबर" /></div>
-										<div className="font-semibold text-(--color-darktext)">10GZAPK5843L1ZB</div>
+										<div className="text-sm text-muted"><T en="GST Number" hi="GST नंबर" /></div>
+										<div className="font-semibold text-darktext">10GZAPK5843L1ZB</div>
 									</div>
 								</div>
 								<div className="flex items-start gap-3">
-									<div className="h-10 w-10 rounded-lg bg-linear-to-br from-(--color-primary)/10 to-(--color-secondary)/10 flex items-center justify-center shrink-0">
+									<div className="h-10 w-10 rounded-lg bg-linear-to-br from-primary/10 to-secondary/10 flex items-center justify-center shrink-0">
 										<span className="text-lg">📍</span>
 									</div>
 									<div>
-										<div className="text-sm text-(--color-muted)"><T en="Location" hi="पता" /></div>
-										<div className="font-semibold text-(--color-darktext)"><T en="Katihar, Bihar (854104)" hi="कटिहार, बिहार (854104)" /></div>
+										<div className="text-sm text-muted"><T en="Location" hi="पता" /></div>
+										<div className="font-semibold text-darktext"><T en="Katihar, Bihar (854104)" hi="कटिहार, बिहार (854104)" /></div>
 									</div>
 								</div>
 								<div className="flex items-start gap-3">
-									<div className="h-10 w-10 rounded-lg bg-linear-to-br from-(--color-primary)/10 to-(--color-secondary)/10 flex items-center justify-center shrink-0">
+									<div className="h-10 w-10 rounded-lg bg-linear-to-br from-primary/10 to-secondary/10 flex items-center justify-center shrink-0">
 										<span className="text-lg">📞</span>
 									</div>
 									<div>
-										<div className="text-sm text-(--color-muted)"><T en="Phone" hi="फ़ोन" /></div>
-										<a href="tel:+918789853926" className="font-semibold text-black hover:text-(--color-primary) transition-colors">
+										<div className="text-sm text-muted"><T en="Phone" hi="फ़ोन" /></div>
+										<a href="tel:+918789853926" className="font-semibold text-black hover:text-primary transition-colors">
 											+91 87898 53926
 										</a>
 									</div>

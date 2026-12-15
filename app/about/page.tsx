@@ -24,11 +24,11 @@ export default function AboutPage() {
 	return (
 		<div className="relative">
 			{/* Hero banner */}
-			<section className="relative overflow-hidden hero-gradient border-b border-(--color-border-light)">
+			<section className="relative overflow-hidden hero-gradient border-b border-border-light">
 				{/* Decorative background elements */}
 				<div className="absolute inset-0 overflow-hidden pointer-events-none">
-					<div className="absolute -top-40 -right-40 w-80 h-80 bg-(--color-primary)/5 rounded-full blur-3xl"></div>
-					<div className="absolute -bottom-40 -left-40 w-80 h-80 bg-(--color-secondary)/5 rounded-full blur-3xl"></div>
+					<div className="absolute -top-40 -right-40 w-80 h-80 bg-primary/5 rounded-full blur-3xl"></div>
+					<div className="absolute -bottom-40 -left-40 w-80 h-80 bg-secondary/5 rounded-full blur-3xl"></div>
 				</div>
 
 				<div className="relative max-w-wrap container-px py-16 sm:py-24">
@@ -48,7 +48,7 @@ export default function AboutPage() {
 									alt={tr(lang, "Jai Mata Di Enterprises logo", "जय माता दी एंटरप्राइजेज़ लोगो")}
 									width={100}
 									height={100}
-									className="rounded-2xl ring-4 ring-(--color-primary)/20 shadow-xl"
+									className="rounded-2xl ring-4 ring-primary/20 shadow-xl"
 									priority
 								/>
 							</motion.div>
@@ -62,27 +62,27 @@ export default function AboutPage() {
 									alt={tr(lang, "Rani Kumari - Proprietor", "रानी कुमारी - प्रोप्राइटर")}
 									width={120}
 									height={120}
-									className="rounded-2xl ring-4 ring-(--color-primary)/20 shadow-xl mx-auto object-cover"
+									className="rounded-2xl ring-4 ring-primary/20 shadow-xl mx-auto object-cover"
 									priority
 								/>
-								<p className="mt-2 text-sm font-semibold text-(--color-darktext)"><T en="Mrs. Rani Kumari" hi="श्रीमती रानी कुमारी" /></p>
-								<p className="text-xs text-(--color-muted)"><T en="Proprietor" hi="प्रोप्राइटर" /></p>
+								<p className="mt-2 text-sm font-semibold text-darktext"><T en="Mrs. Rani Kumari" hi="श्रीमती रानी कुमारी" /></p>
+								<p className="text-xs text-muted"><T en="Proprietor" hi="प्रोप्राइटर" /></p>
 							</motion.div>
 						</div>
 						<div className="flex-1">
-							<h1 className="heading-underline text-(length:--text-h1) font-bold tracking-tight text-(--color-darktext)">
+							<h1 className="heading-underline text-(length:--text-h1) font-bold tracking-tight text-darktext">
 								<T en="About Jai Mata Di Enterprises" hi="जय माता दी एंटरप्राइजेज़ के बारे में" />
 							</h1>
 							<p className="mt-6 max-w-3xl text-lg leading-relaxed text-black">
 								<T
 									en={<>
 										Jai Mata Di Enterprises is a trusted wholesale medical supplier serving the Katihar region with genuine pharmaceutical products. 
-										Founded and led by <strong className="text-(--color-primary)">Mrs. Rani Kumari</strong>, we have built a reputation for authenticity, 
+										Founded and led by <strong className="text-primary">Mrs. Rani Kumari</strong>, we have built a reputation for authenticity, 
 										competitive pricing, and reliable service.
 									</>}
 									hi={<>
 										जय माता दी एंटरप्राइजेज़ कटिहार क्षेत्र में असली दवाइयों का भरोसेमंद थोक सप्लायर है।{" "}
-										<strong className="text-(--color-primary)">श्रीमती रानी कुमारी</strong> द्वारा शुरू और संचालित, हमने असली माल,{" "}
+										<strong className="text-primary">श्रीमती रानी कुमारी</strong> द्वारा शुरू और संचालित, हमने असली माल,{" "}
 										सही कीमत और भरोसेमंद सेवा के लिए अपनी पहचान बनाई है।
 									</>}
 								/>
@@ -91,12 +91,12 @@ export default function AboutPage() {
 								<T
 									en={<>
 										We purchase medicines directly from pharmaceutical manufacturers and supply them to local medical shops, ensuring 
-										<strong className="text-(--color-darktext)"> 20+ medical shops</strong> receive authentic products with prompt deliveries. 
+										<strong className="text-darktext"> 20+ medical shops</strong> receive authentic products with prompt deliveries. 
 										Our commitment to quality and customer satisfaction has made us a preferred partner in the healthcare supply chain.
 									</>}
 									hi={<>
 										हम दवाइयाँ सीधे दवा कंपनियों से खरीदते हैं और आस-पास की मेडिकल दुकानों तक पहुँचाते हैं, ताकि{" "}
-										<strong className="text-(--color-darktext)">20+ मेडिकल दुकानों</strong> को असली माल समय पर मिले।{" "}
+										<strong className="text-darktext">20+ मेडिकल दुकानों</strong> को असली माल समय पर मिले।{" "}
 										क्वालिटी और ग्राहकों की संतुष्टि पर हमारे ध्यान की वजह से दवा सप्लाई में लोग हम पर भरोसा करते हैं।
 									</>}
 								/>
@@ -127,9 +127,9 @@ export default function AboutPage() {
 								<div className={`h-16 w-16 rounded-2xl bg-linear-to-br ${stat.gradient} flex items-center justify-center text-3xl mb-4 shadow-lg group-hover:scale-110 transition-transform`}>
 									{stat.icon}
 								</div>
-								<div className="text-sm font-semibold text-(--color-primary) mb-1"><T en={stat.label} hi={stat.labelHi} /></div>
-								<div className="text-2xl font-bold text-(--color-darktext)"><T en={stat.value} hi={stat.valueHi} /></div>
-								<div className="text-sm text-(--color-muted) mt-1"><T en={stat.desc} hi={stat.descHi} /></div>
+								<div className="text-sm font-semibold text-primary mb-1"><T en={stat.label} hi={stat.labelHi} /></div>
+								<div className="text-2xl font-bold text-darktext"><T en={stat.value} hi={stat.valueHi} /></div>
+								<div className="text-sm text-muted mt-1"><T en={stat.desc} hi={stat.descHi} /></div>
 							</motion.div>
 						))}
 					</motion.div>
@@ -143,7 +143,7 @@ export default function AboutPage() {
 					animate={{ opacity: 1, y: 0 }}
 					transition={{ duration: 0.3 }}
 				>
-					<h2 className="heading-underline text-(length:--text-h2) font-bold text-(--color-darktext) text-center mb-12">
+					<h2 className="heading-underline text-(length:--text-h2) font-bold text-darktext text-center mb-12">
 						<T en="How We Work" hi="हम कैसे काम करते हैं" />
 					</h2>
 					<div className="grid gap-8 sm:grid-cols-3">
@@ -191,11 +191,11 @@ export default function AboutPage() {
 											{step.icon}
 										</div>
 										<div>
-											<div className="text-xs font-bold text-(--color-primary) mb-1"><T en={`STEP ${step.number}`} hi={`स्टेप ${step.number}`} /></div>
-											<h3 className="text-xl font-bold text-(--color-darktext)"><T en={step.title} hi={step.titleHi} /></h3>
+											<div className="text-xs font-bold text-primary mb-1"><T en={`STEP ${step.number}`} hi={`स्टेप ${step.number}`} /></div>
+											<h3 className="text-xl font-bold text-darktext"><T en={step.title} hi={step.titleHi} /></h3>
 										</div>
 									</div>
-									<p className="text-(--color-muted) leading-relaxed"><T en={step.description} hi={step.descriptionHi} /></p>
+									<p className="text-muted leading-relaxed"><T en={step.description} hi={step.descriptionHi} /></p>
 								</div>
 							</motion.div>
 						))}
@@ -204,7 +204,7 @@ export default function AboutPage() {
 			</section>
 
 			{/* Values Section */}
-			<section className="bg-linear-to-br from-(--surface-2) to-white py-16">
+			<section className="bg-linear-to-br from-surface-2 to-white py-16">
 				<div className="max-w-wrap container-px">
 					<motion.div
 						initial={{ opacity: 0, y: 20 }}
@@ -212,7 +212,7 @@ export default function AboutPage() {
 						transition={{ duration: 0.3 }}
 						className="text-center mb-12"
 					>
-						<h2 className="heading-underline text-(length:--text-h2) font-bold text-(--color-darktext) inline-block">
+						<h2 className="heading-underline text-(length:--text-h2) font-bold text-darktext inline-block">
 							<T en="Our Core Values" hi="हमारे मूल सिद्धांत" />
 						</h2>
 						<p className="mt-4 text-lg text-black max-w-2xl mx-auto">
@@ -237,8 +237,8 @@ export default function AboutPage() {
 								className="card p-6 text-center"
 							>
 								<div className="text-4xl mb-3">{value.icon}</div>
-								<h3 className="font-bold text-lg text-(--color-darktext) mb-2"><T en={value.title} hi={value.titleHi} /></h3>
-								<p className="text-sm text-(--color-muted)"><T en={value.desc} hi={value.descHi} /></p>
+								<h3 className="font-bold text-lg text-darktext mb-2"><T en={value.title} hi={value.titleHi} /></h3>
+								<p className="text-sm text-muted"><T en={value.desc} hi={value.descHi} /></p>
 							</motion.div>
 						))}
 					</div>
@@ -255,13 +255,13 @@ export default function AboutPage() {
 					transition={{ duration: 0.6 }}
 					className="text-center mb-12"
 				>
-					<h2 className="heading-underline text-(length:--text-h2) font-bold text-(--color-darktext) inline-block">
+					<h2 className="heading-underline text-(length:--text-h2) font-bold text-darktext inline-block">
 						<T en="Our Journey" hi="हमारा सफ़र" />
 					</h2>
 				</motion.div>
 				<div className="relative">
 					{/* Timeline line */}
-					<div className="absolute left-8 top-0 bottom-0 w-0.5 bg-linear-to-b from-(--color-primary) to-(--color-secondary) hidden sm:block"></div>
+					<div className="absolute left-8 top-0 bottom-0 w-0.5 bg-linear-to-b from-primary to-secondary hidden sm:block"></div>
 					<div className="space-y-8">
 						{[
 							{
@@ -302,14 +302,14 @@ export default function AboutPage() {
 								className="relative flex gap-6 items-start"
 							>
 								<div className="shrink-0">
-									<div className="h-16 w-16 rounded-full bg-linear-to-br from-(--color-primary) to-(--color-secondary) flex items-center justify-center text-2xl shadow-lg relative z-10">
+									<div className="h-16 w-16 rounded-full bg-linear-to-br from-primary to-secondary flex items-center justify-center text-2xl shadow-lg relative z-10">
 										{milestone.icon}
 									</div>
 								</div>
 								<div className="flex-1 card p-6">
-									<div className="text-sm font-bold text-(--color-primary) mb-2"><T en={milestone.year} hi={milestone.yearHi} /></div>
-									<h3 className="text-xl font-bold text-(--color-darktext) mb-3"><T en={milestone.title} hi={milestone.titleHi} /></h3>
-									<p className="text-(--color-muted) leading-relaxed"><T en={milestone.description} hi={milestone.descriptionHi} /></p>
+									<div className="text-sm font-bold text-primary mb-2"><T en={milestone.year} hi={milestone.yearHi} /></div>
+									<h3 className="text-xl font-bold text-darktext mb-3"><T en={milestone.title} hi={milestone.titleHi} /></h3>
+									<p className="text-muted leading-relaxed"><T en={milestone.description} hi={milestone.descriptionHi} /></p>
 								</div>
 							</motion.div>
 						))}

@@ -34,7 +34,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
 							animate={{ opacity: 1, y: 0, scale: 1 }}
 							exit={{ opacity: 0, y: -20, scale: 0.95 }}
 							transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
-							className="pointer-events-auto rounded-xl border-2 border-(--border-light) bg-white px-5 py-3 text-sm font-medium text-(--color-darktext) shadow-xl backdrop-blur-sm"
+							className="pointer-events-auto rounded-xl border-2 border-border-light bg-white px-5 py-3 text-sm font-medium text-darktext shadow-xl backdrop-blur-sm"
 						>
 							<div className="flex items-center gap-2">
 								<svg className="w-5 h-5 text-(--color-success) shrink-0" fill="currentColor" viewBox="0 0 20 20">

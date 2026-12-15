@@ -59,19 +59,19 @@ export default function LoginForm({ onForgotPassword }: LoginFormProps) {
 	return (
 		<form className="space-y-4 sm:space-y-5" onSubmit={handleSubmit}>
 			<div className="space-y-2">
-				<label className="block text-sm font-semibold text-(--color-darktext)">
+				<label className="block text-sm font-semibold text-darktext">
 					<T en="Email Address" hi="ईमेल" />
 				</label>
 				<input
 					name="email"
 					type="email"
 					placeholder={tr(lang, "Enter your email", "अपना ईमेल डालें")}
-					className="w-full rounded-lg border border-(--border-light) bg-white px-4 py-3 text-sm sm:text-base text-(--color-darktext) transition-all duration-200 focus:border-(--color-primary) focus:outline-none focus:ring-2 focus:ring-(--color-ring) placeholder:text-(--color-muted)"
+					className="w-full rounded-lg border border-border-light bg-white px-4 py-3 text-sm sm:text-base text-darktext transition-all duration-200 focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring placeholder:text-muted"
 					required
 				/>
 			</div>
 			<div className="space-y-2">
-				<label className="block text-sm font-semibold text-(--color-darktext)">
+				<label className="block text-sm font-semibold text-darktext">
 					<T en="Password" hi="पासवर्ड" />
 				</label>
 				<PasswordInput name="password" placeholder={tr(lang, "Enter your password", "अपना पासवर्ड डालें")} />
@@ -89,7 +89,7 @@ export default function LoginForm({ onForgotPassword }: LoginFormProps) {
 				<button
 					type="button"
 					onClick={onForgotPassword}
-					className="text-xs sm:text-sm text-(--color-primary) hover:underline text-center sm:text-right"
+					className="text-xs sm:text-sm text-primary hover:underline text-center sm:text-right"
 				>
 					<T en="Forgot Password?" hi="पासवर्ड भूल गए?" />
 				</button>

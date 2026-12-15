@@ -19,8 +19,8 @@ export default function PaginationInfo({ page, pageSize, totalCount, itemLabel }
 	const end = Math.min(page * pageSize, totalCount);
 
 	return (
-		<p className="text-sm text-(--color-muted)">
-			Showing <span className="font-semibold text-(--color-darktext)">{start}</span>–<span className="font-semibold text-(--color-darktext)">{end}</span> of <span className="font-semibold text-(--color-darktext)">{totalCount}</span> {itemLabel}
+		<p className="text-sm text-muted">
+			Showing <span className="font-semibold text-darktext">{start}</span>–<span className="font-semibold text-darktext">{end}</span> of <span className="font-semibold text-darktext">{totalCount}</span> {itemLabel}
 		</p>
 	);
 }

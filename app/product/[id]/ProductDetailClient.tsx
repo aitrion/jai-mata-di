@@ -56,7 +56,7 @@ export default function ProductDetailClient({ product, imageUrl, related }: { pr
 					transition={{ duration: 0.3 }}
 				>
 					<div className="mb-4">
-						<span className="text-sm text-(--color-primary) font-semibold">
+						<span className="text-sm text-primary font-semibold">
 							{product.categories[0] ? (
 								<T en={product.categories[0]} hi={categoryHi(product.categories[0])} />
 							) : (
@@ -64,23 +64,23 @@ export default function ProductDetailClient({ product, imageUrl, related }: { pr
 							)}
 						</span>
 					</div>
-					<h1 className="heading-underline text-(length:--text-h1) font-bold tracking-wide text-(--color-darktext)">{product.name}</h1>
-					<p className="mt-3 text-lg text-(--color-muted)">
-						<span className="font-semibold text-(--color-darktext)">{product.brand}</span> • {product.manufacturer}
+					<h1 className="heading-underline text-(length:--text-h1) font-bold tracking-wide text-darktext">{product.name}</h1>
+					<p className="mt-3 text-lg text-muted">
+						<span className="font-semibold text-darktext">{product.brand}</span> • {product.manufacturer}
 					</p>
 					
 					{/* Price Highlight */}
-					<div className="mt-6 p-6 rounded-2xl bg-linear-to-br from-(--color-primary)/10 to-(--color-secondary)/10 border-2 border-(--color-primary)/20">
+					<div className="mt-6 p-6 rounded-2xl bg-linear-to-br from-primary/10 to-secondary/10 border-2 border-primary/20">
 						<div className="flex items-baseline gap-4">
 							<div>
-								<div className="text-sm text-(--color-muted) mb-1">
+								<div className="text-sm text-muted mb-1">
 									<T en="Wholesale Price" hi="थोक कीमत" />
 								</div>
-								<div className="text-4xl font-bold text-(--color-primary)">₹{product.wholesale_price.toFixed(2)}</div>
+								<div className="text-4xl font-bold text-primary">₹{product.wholesale_price.toFixed(2)}</div>
 							</div>
 							<div className="ml-auto text-right">
-								<div className="text-sm text-(--color-muted) mb-1">MRP</div>
-								<div className="text-xl font-semibold text-(--color-darktext) line-through opacity-60">₹{product.mrp.toFixed(2)}</div>
+								<div className="text-sm text-muted mb-1">MRP</div>
+								<div className="text-xl font-semibold text-darktext line-through opacity-60">₹{product.mrp.toFixed(2)}</div>
 							</div>
 						</div>
 					</div>
@@ -95,14 +95,14 @@ export default function ProductDetailClient({ product, imageUrl, related }: { pr
 						transition={{ duration: 0.3 }}
 					>
 							<div className="flex items-center gap-3 mb-2">
-								<div className="h-10 w-10 rounded-lg bg-linear-to-br from-(--color-primary)/10 to-(--color-secondary)/10 flex items-center justify-center">
+								<div className="h-10 w-10 rounded-lg bg-linear-to-br from-primary/10 to-secondary/10 flex items-center justify-center">
 									<span className="text-xl">📦</span>
 								</div>
 								<div>
-									<div className="text-xs text-(--color-muted)">
+									<div className="text-xs text-muted">
 										<T en="Pack Size" hi="पैक साइज़" />
 									</div>
-									<div className="font-bold text-(--color-darktext)">{product.pack_size}</div>
+									<div className="font-bold text-darktext">{product.pack_size}</div>
 								</div>
 							</div>
 						</motion.div>
@@ -114,14 +114,14 @@ export default function ProductDetailClient({ product, imageUrl, related }: { pr
 						transition={{ duration: 0.3, delay: 0.05 }}
 					>
 							<div className="flex items-center gap-3 mb-2">
-								<div className="h-10 w-10 rounded-lg bg-linear-to-br from-(--color-primary)/10 to-(--color-secondary)/10 flex items-center justify-center">
+								<div className="h-10 w-10 rounded-lg bg-linear-to-br from-primary/10 to-secondary/10 flex items-center justify-center">
 									<span className="text-xl">🔢</span>
 								</div>
 								<div>
-									<div className="text-xs text-(--color-muted)">
+									<div className="text-xs text-muted">
 										<T en="Min. Order" hi="कम से कम ऑर्डर" />
 									</div>
-									<div className="font-bold text-(--color-darktext)">
+									<div className="font-bold text-darktext">
 										<T en={`${product.min_order_qty} units`} hi={`${product.min_order_qty} यूनिट`} />
 									</div>
 								</div>
@@ -132,10 +132,10 @@ export default function ProductDetailClient({ product, imageUrl, related }: { pr
 					{/* Description */}
 					{product.description && (
 						<div className="mt-6 card p-6">
-							<h3 className="font-bold text-lg text-(--color-darktext) mb-3">
+							<h3 className="font-bold text-lg text-darktext mb-3">
 								<T en="Product Description" hi="उत्पाद की जानकारी" />
 							</h3>
-							<p className="text-(--color-muted) leading-relaxed">{product.description}</p>
+							<p className="text-muted leading-relaxed">{product.description}</p>
 						</div>
 					)}
 
@@ -164,23 +164,23 @@ export default function ProductDetailClient({ product, imageUrl, related }: { pr
 					</div>
 
 					{/* Trust Badges */}
-					<div className="mt-8 pt-8 border-t border-(--border-light)">
+					<div className="mt-8 pt-8 border-t border-border-light">
 						<div className="grid grid-cols-3 gap-4 text-center">
 							<div>
 								<div className="text-2xl mb-2">✅</div>
-								<div className="text-xs text-(--color-muted)">
+								<div className="text-xs text-muted">
 									<T en="Genuine" hi="असली" />
 								</div>
 							</div>
 							<div>
 								<div className="text-2xl mb-2">🚚</div>
-								<div className="text-xs text-(--color-muted)">
+								<div className="text-xs text-muted">
 									<T en="Fast Delivery" hi="तेज़ डिलीवरी" />
 								</div>
 							</div>
 							<div>
 								<div className="text-2xl mb-2">💰</div>
-								<div className="text-xs text-(--color-muted)">
+								<div className="text-xs text-muted">
 									<T en="Best Price" hi="सही कीमत" />
 								</div>
 							</div>
@@ -198,10 +198,10 @@ export default function ProductDetailClient({ product, imageUrl, related }: { pr
 					transition={{ duration: 0.4 }}
 				>
 					<div className="flex items-center justify-between mb-8">
-						<h2 className="heading-underline text-2xl font-bold text-(--color-darktext) inline-block">
+						<h2 className="heading-underline text-2xl font-bold text-darktext inline-block">
 							<T en="Related Products" hi="मिलते-जुलते उत्पाद" />
 						</h2>
-						<Link href="/shop" className="text-sm text-(--color-primary) hover:text-(--color-secondary) font-semibold transition-colors">
+						<Link href="/shop" className="text-sm text-primary hover:text-secondary font-semibold transition-colors">
 							<T en="View All →" hi="सभी देखें →" />
 						</Link>
 					</div>

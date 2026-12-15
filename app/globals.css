@@ -129,7 +129,7 @@ h3 {
 
 /* Buttons - Modern & Professional - Enhanced for mobile */
 .btn {
-  @apply inline-flex items-center justify-center rounded-xl font-semibold transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--color-ring) focus-visible:ring-offset-2;
+  @apply inline-flex items-center justify-center rounded-xl font-semibold transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2;
   position: relative;
   overflow: hidden;
   /* Better mobile touch targets */
@@ -199,7 +199,7 @@ h3 {
 }
 
 .btn-ghost {
-  @apply text-(--color-primary) bg-transparent;
+  @apply text-primary bg-transparent;
 }
 
 .btn-ghost:hover {

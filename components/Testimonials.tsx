@@ -30,10 +30,10 @@ export default function Testimonials({ items = defaultItems }: { items?: Testimo
 				transition={{ duration: 0.6 }}
 				className="text-center mb-8"
 			>
-				<h2 className="heading-underline text-3xl md:text-4xl font-bold text-(--color-darktext) inline-block">
+				<h2 className="heading-underline text-3xl md:text-4xl font-bold text-darktext inline-block">
 					<T en="What Our Partners Say" hi="हमारे साथी क्या कहते हैं" />
 				</h2>
-				<p className="mt-4 text-lg text-(--color-muted) max-w-2xl mx-auto">
+				<p className="mt-4 text-lg text-muted max-w-2xl mx-auto">
 					<T en="Trusted by medical shops across Katihar for authentic products and reliable service" hi="असली सामान और भरोसेमंद सेवा के लिए पूरे कटिहार की मेडिकल दुकानों का भरोसा" />
 				</p>
 			</motion.div>
@@ -54,13 +54,13 @@ export default function Testimonials({ items = defaultItems }: { items?: Testimo
 								</svg>
 							))}
 						</div>
-						<p className="text-xl text-(--color-darktext) leading-relaxed">&quot;<T en={items[idx].quote} hi={items[idx].quoteHi ?? items[idx].quote} />&quot;</p>
-						<div className="mt-6 pt-6 border-t border-(--border-light)">
-							<p className="text-lg font-bold text-(--color-darktext)">{items[idx].author}</p>
+						<p className="text-xl text-darktext leading-relaxed">&quot;<T en={items[idx].quote} hi={items[idx].quoteHi ?? items[idx].quote} />&quot;</p>
+						<div className="mt-6 pt-6 border-t border-border-light">
+							<p className="text-lg font-bold text-darktext">{items[idx].author}</p>
 							{items[idx].role ? (
-								<p className="text-sm text-(--color-muted) mt-1"><T en={items[idx].role} hi={items[idx].roleHi ?? items[idx].role} /></p>
+								<p className="text-sm text-muted mt-1"><T en={items[idx].role} hi={items[idx].roleHi ?? items[idx].role} /></p>
 							) : (
-								<p className="text-sm text-(--color-muted) mt-1"><T en="Medical Shop Partner" hi="पार्टनर मेडिकल दुकान" /></p>
+								<p className="text-sm text-muted mt-1"><T en="Medical Shop Partner" hi="पार्टनर मेडिकल दुकान" /></p>
 							)}
 						</div>
 				</motion.div>
@@ -73,8 +73,8 @@ export default function Testimonials({ items = defaultItems }: { items?: Testimo
 							onClick={() => setIdx(i)}
 							className={`h-2 rounded-full transition-all ${
 								i === idx
-									? "w-8 bg-linear-to-r from-(--color-primary) to-(--color-secondary)"
-									: "w-2 bg-(--border-light) hover:bg-(--color-primary)/50"
+									? "w-8 bg-linear-to-r from-primary to-secondary"
+									: "w-2 bg-border-light hover:bg-primary/50"
 							}`}
 							aria-label={tr(lang, `Go to testimonial ${i + 1}`, `समीक्षा ${i + 1} देखें`)}
 						/>
