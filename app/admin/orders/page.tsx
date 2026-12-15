@@ -309,11 +309,11 @@ function AdminOrdersContent() {
 
 			{loading ? (
 				<div className="flex items-center justify-center py-12">
-					<p className="text-(--color-muted)">Loading orders...</p>
+					<p className="text-muted">Loading orders...</p>
 				</div>
 			) : orders.length === 0 ? (
 				<div className="card p-12 text-center">
-					<p className="text-(--color-muted)">
+					<p className="text-muted">
 						{currentSearch || currentStatus ? "No orders match this search." : "No orders found. Create your first order to get started."}
 					</p>
 				</div>
@@ -331,8 +331,8 @@ function AdminOrdersContent() {
 				<div className="card overflow-hidden p-0">
 					<div className="overflow-x-auto">
 						<table className="w-full table-auto" role="table" aria-label="Orders list">
-							<thead className="bg-(--surface-2)">
-								<tr className="text-left text-sm font-semibold text-(--color-darktext)">
+							<thead className="bg-surface-2">
+								<tr className="text-left text-sm font-semibold text-darktext">
 									<th scope="col" className="px-6 py-4">ID</th>
 									<th scope="col" className="px-6 py-4">Shop</th>
 									<th scope="col" className="px-6 py-4">Items</th>
@@ -344,11 +344,11 @@ function AdminOrdersContent() {
 				</thead>
 				<tbody>
 								{orders.map((o) => (
-									<tr key={o.id} className="border-b border-(--color-border-light) transition-colors hover:bg-(--surface-2)/50">
-										<td className="px-6 py-4 font-mono text-sm text-(--color-muted)">{o.id.slice(0, 8)}...</td>
+									<tr key={o.id} className="border-b border-border-light transition-colors hover:bg-surface-2/50">
+										<td className="px-6 py-4 font-mono text-sm text-muted">{o.id.slice(0, 8)}...</td>
 										<td className="px-6 py-4">{getShopName(o.shopId)}</td>
-										<td className="px-6 py-4 text-sm text-(--color-muted)">{o.items.length} item(s)</td>
-										<td className="px-6 py-4 font-semibold text-(--color-primary)">₹{o.total.toFixed(2)}</td>
+										<td className="px-6 py-4 text-sm text-muted">{o.items.length} item(s)</td>
+										<td className="px-6 py-4 font-semibold text-primary">₹{o.total.toFixed(2)}</td>
 										<td className="px-6 py-4">
 											<select
 												value={o.status}
@@ -362,7 +362,7 @@ function AdminOrdersContent() {
 												<option value="cancelled">Cancelled</option>
 											</select>
 										</td>
-										<td className="px-6 py-4 text-sm text-(--color-muted)">
+										<td className="px-6 py-4 text-sm text-muted">
 											{new Date(o.createdAt).toLocaleDateString()}
 										</td>
 										<td className="px-6 py-4">
@@ -383,7 +383,7 @@ function AdminOrdersContent() {
 												)}
 												<button
 													onClick={() => openEditModal(o)}
-													className="rounded-lg px-3 py-1.5 text-sm font-medium text-(--color-primary) transition-colors hover:bg-(--surface-2)"
+													className="rounded-lg px-3 py-1.5 text-sm font-medium text-primary transition-colors hover:bg-surface-2"
 													aria-label={`Edit order ${o.id}`}
 												>
 													<svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -627,7 +627,7 @@ export default function AdminOrdersPage() {
 		<Suspense fallback={
 			<div className="max-w-wrap container-px py-12">
 				<div className="card p-12 text-center">
-					<p className="text-(--color-muted)">Loading orders...</p>
+					<p className="text-muted">Loading orders...</p>
 				</div>
 			</div>
 		}>

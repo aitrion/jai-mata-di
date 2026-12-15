@@ -106,20 +106,20 @@ function AdminInventoryContent() {
 			{/* Stats cards: tap one to show only those products */}
 			<div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4 sm:gap-6">
 				<Link href={stockHref("")} className={`card block p-6 transition ${cardRing("")}`}>
-					<div className="text-sm text-(--color-muted)">Total Products</div>
-					<div className="mt-2 text-3xl font-bold text-(--color-darktext)">{stats ? stats.products : "–"}</div>
+					<div className="text-sm text-muted">Total Products</div>
+					<div className="mt-2 text-3xl font-bold text-darktext">{stats ? stats.products : "–"}</div>
 				</Link>
 				<Link href={stockHref("low")} className={`card block p-6 transition ${cardRing("low")}`}>
-					<div className="text-sm text-(--color-muted)">Low Stock (&lt; {LOW_STOCK_LIMIT})</div>
+					<div className="text-sm text-muted">Low Stock (&lt; {LOW_STOCK_LIMIT})</div>
 					<div className="mt-2 text-3xl font-bold text-yellow-600">{stats ? stats.low : "–"}</div>
 				</Link>
 				<Link href={stockHref("out")} className={`card block p-6 transition ${cardRing("out")}`}>
-					<div className="text-sm text-(--color-muted)">Out of Stock</div>
+					<div className="text-sm text-muted">Out of Stock</div>
 					<div className="mt-2 text-3xl font-bold text-red-600">{stats ? stats.out : "–"}</div>
 				</Link>
 				<div className="card p-6">
-					<div className="text-sm text-(--color-muted)">Total Inventory Value</div>
-					<div className="mt-2 text-3xl font-bold text-(--color-primary)">{stats ? formatINR(stats.value) : "–"}</div>
+					<div className="text-sm text-muted">Total Inventory Value</div>
+					<div className="mt-2 text-3xl font-bold text-primary">{stats ? formatINR(stats.value) : "–"}</div>
 				</div>
 			</div>
 
@@ -138,11 +138,11 @@ function AdminInventoryContent() {
 
 			{loading ? (
 				<div className="flex items-center justify-center py-12">
-					<p className="text-(--color-muted)">Loading inventory...</p>
+					<p className="text-muted">Loading inventory...</p>
 				</div>
 			) : products.length === 0 ? (
 				<div className="card p-12 text-center">
-					<p className="text-(--color-muted)">
+					<p className="text-muted">
 						{currentSearch || currentStock
 							? currentStock === "low" && !currentSearch
 								? "No products are low on stock."
@@ -166,8 +166,8 @@ function AdminInventoryContent() {
 				<div className="card overflow-hidden p-0">
 					<div className="overflow-x-auto">
 						<table className="w-full table-auto" role="table" aria-label="Inventory list">
-							<thead className="bg-(--surface-2)">
-								<tr className="text-left text-sm font-semibold text-(--color-darktext)">
+							<thead className="bg-surface-2">
+								<tr className="text-left text-sm font-semibold text-darktext">
 									<th scope="col" className="px-6 py-4">Product</th>
 									<th scope="col" className="px-6 py-4">Brand</th>
 									<th scope="col" className="px-6 py-4">Wholesale Price</th>
@@ -182,12 +182,12 @@ function AdminInventoryContent() {
 									const stockValue = p.stock * p.wholesale_price;
 									const stockStatus = stockLevel(p.stock);
 									return (
-										<tr key={p.id} className="border-b border-(--color-border-light) transition-colors hover:bg-(--surface-2)/50">
-											<td className="px-6 py-4 font-medium text-(--color-darktext)">{p.name}</td>
-											<td className="px-6 py-4 text-(--color-muted)">{p.brand}</td>
+										<tr key={p.id} className="border-b border-border-light transition-colors hover:bg-surface-2/50">
+											<td className="px-6 py-4 font-medium text-darktext">{p.name}</td>
+											<td className="px-6 py-4 text-muted">{p.brand}</td>
 											<td className="px-6 py-4">₹{p.wholesale_price.toFixed(2)}</td>
 											<td className="px-6 py-4 font-semibold">{p.stock}</td>
-											<td className="px-6 py-4 text-(--color-primary)">₹{stockValue.toFixed(2)}</td>
+											<td className="px-6 py-4 text-primary">₹{stockValue.toFixed(2)}</td>
 											<td className="px-6 py-4">
 												<span className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${
 													stockStatus === "out" ? "bg-red-100 text-red-800" :
@@ -412,7 +412,7 @@ export default function AdminInventoryPage() {
 		<Suspense fallback={
 			<div className="max-w-wrap container-px py-12">
 				<div className="card p-12 text-center">
-					<p className="text-(--color-muted)">Loading inventory...</p>
+					<p className="text-muted">Loading inventory...</p>
 				</div>
 			</div>
 		}>

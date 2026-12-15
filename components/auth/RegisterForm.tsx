@@ -66,67 +66,67 @@ export default function RegisterForm({ onSuccess }: RegisterFormProps) {
 		<form className="space-y-5" onSubmit={handleSubmit}>
 			<div className="grid gap-5 sm:grid-cols-2">
 				<div className="space-y-2">
-					<label className="block text-sm font-semibold text-(--color-darktext)">
+					<label className="block text-sm font-semibold text-darktext">
 						<T en="Shop Name" hi="दुकान का नाम" />
 					</label>
 					<input
 						name="name"
 						placeholder={tr(lang, "Enter shop name", "दुकान का नाम डालें")}
-						className="w-full rounded-lg border-2 border-(--color-border-light) bg-white px-4 py-3 text-(--color-darktext) transition-all duration-200 focus:border-(--color-primary) focus:outline-none focus:ring-2 focus:ring-(--color-ring)"
+						className="w-full rounded-lg border-2 border-border-light bg-white px-4 py-3 text-darktext transition-all duration-200 focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring"
 						required
 					/>
 				</div>
 				<div className="space-y-2">
-					<label className="block text-sm font-semibold text-(--color-darktext)">
+					<label className="block text-sm font-semibold text-darktext">
 						<T en="Phone Number" hi="फ़ोन नंबर" />
 					</label>
 					<input
 						name="phone"
 						type="tel"
 						placeholder={tr(lang, "Enter phone number", "फ़ोन नंबर डालें")}
-						className="w-full rounded-lg border-2 border-(--color-border-light) bg-white px-4 py-3 text-(--color-darktext) transition-all duration-200 focus:border-(--color-primary) focus:outline-none focus:ring-2 focus:ring-(--color-ring)"
+						className="w-full rounded-lg border-2 border-border-light bg-white px-4 py-3 text-darktext transition-all duration-200 focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring"
 						required
 					/>
 				</div>
 			</div>
 			<div className="space-y-2">
-				<label className="block text-sm font-semibold text-(--color-darktext)">
+				<label className="block text-sm font-semibold text-darktext">
 					<T en="Address" hi="पता" /> <span className="text-red-500">*</span>
 				</label>
 				<textarea
 					name="address"
 					rows={3}
 					placeholder={tr(lang, "Enter shop address", "दुकान का पता डालें")}
-					className="w-full rounded-lg border-2 border-(--color-border-light) bg-white px-4 py-3 text-(--color-darktext) transition-all duration-200 focus:border-(--color-primary) focus:outline-none focus:ring-2 focus:ring-(--color-ring) resize-none"
+					className="w-full rounded-lg border-2 border-border-light bg-white px-4 py-3 text-darktext transition-all duration-200 focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring resize-none"
 					required
 				/>
 			</div>
 			<div className="grid gap-5 sm:grid-cols-2">
 				<div className="space-y-2">
-					<label className="block text-sm font-semibold text-(--color-darktext)">
+					<label className="block text-sm font-semibold text-darktext">
 						<T en="Email Address" hi="ईमेल" /> <span className="text-red-500">*</span>
 					</label>
 					<input
 						name="email"
 						type="email"
 						placeholder={tr(lang, "Enter your email", "अपना ईमेल डालें")}
-						className="w-full rounded-lg border-2 border-(--color-border-light) bg-white px-4 py-3 text-(--color-darktext) transition-all duration-200 focus:border-(--color-primary) focus:outline-none focus:ring-2 focus:ring-(--color-ring)"
+						className="w-full rounded-lg border-2 border-border-light bg-white px-4 py-3 text-darktext transition-all duration-200 focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring"
 						required
 					/>
 				</div>
 				<div className="space-y-2">
-					<label className="block text-sm font-semibold text-(--color-darktext)">
-						<T en="GST Number" hi="GST नंबर" /> <span className="font-normal text-(--color-muted)"><T en="(optional)" hi="(ज़रूरी नहीं)" /></span>
+					<label className="block text-sm font-semibold text-darktext">
+						<T en="GST Number" hi="GST नंबर" /> <span className="font-normal text-muted"><T en="(optional)" hi="(ज़रूरी नहीं)" /></span>
 					</label>
 					<input
 						name="gst_number"
 						placeholder={tr(lang, "Enter GST number", "GST नंबर डालें")}
-						className="w-full rounded-lg border-2 border-(--color-border-light) bg-white px-4 py-3 text-(--color-darktext) transition-all duration-200 focus:border-(--color-primary) focus:outline-none focus:ring-2 focus:ring-(--color-ring)"
+						className="w-full rounded-lg border-2 border-border-light bg-white px-4 py-3 text-darktext transition-all duration-200 focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring"
 					/>
 				</div>
 			</div>
 			<div className="space-y-2">
-				<label className="block text-sm font-semibold text-(--color-darktext)">
+				<label className="block text-sm font-semibold text-darktext">
 					<T en="Password" hi="पासवर्ड" /> <span className="text-red-500">*</span>
 				</label>
 				<PasswordInput name="password" placeholder={tr(lang, "Create a password", "नया पासवर्ड बनाएँ")} minLength={6} />
@@ -137,7 +137,7 @@ export default function RegisterForm({ onSuccess }: RegisterFormProps) {
 			>
 				<T en="Register Shop" hi="दुकान रजिस्टर करें" />
 			</button>
-			<p className="text-center text-xs text-(--color-muted)">
+			<p className="text-center text-xs text-muted">
 				<T en="By registering, you agree to verify your email address." hi="रजिस्टर करके आप अपना ईमेल वेरिफ़ाई करने के लिए सहमत हैं।" />
 			</p>
 		</form>

@@ -198,10 +198,10 @@ export default function FAQPage() {
 	return (
 		<div className="relative">
 			{/* Hero banner */}
-			<section className="relative overflow-hidden hero-gradient border-b border-(--color-border-light)">
+			<section className="relative overflow-hidden hero-gradient border-b border-border-light">
 				<div className="absolute inset-0 overflow-hidden pointer-events-none">
-					<div className="absolute -top-40 -right-40 w-80 h-80 bg-(--color-primary)/5 rounded-full blur-3xl"></div>
-					<div className="absolute -bottom-40 -left-40 w-80 h-80 bg-(--color-secondary)/5 rounded-full blur-3xl"></div>
+					<div className="absolute -top-40 -right-40 w-80 h-80 bg-primary/5 rounded-full blur-3xl"></div>
+					<div className="absolute -bottom-40 -left-40 w-80 h-80 bg-secondary/5 rounded-full blur-3xl"></div>
 				</div>
 
 				<div className="relative max-w-wrap container-px py-16 sm:py-24">
@@ -210,10 +210,10 @@ export default function FAQPage() {
 						animate={{ opacity: 1, y: 0 }}
 						transition={{ duration: 0.3 }}
 					>
-						<h1 className="heading-underline text-(length:--text-h1) font-bold tracking-wide text-(--color-darktext) inline-block">
+						<h1 className="heading-underline text-(length:--text-h1) font-bold tracking-wide text-darktext inline-block">
 							<T en="Frequently Asked Questions" hi="अक्सर पूछे जाने वाले सवाल" />
 						</h1>
-						<p className="mt-4 max-w-2xl text-lg text-(--color-muted) leading-relaxed">
+						<p className="mt-4 max-w-2xl text-lg text-muted leading-relaxed">
 							<T en="Find answers to common questions about our products, services, orders, shipping, payments, and more." hi="हमारे उत्पाद, सेवाओं, ऑर्डर, शिपिंग, भुगतान और दूसरी बातों से जुड़े आम सवालों के जवाब यहाँ पाएँ।" />
 						</p>
 					</motion.div>
@@ -239,8 +239,8 @@ export default function FAQPage() {
 								}}
 								className={`px-4 py-2 rounded-lg font-semibold text-sm sm:text-base transition-all ${
 									selectedCategory === category.id
-										? "bg-linear-to-r from-(--color-primary) to-(--color-secondary) text-white shadow-lg"
-										: "bg-white text-(--color-darktext) border-2 border-(--border-light) hover:border-(--color-primary) hover:shadow-md"
+										? "bg-linear-to-r from-primary to-secondary text-white shadow-lg"
+										: "bg-white text-darktext border-2 border-border-light hover:border-primary hover:shadow-md"
 								}`}
 							>
 								<T en={category.label} hi={category.labelHi} />
@@ -261,10 +261,10 @@ export default function FAQPage() {
 							<div className="card overflow-hidden">
 								<button
 									onClick={() => setOpenIndex(openIndex === index ? null : index)}
-									className="w-full px-6 py-5 sm:px-8 sm:py-6 flex items-center justify-between text-left hover:bg-(--surface-2) transition-colors"
+									className="w-full px-6 py-5 sm:px-8 sm:py-6 flex items-center justify-between text-left hover:bg-surface-2 transition-colors"
 									aria-expanded={openIndex === index}
 								>
-									<h3 className="text-lg sm:text-xl font-bold text-(--color-darktext) pr-4 flex-1">
+									<h3 className="text-lg sm:text-xl font-bold text-darktext pr-4 flex-1">
 										<T en={faq.question} hi={faq.questionHi} />
 									</h3>
 									<motion.div
@@ -273,7 +273,7 @@ export default function FAQPage() {
 										className="shrink-0"
 									>
 										<svg
-											className="w-6 h-6 text-(--color-primary)"
+											className="w-6 h-6 text-primary"
 											fill="none"
 											stroke="currentColor"
 											viewBox="0 0 24 24"
@@ -297,7 +297,7 @@ export default function FAQPage() {
 											className="overflow-hidden"
 										>
 											<div className="px-6 sm:px-8 pb-5 sm:pb-6 pt-2">
-												<p className="text-(--color-muted) leading-relaxed">
+												<p className="text-muted leading-relaxed">
 													<T en={faq.answer} hi={faq.answerHi} />
 												</p>
 											</div>
@@ -316,9 +316,9 @@ export default function FAQPage() {
 					transition={{ duration: 0.6, delay: 0.3 }}
 					className="mt-12 text-center"
 				>
-					<div className="card p-8 bg-linear-to-br from-(--color-primary)/10 to-(--color-secondary)/10 border-2 border-(--color-primary)/20">
-						<h3 className="text-2xl font-bold text-(--color-darktext) mb-4"><T en="Still Have Questions?" hi="अब भी कोई सवाल है?" /></h3>
-						<p className="text-(--color-muted) mb-6 max-w-2xl mx-auto">
+					<div className="card p-8 bg-linear-to-br from-primary/10 to-secondary/10 border-2 border-primary/20">
+						<h3 className="text-2xl font-bold text-darktext mb-4"><T en="Still Have Questions?" hi="अब भी कोई सवाल है?" /></h3>
+						<p className="text-muted mb-6 max-w-2xl mx-auto">
 							<T en={<>Can&apos;t find the answer you&apos;re looking for? Our team is here to help. Contact us and we&apos;ll respond within 2 hours.</>} hi={<>जो जवाब आप ढूँढ रहे हैं, वह नहीं मिला? हमारी टीम आपकी मदद के लिए है। हमसे संपर्क करें, हम 2 घंटे के अंदर जवाब देंगे।</>} />
 						</p>
 						<div className="flex flex-wrap justify-center gap-4">

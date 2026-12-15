@@ -87,15 +87,15 @@ export default function AccountPage() {
 		<div className="max-w-wrap container-px py-12 min-h-[calc(100vh-200px)] flex items-center justify-center">
 			<div className="w-full max-w-2xl">
 				<div className="mb-8 text-center">
-					<h1 className="heading-underline text-(length:--text-h1) font-semibold tracking-wide text-(--color-darktext)"><T en="Account" hi="अकाउंट" /></h1>
-					<p className="mt-3 text-(--color-muted)">
+					<h1 className="heading-underline text-(length:--text-h1) font-semibold tracking-wide text-darktext"><T en="Account" hi="अकाउंट" /></h1>
+					<p className="mt-3 text-muted">
 						{signedInAs ? <T en="Welcome back" hi="आपका फिर से स्वागत है" /> : <T en="Sign in to your account or register as a new partner shop" hi="अपने अकाउंट में लॉग इन करें या नई पार्टनर दुकान के रूप में रजिस्टर करें" />}
 					</p>
 				</div>
 				{signedInAs === "admin" ? (
 					<div className="card flex flex-col items-center p-8 text-center sm:p-10" role="status" aria-live="polite">
 						<span className="h-8 w-8 animate-spin rounded-full border-[3px] border-primary/20 border-t-primary" aria-hidden />
-						<p className="mt-4 text-lg font-semibold text-(--color-darktext)"><T en="Opening your dashboard…" hi="आपका डैशबोर्ड खुल रहा है…" /></p>
+						<p className="mt-4 text-lg font-semibold text-darktext"><T en="Opening your dashboard…" hi="आपका डैशबोर्ड खुल रहा है…" /></p>
 						<Link href="/admin" replace className="mt-2 text-sm font-semibold text-primary hover:underline">
 							<T en="Not opening? Tap here" hi="नहीं खुल रहा? यहाँ टैप करें" />
 						</Link>
@@ -107,8 +107,8 @@ export default function AccountPage() {
 								<path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
 							</svg>
 						</div>
-						<p className="text-lg font-semibold text-(--color-darktext)"><T en={<>You&apos;re signed in</>} hi="आप लॉग इन हैं" /></p>
-						<p className="mt-1 text-sm text-(--color-muted)">
+						<p className="text-lg font-semibold text-darktext"><T en={<>You&apos;re signed in</>} hi="आप लॉग इन हैं" /></p>
+						<p className="mt-1 text-sm text-muted">
 							<T en="See your bills, khata and orders, or continue shopping." hi="अपने बिल, खाता और ऑर्डर देखें, या ख़रीदारी जारी रखें।" />
 						</p>
 						<div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
