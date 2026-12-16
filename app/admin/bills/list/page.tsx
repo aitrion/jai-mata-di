@@ -39,6 +39,7 @@ interface Bill {
 	gstAmount: number;
 	total: number;
 	createdAt: string;
+	stockApplied?: boolean;
 }
 
 function BillsListContent() {
@@ -109,7 +110,8 @@ function BillsListContent() {
 	const handleWhatsApp = (bill: Bill) => invoicePdf.share(bill);
 
 	const handleDelete = async (bill: Bill) => {
-		if (!confirm(`Are you sure you want to delete bill ${bill.billNumber}? This action cannot be undone.`)) {
+		const stockNote = bill.stockApplied ? " Its items will be added back to stock." : "";
+		if (!confirm(`Are you sure you want to delete bill ${bill.billNumber}?${stockNote} This action cannot be undone.`)) {
 			return;
 		}
 

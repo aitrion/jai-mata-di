@@ -88,6 +88,8 @@ export type Bill = {
 	createdBy?: string;
 	shopId?: string;
 	orderId?: string;
+	/** Items were taken off stock when saved (deleting the bill puts them back). */
+	stockApplied?: boolean;
 };
 
 

@@ -1,7 +1,7 @@
-import { ObjectId, type Document } from "mongodb";
-import { getDb } from "./mongodb";
+import { ObjectId, type ClientSession, type Db, type Document } from "mongodb";
+import { getDb, getMongoClient } from "./mongodb";
 import { anyTermPattern } from "../utils/regex";
-import { getMrpByIds } from "./products";
+import { adjustStock, getMrpByIds } from "./products";
 import { PaginatedResponse } from "../types";
 import { findPage } from "./paginate";
 
@@ -39,6 +39,7 @@ export type Bill = {
 	shopId?: string;
 	/** The customer order this bill was made from (so the khata doesn't count it twice). */
 	orderId?: string;
+	stockApplied?: boolean;
 };
 
 interface BillDocument extends Omit<Bill, "id"> {
@@ -177,46 +178,84 @@ export async function getBillByBillNumber(billNumber: string): Promise<Bill | nu
 	return doc ? billFromDoc(doc) : null;
 }
 
-export async function createBill(bill: Omit<Bill, "id" | "createdAt">): Promise<Bill> {
-	const db = await getDb();
-	const collection = db.collection<BillDocument>("bills");
+/** Units of each catalogue product on a bill (hand-typed items have no product and are skipped). */
+function unitsByProduct(items: Pick<BillItem, "productId" | "qty">[] | undefined): Map<string, number> {
+	const units = new Map<string, number>();
+	for (const i of items ?? []) {
+		const qty = Number(i.qty);
+		if (i.productId && ObjectId.isValid(i.productId) && qty > 0) units.set(i.productId, (units.get(i.productId) ?? 0) + qty);
+	}
+	return units;
+}
 
+/** Stock change when a bill's items go from `before` to `after` (positive = units back in stock). */
+function stockChange(before: Map<string, number>, after: Map<string, number>): Map<string, number> {
+	const change = new Map<string, number>();
+	for (const id of new Set([...before.keys(), ...after.keys()])) {
+		const d = (before.get(id) ?? 0) - (after.get(id) ?? 0);
+		if (d) change.set(id, d);
+	}
+	return change;
+}
+
+/** Runs the bill write and its stock change together: both are saved, or neither is. */
+async function inTransaction<T>(fn: (db: Db, session: ClientSession) => Promise<T>): Promise<T> {
+	const [db, client] = await Promise.all([getDb(), getMongoClient()]);
+	const session = client.startSession();
+	try {
+		return await session.withTransaction(() => fn(db, session));
+	} finally {
+		await session.endSession();
+	}
+}
+
+/** Saves a new bill and takes its catalogue items off stock. */
+export async function createBill(bill: Omit<Bill, "id" | "createdAt" | "stockApplied">): Promise<Bill> {
 	const newBill: BillDocument = {
 		...bill,
+		stockApplied: true,
 		createdAt: new Date().toISOString(),
 	};
 
-	const result = await collection.insertOne(newBill);
-	return billFromDoc({ ...newBill, _id: result.insertedId });
+	return inTransaction(async (db, session) => {
+		const result = await db.collection<BillDocument>("bills").insertOne(newBill, { session });
+		await adjustStock(stockChange(new Map(), unitsByProduct(bill.items)), session);
+		return billFromDoc({ ...newBill, _id: result.insertedId });
+	});
 }
 
-export async function updateBill(id: string, updates: Partial<Omit<Bill, "id" | "createdAt">>): Promise<Bill | null> {
-	const db = await getDb();
-	const collection = db.collection<BillDocument>("bills");
-
+/** Updates a bill. When its items change, stock moves by the difference (for bills that took stock). */
+export async function updateBill(id: string, updates: Partial<Omit<Bill, "id" | "createdAt" | "stockApplied">>): Promise<Bill | null> {
 	if (!ObjectId.isValid(id)) {
 		return null;
 	}
 
-	const result = await collection.findOneAndUpdate(
-		{ _id: new ObjectId(id) },
-		{ $set: { ...updates, updatedAt: new Date().toISOString() } },
-		{ returnDocument: "after" }
-	);
+	const set = { ...updates, updatedAt: new Date().toISOString() };
+	return inTransaction(async (db, session) => {
+		// The bill as it was, so the stock change is worked out from what was really stored.
+		const before = await db.collection<BillDocument>("bills").findOneAndUpdate({ _id: new ObjectId(id) }, { $set: set }, { returnDocument: "before", session });
+		if (!before) return null;
 
-	return result ? billFromDoc(result) : null;
+		const after: BillDocument = { ...before, ...set };
+		if (before.stockApplied && updates.items) {
+			await adjustStock(stockChange(unitsByProduct(before.items), unitsByProduct(updates.items)), session);
+		}
+		return billFromDoc(after);
+	});
 }
 
+/** Deletes a bill and puts its items back in stock (for bills that took stock). */
 export async function deleteBill(id: string): Promise<boolean> {
-	const db = await getDb();
-	const collection = db.collection<BillDocument>("bills");
-
 	if (!ObjectId.isValid(id)) {
 		return false;
 	}
 
-	const result = await collection.deleteOne({ _id: new ObjectId(id) });
-	return result.deletedCount > 0;
+	return inTransaction(async (db, session) => {
+		const deleted = await db.collection<BillDocument>("bills").findOneAndDelete({ _id: new ObjectId(id) }, { session });
+		if (!deleted) return false;
+		if (deleted.stockApplied) await adjustStock(stockChange(unitsByProduct(deleted.items), new Map()), session);
+		return true;
+	});
 }
 
 export async function getBillsByDateRange(startDate: string, endDate: string): Promise<Bill[]> {
