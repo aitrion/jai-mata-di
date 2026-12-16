@@ -12,18 +12,31 @@ import ShopBillForm from "./ShopBillForm";
 import ShopBillViewer, { PrintIcon, WhatsAppIcon } from "./ShopBillViewer";
 import { useShopBillActions, useShopBills } from "./useShopBills";
 
-type View = "overview" | "new" | "history";
+export type BillingView = "overview" | "new" | "history";
+type View = BillingView;
 
 /**
  * "Make bills": the shop bills its own customers (Billing_System inside the dashboard).
  * Shop details come from the shop's profile; products are typed in; nothing touches stock or the
  * database. Bills are saved only in this browser.
  */
-export default function ShopBillingTab({ shop, email, onGoAccount }: { shop: Shop; email: string; onGoAccount: () => void }) {
+export default function ShopBillingTab({
+	shop,
+	email,
+	view,
+	onView,
+	onGoAccount,
+}: {
+	shop: Shop;
+	email: string;
+	/** Which part is showing; kept by the dashboard so "Make a bill" anywhere can open the form. */
+	view: View;
+	onView: (v: View) => void;
+	onGoAccount: () => void;
+}) {
 	const lang = useLang();
 	const { notify } = useToast();
 	const bills = useShopBills(shop.id);
-	const [view, setView] = useState<View>("overview");
 	const [editing, setEditing] = useState<ShopBill | null>(null);
 	const [open, setOpen] = useState<{ bill: ShopBill; generated: boolean } | null>(null);
 
@@ -33,7 +46,7 @@ export default function ShopBillingTab({ shop, email, onGoAccount }: { shop: Sho
 	);
 
 	const go = (v: View) => {
-		setView(v);
+		onView(v);
 		window.scrollTo({ top: 0, behavior: "smooth" });
 	};
 	const edit = (bill: ShopBill) => {
@@ -72,7 +85,7 @@ export default function ShopBillingTab({ shop, email, onGoAccount }: { shop: Sho
 		<div className="space-y-5">
 			{/* Section switch */}
 			<div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-				<div role="tablist" aria-label={tr(lang, "Billing sections", "बिलिंग के हिस्से")} className="grid grid-cols-3 gap-1 rounded-2xl bg-white p-1.5 shadow-sm ring-1 ring-slate-200/80 sm:inline-grid">
+				<div role="tablist" aria-label={tr(lang, "Billing sections", "बिलिंग के हिस्से")} className="grid shrink-0 grid-cols-3 gap-1 rounded-2xl bg-white p-1.5 shadow-sm ring-1 ring-slate-200/80 sm:inline-grid">
 					{subTabs.map((t) => (
 						<button
 							key={t.id}
@@ -80,7 +93,7 @@ export default function ShopBillingTab({ shop, email, onGoAccount }: { shop: Sho
 							role="tab"
 							aria-selected={view === t.id}
 							onClick={() => go(t.id)}
-							className={`inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl px-3 text-sm font-semibold transition sm:px-4 ${
+							className={`inline-flex min-h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-3 text-sm font-semibold transition sm:px-4 ${
 								view === t.id ? "bg-[#0A7BBF] text-white shadow-sm" : "text-slate-600 hover:bg-slate-100"
 							}`}
 						>
@@ -127,13 +140,13 @@ function Overview({
 
 	return (
 		<div className="space-y-5">
-			<div className="grid gap-3 sm:grid-cols-3">
+			<div className="grid grid-cols-3 gap-2 sm:gap-3">
 				<Stat icon="bill" tone="sky" label={<T en="Total bills" hi="कुल बिल" />} value={String(bills.length)} />
 				<Stat icon="wallet" tone="emerald" label={<T en="Today's sales" hi="आज की बिक्री" />} value={formatINR(todaySales)} />
 				<Stat icon="clock" tone="violet" label={<T en="Bills today" hi="आज के बिल" />} value={String(todayCount)} />
 			</div>
 
-			<div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
+			<div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_20rem]">
 				<section className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-200/80 sm:p-6">
 					<div className="flex items-center justify-between gap-3">
 						<h3 className="font-semibold text-slate-900" style={{ fontSize: "1.125rem", lineHeight: 1.4 }}>
@@ -203,13 +216,13 @@ function Overview({
 function Stat({ icon, tone, label, value }: { icon: "bill" | "wallet" | "clock"; tone: "sky" | "emerald" | "violet"; label: ReactNode; value: string }) {
 	const tones = { sky: "bg-sky-50 text-[#0A7BBF]", emerald: "bg-emerald-50 text-emerald-600", violet: "bg-violet-50 text-violet-600" };
 	return (
-		<article className="flex items-center gap-4 rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-200/80">
-			<span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${tones[tone]}`}>
-				<Icon name={icon} className="h-6 w-6" />
+		<article className="flex min-w-0 flex-col items-start gap-2 rounded-2xl bg-white p-3 shadow-sm ring-1 ring-slate-200/80 sm:flex-row sm:items-center sm:gap-4 sm:rounded-3xl sm:p-5 lg:flex-col lg:items-start xl:flex-row xl:items-center">
+			<span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl sm:h-12 sm:w-12 sm:rounded-2xl ${tones[tone]}`}>
+				<Icon name={icon} className="h-5 w-5 sm:h-6 sm:w-6" />
 			</span>
-			<div className="min-w-0">
-				<p className="text-sm text-slate-500">{label}</p>
-				<p className="truncate text-2xl font-bold tabular-nums text-slate-900">{value}</p>
+			<div className="w-full min-w-0">
+				<p className="truncate text-xs text-slate-500 sm:text-sm">{label}</p>
+				<p className="truncate text-lg font-bold tabular-nums text-slate-900 sm:text-2xl">{value}</p>
 			</div>
 		</article>
 	);

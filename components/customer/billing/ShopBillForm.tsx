@@ -206,272 +206,280 @@ export default function ShopBillForm({
 	const err = (key: string) => errors[key] && <span className="mt-1 block text-xs font-medium text-red-600">{say(lang, errors[key])}</span>;
 
 	return (
-		<div data-shop-bill className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
-			<div className="space-y-5">
-				{editing && (
-					<div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-amber-50 px-4 py-3 text-sm text-amber-900 ring-1 ring-amber-200">
-						<p>
-							<T en={<>Editing <b>{editing.invoiceNumber}</b>. Save changes to update this bill.</>} hi={<><b>{editing.invoiceNumber}</b> बदल रहे हैं। बदलाव सेव करें।</>} />
-						</p>
-						<button type="button" onClick={onCancelEdit} className="rounded-lg px-2 py-1 font-semibold hover:bg-amber-100">
-							<T en="Cancel edit" hi="बदलाव रद्द करें" />
-						</button>
-					</div>
-				)}
-
-				{/* Step 1: customer */}
-				<section className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-200/80 sm:p-6">
-					<p className="text-xs font-semibold uppercase tracking-wide text-[#0A7BBF]">
-						<T en="Step 1" hi="पहला कदम" />
-					</p>
-					<h3 className="font-semibold text-slate-900" style={{ fontSize: "1.125rem", lineHeight: 1.4 }}>
-						<T en="Customer details" hi="ग्राहक की जानकारी" />
-					</h3>
-					<div className="mt-4 grid gap-4 sm:grid-cols-2">
-						<label className="block">
-							<span className="mb-1.5 block text-sm font-medium text-slate-700">
-								<T en="Customer name" hi="ग्राहक का नाम" /> <b className="text-red-500">*</b>
-							</span>
-							<input value={customer.name} onChange={(e) => changeName(e.target.value)} placeholder={tr(lang, "Enter customer name", "ग्राहक का नाम डालें")} aria-invalid={Boolean(errors.name)} maxLength={120} className={input} />
-							{err("name")}
-						</label>
-						<label className="block">
-							<span className="mb-1.5 block text-sm font-medium text-slate-700">
-								<T en="Mobile number" hi="मोबाइल नंबर" /> <b className="text-red-500">*</b>
-							</span>
-							<input
-								type="tel"
-								inputMode="numeric"
-								maxLength={15}
-								value={customer.mobile}
-								onChange={(e) => changeMobile(e.target.value)}
-								placeholder={tr(lang, "10-digit mobile number", "10 अंकों का मोबाइल नंबर")}
-								aria-invalid={Boolean(errors.mobile)}
-								className={input}
-							/>
-							{err("mobile")}
-						</label>
-						<label className="block sm:col-span-2">
-							<span className="mb-1.5 block text-sm font-medium text-slate-700">
-								<T en="Address" hi="पता" /> <span className="font-normal text-slate-400">(<T en="optional" hi="ज़रूरी नहीं" />)</span>
-							</span>
-							<textarea
-								rows={2}
-								value={customer.address}
-								onChange={(e) => setCustomer((c) => ({ ...c, address: e.target.value }))}
-								placeholder={tr(lang, "Enter address (optional)", "पता डालें (ज़रूरी नहीं)")}
-								maxLength={300}
-								className={`${input} h-auto resize-none py-3`}
-							/>
-						</label>
-					</div>
-				</section>
-
-				{/* Step 2: products */}
-				<section className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-200/80 sm:p-6">
-					<div className="flex items-start justify-between gap-3">
-						<div>
-							<p className="text-xs font-semibold uppercase tracking-wide text-[#0A7BBF]">
-								<T en="Step 2" hi="दूसरा कदम" />
+		<div data-shop-bill className="@container">
+			<div className="grid items-start gap-5 @min-[70rem]:grid-cols-[minmax(0,1fr)_22rem]">
+				<div className="space-y-5">
+					{editing && (
+						<div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-amber-50 px-4 py-3 text-sm text-amber-900 ring-1 ring-amber-200">
+							<p>
+								<T en={<>Editing <b>{editing.invoiceNumber}</b>. Save changes to update this bill.</>} hi={<><b>{editing.invoiceNumber}</b> बदल रहे हैं। बदलाव सेव करें।</>} />
 							</p>
-							<h3 className="font-semibold text-slate-900" style={{ fontSize: "1.125rem", lineHeight: 1.4 }}>
-								<T en="Products" hi="उत्पाद" />
-							</h3>
+							<button type="button" onClick={onCancelEdit} className="rounded-lg px-2 py-1 font-semibold hover:bg-amber-100">
+								<T en="Cancel edit" hi="बदलाव रद्द करें" />
+							</button>
 						</div>
-						<button type="button" onClick={addProduct} className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-sky-50 px-3.5 text-sm font-semibold text-[#0A7BBF] ring-1 ring-sky-100 hover:bg-sky-100">
-							<Icon name="plus" className="h-4 w-4" /> <T en="Add product" hi="उत्पाद जोड़ें" />
-						</button>
-					</div>
-					{errors.products && <p className="mt-3 rounded-xl bg-red-50 px-3 py-2 text-sm font-medium text-red-700" role="alert">{say(lang, errors.products)}</p>}
-					{errors.duplicateProduct && (
-						<p className="mt-3 rounded-xl bg-red-50 px-3 py-2 text-sm font-medium text-red-700" role="alert">
-							<T en={`${errors.duplicateProduct} product is already added to this bill.`} hi={`${errors.duplicateProduct} इस बिल में पहले से जुड़ा है।`} />
-						</p>
 					)}
 
-					{/* Column titles (laptops) */}
-					<div className="mt-4 hidden grid-cols-[minmax(0,1fr)_6.5rem_7.5rem_7rem_2.75rem] gap-3 px-1 text-xs font-semibold uppercase tracking-wide text-slate-500 md:grid">
-						<span>
-							<T en="Product name" hi="उत्पाद का नाम" />
-						</span>
-						<span className="text-right">
-							<T en="Quantity" hi="मात्रा" />
-						</span>
-						<span className="text-right">
-							<T en="Price / unit" hi="कीमत / यूनिट" />
-						</span>
-						<span className="text-right">
-							<T en="Total" hi="कुल" />
-						</span>
-						<span />
-					</div>
-					<ul className="mt-3 space-y-3 md:mt-2">
-						{products.map((p, i) => (
-							<li key={p.id} className="rounded-2xl border border-slate-200 p-3 md:grid md:grid-cols-[minmax(0,1fr)_6.5rem_7.5rem_7rem_2.75rem] md:items-start md:gap-3 md:border-0 md:p-0">
-								<label className="block">
-									<span className="mb-1 block text-xs font-medium text-slate-500 md:sr-only">
-										<T en={`Product ${i + 1}`} hi={`उत्पाद ${i + 1}`} />
-									</span>
-									<input
-										id={`product-name-${p.id}`}
-										value={p.name}
-										onChange={(e) => changeProductName(p.id, e.target.value)}
-										placeholder={tr(lang, "Product name", "उत्पाद का नाम")}
-										aria-invalid={Boolean(errors[`name-${p.id}`])}
-										maxLength={200}
-										className={input}
-									/>
-									{err(`name-${p.id}`)}
-								</label>
-								<div className="mt-2 grid grid-cols-[1fr_1fr_auto] items-start gap-2 md:contents">
-									<label className="block">
-										<span className="mb-1 block text-xs font-medium text-slate-500 md:sr-only">
-											<T en="Qty" hi="मात्रा" />
-										</span>
-										<input
-											inputMode="decimal"
-											value={p.quantity}
-											onFocus={(e) => {
-												e.target.select();
-												clearZero(p.id, "quantity", p.quantity);
-											}}
-											onChange={(e) => changeNumber(p.id, "quantity", e.target.value)}
-											onBlur={(e) => normalize(p.id, "quantity", e.target.value)}
-											aria-invalid={Boolean(errors[`quantity-${p.id}`])}
-											aria-label={tr(lang, `Quantity of ${p.name || `product ${i + 1}`}`, `${p.name || `उत्पाद ${i + 1}`} की मात्रा`)}
-											className={numberInput}
-										/>
-										{err(`quantity-${p.id}`)}
-									</label>
-									<label className="block">
-										<span className="mb-1 block text-xs font-medium text-slate-500 md:sr-only">
-											<T en="Price / unit (₹)" hi="कीमत / यूनिट (₹)" />
-										</span>
-										<input
-											inputMode="decimal"
-											value={p.price}
-											onFocus={(e) => {
-												e.target.select();
-												clearZero(p.id, "price", p.price);
-											}}
-											onChange={(e) => changeNumber(p.id, "price", e.target.value)}
-											onBlur={(e) => normalize(p.id, "price", e.target.value)}
-											aria-invalid={Boolean(errors[`price-${p.id}`])}
-											aria-label={tr(lang, `Price of ${p.name || `product ${i + 1}`}`, `${p.name || `उत्पाद ${i + 1}`} की कीमत`)}
-											className={numberInput}
-										/>
-										{err(`price-${p.id}`)}
-									</label>
-									<p className="hidden h-12 items-center justify-end font-semibold tabular-nums text-slate-900 md:flex">{formatINR(calculateProductTotal(p.quantity, p.price))}</p>
-									<button
-										type="button"
-										onClick={() => removeProduct(p.id)}
-										disabled={products.length === 1}
-										aria-label={tr(lang, `Remove ${p.name || `product ${i + 1}`}`, `${p.name || `उत्पाद ${i + 1}`} हटाएँ`)}
-										className="mt-5 flex h-12 w-11 items-center justify-center rounded-xl text-slate-400 hover:bg-red-50 hover:text-red-600 disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-slate-400 md:mt-0"
-									>
-										<Icon name="trash" className="h-5 w-5" />
-									</button>
-								</div>
-								<p className="mt-2 flex justify-between text-sm text-slate-500 md:hidden">
-									<T en="Total" hi="कुल" /> <span className="font-semibold tabular-nums text-slate-900">{formatINR(calculateProductTotal(p.quantity, p.price))}</span>
+					{/* Step 1: customer */}
+					<section className="@container rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-200/80 sm:p-6">
+						<p className="text-xs font-semibold uppercase tracking-wide text-[#0A7BBF]">
+							<T en="Step 1" hi="पहला कदम" />
+						</p>
+						<h3 className="font-semibold text-slate-900" style={{ fontSize: "1.125rem", lineHeight: 1.4 }}>
+							<T en="Customer details" hi="ग्राहक की जानकारी" />
+						</h3>
+						<div className="mt-4 grid gap-4 @min-[32rem]:grid-cols-2">
+							<label className="block">
+								<span className="mb-1.5 block text-sm font-medium text-slate-700">
+									<T en="Customer name" hi="ग्राहक का नाम" /> <b className="text-red-500">*</b>
+								</span>
+								<input value={customer.name} onChange={(e) => changeName(e.target.value)} placeholder={tr(lang, "Enter customer name", "ग्राहक का नाम डालें")} aria-invalid={Boolean(errors.name)} maxLength={120} className={input} />
+								{err("name")}
+							</label>
+							<label className="block">
+								<span className="mb-1.5 block text-sm font-medium text-slate-700">
+									<T en="Mobile number" hi="मोबाइल नंबर" /> <b className="text-red-500">*</b>
+								</span>
+								<input
+									type="tel"
+									inputMode="numeric"
+									maxLength={15}
+									value={customer.mobile}
+									onChange={(e) => changeMobile(e.target.value)}
+									placeholder={tr(lang, "10-digit mobile number", "10 अंकों का मोबाइल नंबर")}
+									aria-invalid={Boolean(errors.mobile)}
+									className={input}
+								/>
+								{err("mobile")}
+							</label>
+							<label className="block @min-[32rem]:col-span-2">
+								<span className="mb-1.5 block text-sm font-medium text-slate-700">
+									<T en="Address" hi="पता" /> <span className="font-normal text-slate-400">(<T en="optional" hi="ज़रूरी नहीं" />)</span>
+								</span>
+								<textarea
+									rows={2}
+									value={customer.address}
+									onChange={(e) => setCustomer((c) => ({ ...c, address: e.target.value }))}
+									placeholder={tr(lang, "Enter address (optional)", "पता डालें (ज़रूरी नहीं)")}
+									maxLength={300}
+									className={`${input} h-auto resize-none py-3`}
+								/>
+							</label>
+						</div>
+					</section>
+
+					{/* Step 2: products */}
+					<section className="@container rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-200/80 sm:p-6">
+						<div className="flex items-start justify-between gap-3">
+							<div>
+								<p className="text-xs font-semibold uppercase tracking-wide text-[#0A7BBF]">
+									<T en="Step 2" hi="दूसरा कदम" />
 								</p>
-							</li>
-						))}
-					</ul>
-				</section>
+								<h3 className="font-semibold text-slate-900" style={{ fontSize: "1.125rem", lineHeight: 1.4 }}>
+									<T en="Products" hi="उत्पाद" />
+								</h3>
+							</div>
+							<button type="button" onClick={addProduct} className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-sky-50 px-3.5 text-sm font-semibold text-[#0A7BBF] ring-1 ring-sky-100 hover:bg-sky-100">
+								<Icon name="plus" className="h-4 w-4" /> <T en="Add product" hi="उत्पाद जोड़ें" />
+							</button>
+						</div>
+						{errors.products && <p className="mt-3 rounded-xl bg-red-50 px-3 py-2 text-sm font-medium text-red-700" role="alert">{say(lang, errors.products)}</p>}
+						{errors.duplicateProduct && (
+							<p className="mt-3 rounded-xl bg-red-50 px-3 py-2 text-sm font-medium text-red-700" role="alert">
+								<T en={`${errors.duplicateProduct} product is already added to this bill.`} hi={`${errors.duplicateProduct} इस बिल में पहले से जुड़ा है।`} />
+							</p>
+						)}
+
+						{/* Column titles (laptops) */}
+						<div className="mt-4 hidden grid-cols-[minmax(12rem,1fr)_6rem_7.5rem_7rem_2.75rem] gap-3 px-1 text-xs font-semibold uppercase tracking-wide text-slate-500 @min-[46rem]:grid">
+							<span>
+								<T en="Product name" hi="उत्पाद का नाम" />
+							</span>
+							<span className="text-right">
+								<T en="Quantity" hi="मात्रा" />
+							</span>
+							<span className="text-right">
+								<T en="Price / unit" hi="कीमत / यूनिट" />
+							</span>
+							<span className="text-right">
+								<T en="Total" hi="कुल" />
+							</span>
+							<span />
+						</div>
+						<ul className="mt-3 space-y-3 @min-[46rem]:mt-2">
+							{products.map((p, i) => (
+								<li key={p.id} className="rounded-2xl border border-slate-200 p-3 @min-[46rem]:grid @min-[46rem]:grid-cols-[minmax(12rem,1fr)_6rem_7.5rem_7rem_2.75rem] @min-[46rem]:items-start @min-[46rem]:gap-3 @min-[46rem]:border-0 @min-[46rem]:p-0">
+									<label className="block">
+										<span className="mb-1 block text-xs font-medium text-slate-500 @min-[46rem]:sr-only">
+											<T en={`Product ${i + 1}`} hi={`उत्पाद ${i + 1}`} />
+										</span>
+										<input
+											id={`product-name-${p.id}`}
+											value={p.name}
+											onChange={(e) => changeProductName(p.id, e.target.value)}
+											placeholder={tr(lang, "Product name", "उत्पाद का नाम")}
+											aria-invalid={Boolean(errors[`name-${p.id}`])}
+											maxLength={200}
+											className={input}
+										/>
+										{err(`name-${p.id}`)}
+									</label>
+									<div className="mt-2 grid grid-cols-[1fr_1fr_auto] items-start gap-2 @min-[46rem]:contents">
+										<label className="block">
+											<span className="mb-1 block text-xs font-medium text-slate-500 @min-[46rem]:sr-only">
+												<T en="Qty" hi="मात्रा" />
+											</span>
+											<input
+												inputMode="decimal"
+												value={p.quantity}
+												onFocus={(e) => {
+													e.target.select();
+													clearZero(p.id, "quantity", p.quantity);
+												}}
+												onChange={(e) => changeNumber(p.id, "quantity", e.target.value)}
+												onBlur={(e) => normalize(p.id, "quantity", e.target.value)}
+												aria-invalid={Boolean(errors[`quantity-${p.id}`])}
+												aria-label={tr(lang, `Quantity of ${p.name || `product ${i + 1}`}`, `${p.name || `उत्पाद ${i + 1}`} की मात्रा`)}
+												className={numberInput}
+											/>
+											{err(`quantity-${p.id}`)}
+										</label>
+										<label className="block">
+											<span className="mb-1 block text-xs font-medium text-slate-500 @min-[46rem]:sr-only">
+												<T en="Price / unit (₹)" hi="कीमत / यूनिट (₹)" />
+											</span>
+											<input
+												inputMode="decimal"
+												value={p.price}
+												onFocus={(e) => {
+													e.target.select();
+													clearZero(p.id, "price", p.price);
+												}}
+												onChange={(e) => changeNumber(p.id, "price", e.target.value)}
+												onBlur={(e) => normalize(p.id, "price", e.target.value)}
+												aria-invalid={Boolean(errors[`price-${p.id}`])}
+												aria-label={tr(lang, `Price of ${p.name || `product ${i + 1}`}`, `${p.name || `उत्पाद ${i + 1}`} की कीमत`)}
+												className={numberInput}
+											/>
+											{err(`price-${p.id}`)}
+										</label>
+										<p className="hidden h-12 items-center justify-end font-semibold tabular-nums text-slate-900 @min-[46rem]:flex">{formatINR(calculateProductTotal(p.quantity, p.price))}</p>
+										<button
+											type="button"
+											onClick={() => removeProduct(p.id)}
+											disabled={products.length === 1}
+											aria-label={tr(lang, `Remove ${p.name || `product ${i + 1}`}`, `${p.name || `उत्पाद ${i + 1}`} हटाएँ`)}
+											className="mt-5 flex h-12 w-11 items-center justify-center rounded-xl text-slate-400 hover:bg-red-50 hover:text-red-600 disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-slate-400 @min-[46rem]:mt-0"
+										>
+											<Icon name="trash" className="h-5 w-5" />
+										</button>
+									</div>
+									<p className="mt-2 flex justify-between text-sm text-slate-500 @min-[46rem]:hidden">
+										<T en="Total" hi="कुल" /> <span className="font-semibold tabular-nums text-slate-900">{formatINR(calculateProductTotal(p.quantity, p.price))}</span>
+									</p>
+								</li>
+							))}
+						</ul>
+					</section>
+				</div>
+
+				{/* Summary */}
+				<aside className="@container rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-200/80 sm:p-6 @min-[70rem]:sticky @min-[70rem]:top-24">
+					<p className="text-xs font-semibold uppercase tracking-wide text-[#0A7BBF]">
+						<T en="Bill summary" hi="बिल का सारांश" />
+					</p>
+					<h3 className="font-semibold text-slate-900" style={{ fontSize: "1.125rem", lineHeight: 1.4 }}>
+						<T en="Payment details" hi="भुगतान की जानकारी" />
+					</h3>
+					<div className="mt-4 grid gap-4 @min-[46rem]:grid-cols-2 @min-[46rem]:gap-8">
+						<div>
+							<dl className="space-y-2.5 text-sm">
+								<div className="flex justify-between">
+									<dt className="text-slate-500">
+										<T en="Products" hi="उत्पाद" />
+									</dt>
+									<dd className="font-semibold tabular-nums text-slate-900">{named}</dd>
+								</div>
+								<div className="flex justify-between">
+									<dt className="text-slate-500">
+										<T en="Total quantity" hi="कुल मात्रा" />
+									</dt>
+									<dd className="font-semibold tabular-nums text-slate-900">{totals.totalQuantity}</dd>
+								</div>
+								<div className="flex justify-between">
+									<dt className="text-slate-500">
+										<T en="Subtotal" hi="सबटोटल" />
+									</dt>
+									<dd className="font-semibold tabular-nums text-slate-900">{formatINR(totals.subtotal)}</dd>
+								</div>
+							</dl>
+
+							<div className="mt-4 border-t border-slate-100 pt-4">
+								<span className="block text-sm font-medium text-slate-700">
+									<T en="Discount" hi="छूट" />
+								</span>
+								<div className="mt-1.5 grid grid-cols-[1fr_7rem] gap-2">
+									<select
+										value={discountType}
+										onChange={(e) => {
+											setDiscountType(e.target.value as DiscountType);
+											setDiscount(0);
+											setError("discount", undefined);
+										}}
+										aria-label={tr(lang, "Discount type", "छूट का प्रकार")}
+										className={`${input} pr-8`}
+									>
+										<option value="fixed">{tr(lang, "Fixed amount (₹)", "तय रकम (₹)")}</option>
+										<option value="percentage">{tr(lang, "Percentage (%)", "प्रतिशत (%)")}</option>
+									</select>
+									<input
+										inputMode="decimal"
+										value={discount}
+										onFocus={(e) => {
+											e.target.select();
+											if (Number(discount) === 0) setDiscount("");
+										}}
+										onChange={(e) => changeDiscount(e.target.value)}
+										onBlur={() => discount === "" && setDiscount(0)}
+										aria-label={discountType === "percentage" ? tr(lang, "Discount percentage", "छूट प्रतिशत") : tr(lang, "Fixed discount amount", "छूट की रकम")}
+										aria-invalid={Boolean(errors.discount)}
+										className={numberInput}
+									/>
+								</div>
+								<p className="mt-1 text-xs text-slate-500">
+									{discountType === "percentage" ? <T en="Maximum 100%" hi="ज़्यादा से ज़्यादा 100%" /> : <T en={`Maximum ${formatINR(totals.subtotal)}`} hi={`ज़्यादा से ज़्यादा ${formatINR(totals.subtotal)}`} />}
+								</p>
+								{err("discount")}
+							</div>
+						</div>
+
+						<div className="flex flex-col justify-end">
+							<div className="flex items-end justify-between rounded-2xl bg-slate-900 px-4 py-3.5 text-white">
+								<span className="text-sm font-medium text-white/80">
+									<T en="Grand total" hi="कुल रकम" />
+								</span>
+								<strong className="text-2xl font-bold tabular-nums" data-testid="shop-bill-grand-total">
+									{formatINR(totals.grandTotal)}
+								</strong>
+							</div>
+
+							{actionError && (
+								<p className="mt-3 rounded-xl bg-red-50 px-3 py-2 text-sm font-medium text-red-700" role="alert">
+									{actionError}
+								</p>
+							)}
+
+							<button
+								type="button"
+								onClick={generate}
+								className="mt-4 inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-linear-to-r from-[#0A7BBF] to-[#0E9EC4] text-base font-semibold text-white shadow-md shadow-sky-600/20 transition hover:brightness-105"
+							>
+								{editing ? <T en="Save changes" hi="बदलाव सेव करें" /> : <T en="Generate bill" hi="बिल बनाएँ" />}
+							</button>
+						</div>
+					</div>
+				</aside>
 			</div>
-
-			{/* Summary */}
-			<aside className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-200/80 sm:p-6 lg:sticky lg:top-40">
-				<p className="text-xs font-semibold uppercase tracking-wide text-[#0A7BBF]">
-					<T en="Bill summary" hi="बिल का सारांश" />
-				</p>
-				<h3 className="font-semibold text-slate-900" style={{ fontSize: "1.125rem", lineHeight: 1.4 }}>
-					<T en="Payment details" hi="भुगतान की जानकारी" />
-				</h3>
-				<dl className="mt-4 space-y-2.5 text-sm">
-					<div className="flex justify-between">
-						<dt className="text-slate-500">
-							<T en="Products" hi="उत्पाद" />
-						</dt>
-						<dd className="font-semibold tabular-nums text-slate-900">{named}</dd>
-					</div>
-					<div className="flex justify-between">
-						<dt className="text-slate-500">
-							<T en="Total quantity" hi="कुल मात्रा" />
-						</dt>
-						<dd className="font-semibold tabular-nums text-slate-900">{totals.totalQuantity}</dd>
-					</div>
-					<div className="flex justify-between">
-						<dt className="text-slate-500">
-							<T en="Subtotal" hi="सबटोटल" />
-						</dt>
-						<dd className="font-semibold tabular-nums text-slate-900">{formatINR(totals.subtotal)}</dd>
-					</div>
-				</dl>
-
-				<div className="mt-4 border-t border-slate-100 pt-4">
-					<span className="block text-sm font-medium text-slate-700">
-						<T en="Discount" hi="छूट" />
-					</span>
-					<div className="mt-1.5 grid grid-cols-[1fr_7rem] gap-2">
-						<select
-							value={discountType}
-							onChange={(e) => {
-								setDiscountType(e.target.value as DiscountType);
-								setDiscount(0);
-								setError("discount", undefined);
-							}}
-							aria-label={tr(lang, "Discount type", "छूट का प्रकार")}
-							className={`${input} pr-8`}
-						>
-							<option value="fixed">{tr(lang, "Fixed amount (₹)", "तय रकम (₹)")}</option>
-							<option value="percentage">{tr(lang, "Percentage (%)", "प्रतिशत (%)")}</option>
-						</select>
-						<input
-							inputMode="decimal"
-							value={discount}
-							onFocus={(e) => {
-								e.target.select();
-								if (Number(discount) === 0) setDiscount("");
-							}}
-							onChange={(e) => changeDiscount(e.target.value)}
-							onBlur={() => discount === "" && setDiscount(0)}
-							aria-label={discountType === "percentage" ? tr(lang, "Discount percentage", "छूट प्रतिशत") : tr(lang, "Fixed discount amount", "छूट की रकम")}
-							aria-invalid={Boolean(errors.discount)}
-							className={numberInput}
-						/>
-					</div>
-					<p className="mt-1 text-xs text-slate-500">
-						{discountType === "percentage" ? <T en="Maximum 100%" hi="ज़्यादा से ज़्यादा 100%" /> : <T en={`Maximum ${formatINR(totals.subtotal)}`} hi={`ज़्यादा से ज़्यादा ${formatINR(totals.subtotal)}`} />}
-					</p>
-					{err("discount")}
-				</div>
-
-				<div className="mt-4 flex items-end justify-between rounded-2xl bg-slate-900 px-4 py-3.5 text-white">
-					<span className="text-sm font-medium text-white/80">
-						<T en="Grand total" hi="कुल रकम" />
-					</span>
-					<strong className="text-2xl font-bold tabular-nums" data-testid="shop-bill-grand-total">
-						{formatINR(totals.grandTotal)}
-					</strong>
-				</div>
-
-				{actionError && (
-					<p className="mt-3 rounded-xl bg-red-50 px-3 py-2 text-sm font-medium text-red-700" role="alert">
-						{actionError}
-					</p>
-				)}
-
-				<button
-					type="button"
-					onClick={generate}
-					className="mt-4 inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-linear-to-r from-[#0A7BBF] to-[#0E9EC4] text-base font-semibold text-white shadow-md shadow-sky-600/20 transition hover:brightness-105"
-				>
-					{editing ? <T en="Save changes" hi="बदलाव सेव करें" /> : <T en="Generate bill" hi="बिल बनाएँ" />}
-				</button>
-			</aside>
 		</div>
 	);
 }

@@ -48,7 +48,7 @@ export default function Header() {
 						<T en="JMD Enterprises" hi="जय माता दी" />
 					</span>
 				</Link>
-				<nav className="hidden md:flex items-center gap-4 lg:gap-6" aria-label={tr(lang, "Primary", "मुख्य")}>
+				<nav className="hidden lg:flex items-center gap-4 xl:gap-6" aria-label={tr(lang, "Primary", "मुख्य")}>
 					{NAV.map((n) => {
 						const active = pathname === n.href;
 						return (
@@ -94,7 +94,7 @@ export default function Header() {
 						</Link>
 					)}
 				</nav>
-				<div className="md:hidden flex items-center gap-2">
+				<div className="lg:hidden flex items-center gap-2">
 				<LanguageToggle />
 				{role && !onDashPage && (
 					<Link
@@ -131,7 +131,7 @@ export default function Header() {
 				{open && (
 					<motion.div 
 						id="mobile-menu" 
-						className="md:hidden border-t border-border-light bg-white shadow-lg"
+						className="lg:hidden border-t border-border-light bg-white shadow-lg"
 						initial={{ opacity: 0, height: 0 }}
 						animate={{ opacity: 1, height: "auto" }}
 						exit={{ opacity: 0, height: 0 }}
