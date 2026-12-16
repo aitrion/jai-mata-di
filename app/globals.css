@@ -674,8 +674,8 @@ textarea:focus-visible {
   .dash-rise, .dash-bar { animation: none; }
 }
 
-/* Customer dashboard on phones: keep the footer clear of the fixed bottom tab bar. */
-@media (max-width: 767px) {
+/* Customer dashboard on phones and tablets: keep the footer clear of the fixed bottom tab bar. */
+@media (max-width: 1023px) {
   body:has([data-bottom-nav]) {
     padding-bottom: calc(4rem + env(safe-area-inset-bottom));
   }

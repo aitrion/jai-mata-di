@@ -40,9 +40,9 @@ export function KhataSummary({ billed, paid, balance, unbilledOrders = 0 }: { bi
 	const advance = balance < -0.005;
 	const pct = billed > 0 ? Math.min(100, Math.round((paid / billed) * 100)) : 0;
 	return (
-		<div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-[1.4fr_1fr_1fr]">
+		<div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-[1.4fr_1fr_1fr]">
 			<div
-				className={`relative col-span-2 overflow-hidden rounded-3xl p-5 text-white shadow-lg sm:p-6 lg:col-span-1 ${
+				className={`relative col-span-2 overflow-hidden rounded-3xl p-5 text-white shadow-lg sm:p-6 xl:col-span-1 ${
 					due ? "bg-linear-to-br from-rose-500 to-red-600 shadow-red-500/20" : "bg-linear-to-br from-emerald-500 to-teal-600 shadow-emerald-500/20"
 				}`}
 			>

@@ -130,7 +130,7 @@ export default function OrdersTab({
 					<h2 className="mb-3 font-semibold text-slate-900" style={{ fontSize: "1.125rem", lineHeight: 1.4 }}>
 						<T en="My orders" hi="मेरे ऑर्डर" />
 					</h2>
-					<ul className="grid gap-4 lg:grid-cols-2">
+					<ul className="grid gap-4 xl:grid-cols-2">
 						{orders.map((o) => (
 							<li key={o.id} className="flex flex-col rounded-3xl bg-white p-4 shadow-sm ring-1 ring-slate-200/80 sm:p-5" data-testid="order-card">
 								<div className="flex flex-wrap items-start justify-between gap-2">
@@ -288,7 +288,7 @@ function NewOrder({ onDone, onCancel }: { onDone: () => void; onCancel?: () => v
 				)}
 			</div>
 
-			<div className="mt-4 grid gap-5 lg:grid-cols-[1fr_minmax(0,26rem)]">
+			<div className="mt-4 grid gap-5 xl:grid-cols-[1fr_minmax(0,26rem)]">
 				{/* Catalogue */}
 				<div>
 					<div className="relative">
@@ -336,7 +336,7 @@ function NewOrder({ onDone, onCancel }: { onDone: () => void; onCancel?: () => v
 				</div>
 
 				{/* Cart */}
-				<div className="rounded-2xl bg-slate-50 p-4 ring-1 ring-slate-200/70 lg:sticky lg:top-40 lg:self-start">
+				<div className="rounded-2xl bg-slate-50 p-4 ring-1 ring-slate-200/70 xl:sticky xl:top-24 xl:self-start">
 					<h3 className="flex items-center justify-between font-semibold text-slate-900" style={{ fontSize: "0.9375rem", lineHeight: 1.4 }}>
 						<T en="In this order" hi="इस ऑर्डर में" />
 						{lines.length > 0 && (

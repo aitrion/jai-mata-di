@@ -206,7 +206,7 @@ export default function ShopBillForm({
 	const err = (key: string) => errors[key] && <span className="mt-1 block text-xs font-medium text-red-600">{say(lang, errors[key])}</span>;
 
 	return (
-		<div data-shop-bill className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
+		<div data-shop-bill className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_22rem]">
 			<div className="space-y-5">
 				{editing && (
 					<div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-amber-50 px-4 py-3 text-sm text-amber-900 ring-1 ring-amber-200">
@@ -383,7 +383,7 @@ export default function ShopBillForm({
 			</div>
 
 			{/* Summary */}
-			<aside className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-200/80 sm:p-6 lg:sticky lg:top-40">
+			<aside className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-200/80 sm:p-6 xl:sticky xl:top-24">
 				<p className="text-xs font-semibold uppercase tracking-wide text-[#0A7BBF]">
 					<T en="Bill summary" hi="बिल का सारांश" />
 				</p>
