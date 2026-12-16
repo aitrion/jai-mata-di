@@ -9,12 +9,14 @@ interface ForgotPasswordFormProps {
 	onSuccess: (email: string) => void;
 	/** Callback to go back to login */
 	onBackToLogin: () => void;
+	/** Email to fill in (e.g. typed on the login form) */
+	initialEmail?: string;
 }
 
 /**
  * Forgot password form component
  */
-export default function ForgotPasswordForm({ onSuccess, onBackToLogin }: ForgotPasswordFormProps) {
+export default function ForgotPasswordForm({ onSuccess, onBackToLogin, initialEmail = "" }: ForgotPasswordFormProps) {
 	const { notify } = useToast();
 	const lang = useLang();
 
@@ -72,6 +74,7 @@ export default function ForgotPasswordForm({ onSuccess, onBackToLogin }: ForgotP
 				<input
 					name="email"
 					type="email"
+					defaultValue={initialEmail}
 					placeholder={tr(lang, "Enter your email", "अपना ईमेल डालें")}
 					className="w-full rounded-lg border-2 border-border-light bg-white px-4 py-3 text-darktext transition-all duration-200 focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring"
 					required

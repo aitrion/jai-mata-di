@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { verifyPassword } from "@/lib/db/users";
+import { getUserByEmail, verifyPassword } from "@/lib/db/users";
 import { sessionCookies } from "@/lib/auth/session";
 import { email as asEmail, str } from "@/lib/validate";
 
@@ -21,6 +21,13 @@ export async function POST(req: NextRequest) {
 		}
 
 		if (!user) {
+			// A login the admin made for a shop has no password yet: point the customer to "Forgot password".
+			if ((await getUserByEmail(email).catch(() => null))?.needsPassword) {
+				return NextResponse.json(
+					{ error: "Your shop's account is ready, but no password is set yet. Tap \"Forgot password\", get a code at this email and set your password.", needsPassword: true },
+					{ status: 401 },
+				);
+			}
 			return NextResponse.json({ error: "Invalid credentials" }, { status: 401 });
 		}
 
