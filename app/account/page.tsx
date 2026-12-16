@@ -147,13 +147,14 @@ export default function AccountPage() {
 							/>
 						) : mode === "login" ? (
 							<LoginForm
-								onForgotPassword={() => {
+								onForgotPassword={(email) => {
 									setMode("forgot-password");
-									setResetEmail("");
+									setResetEmail(email ?? "");
 								}}
 							/>
 						) : mode === "forgot-password" ? (
 							<ForgotPasswordForm
+								initialEmail={resetEmail}
 								onSuccess={handleForgotPasswordSuccess}
 								onBackToLogin={handleBackToLogin}
 							/>

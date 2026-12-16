@@ -927,7 +927,11 @@ onSelect={(shop) => dispatch({ type: "linkShop", shop })}
 				onCreated={(shop) => {
 					setQuickAdd(null);
 					dispatch({ type: "linkShop", shop });
-					notify(`${shop.name} saved and added to the bill`);
+					notify(
+						(shop as Shop & { loginCreated?: boolean }).loginCreated
+							? `${shop.name} saved and added to the bill. Login made for ${shop.email}: they set their password with "Forgot password".`
+							: `${shop.name} saved and added to the bill`,
+					);
 				}}
 			/>
 			<AddProductModal

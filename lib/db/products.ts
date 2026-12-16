@@ -1,4 +1,4 @@
-import { ObjectId, type Document, type Sort } from "mongodb";
+import { ObjectId, type AnyBulkWriteOperation, type ClientSession, type Document, type Sort } from "mongodb";
 import { getDb } from "./mongodb";
 import { anyTermPattern, escapeRegex } from "../utils/regex";
 import { Product, PaginatedResponse } from "../types";
@@ -226,6 +226,29 @@ export async function getBillingInfo(ids: string[]): Promise<Map<string, { label
 			},
 		]),
 	);
+}
+
+/**
+ * Changes stock by the given amount per product id: negative takes units off (a bill was saved),
+ * positive puts them back (a bill was deleted or its quantity lowered). Stock never goes below 0,
+ * since a bill may sell more than the system shows in stock. Unknown ids are skipped.
+ */
+export async function adjustStock(changes: Map<string, number>, session?: ClientSession): Promise<void> {
+	const now = new Date().toISOString();
+	const ops: AnyBulkWriteOperation<ProductDocument>[] = [];
+	for (const [id, change] of changes) {
+		const delta = Math.round(change);
+		if (!delta || !ObjectId.isValid(id)) continue;
+		ops.push({
+			updateOne: {
+				filter: { _id: new ObjectId(id) },
+				update: [{ $set: { stock: { $max: [0, { $add: [{ $ifNull: ["$stock", 0] }, delta] }] }, updatedAt: now } }],
+			},
+		});
+	}
+	if (ops.length === 0) return;
+	const db = await getDb();
+	await db.collection<ProductDocument>("products").bulkWrite(ops, { session, ordered: false });
 }
 
 export type StockStats = { products: number; low: number; out: number; value: number };

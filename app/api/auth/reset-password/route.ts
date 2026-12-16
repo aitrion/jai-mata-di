@@ -26,7 +26,8 @@ export async function POST(req: NextRequest) {
 		}
 
 		// Changing the password also signs out every existing session (see lib/auth/session.ts).
-		await updateUser(user.id, { password: newPassword });
+		// The emailed code also proves the email is theirs, and a login the admin made now has a password.
+		await updateUser(user.id, { password: newPassword, emailVerified: true, needsPassword: false });
 		return NextResponse.json({ ok: true, message: "Password reset successfully. You can now login with your new password." });
 	} catch (error) {
 		console.error("Reset password error:", error);

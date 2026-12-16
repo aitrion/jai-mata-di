@@ -8,8 +8,8 @@ import { T } from "@/components/i18n/T";
 import { tr, useLang } from "@/lib/i18n-client";
 
 interface LoginFormProps {
-	/** Callback when forgot password is clicked */
-	onForgotPassword: () => void;
+	/** Callback when forgot password is clicked (with the typed email when the account has no password yet) */
+	onForgotPassword: (email?: string) => void;
 }
 
 /**
@@ -45,8 +45,20 @@ export default function LoginForm({ onForgotPassword }: LoginFormProps) {
 				router.replace(data.role === "admin" ? "/admin" : "/shop");
 			} else {
 				const error = await res.json().catch(() => null);
-				notify(error?.error || tr(lang, "Invalid credentials", "ईमेल या पासवर्ड ग़लत है"));
 				setStatus("idle");
+				if (error?.needsPassword) {
+					// A login the admin made for their shop: take them straight to setting a password.
+					notify(
+						tr(
+							lang,
+							"Your shop's account is ready. Set your password: we'll email you a code.",
+							"आपकी दुकान का अकाउंट तैयार है। अपना पासवर्ड सेट करें: हम आपको ईमेल पर कोड भेजेंगे।",
+						),
+					);
+					onForgotPassword(email.trim());
+					return;
+				}
+				notify(error?.error || tr(lang, "Invalid credentials", "ईमेल या पासवर्ड ग़लत है"));
 			}
 		} catch {
 			notify(tr(lang, "Error logging in", "लॉग इन करने में गड़बड़ हो गई"));
@@ -88,7 +100,7 @@ export default function LoginForm({ onForgotPassword }: LoginFormProps) {
 				</button>
 				<button
 					type="button"
-					onClick={onForgotPassword}
+					onClick={(e) => onForgotPassword(String(new FormData(e.currentTarget.form ?? undefined).get("email") ?? "").trim())}
 					className="text-xs sm:text-sm text-primary hover:underline text-center sm:text-right"
 				>
 					<T en="Forgot Password?" hi="पासवर्ड भूल गए?" />

@@ -177,7 +177,7 @@ const digits = (s: string) => s.replace(/\D/g, "");
 /* Add new customer (saved as a shop)                                  */
 /* ------------------------------------------------------------------ */
 
-type CustomerForm = { name: string; owner_name: string; phone: string; address: string; gst_number: string };
+type CustomerForm = { name: string; owner_name: string; phone: string; address: string; gst_number: string; email: string };
 
 export function AddCustomerModal({
 	open,
@@ -212,6 +212,7 @@ function CustomerFormBody({ initialQuery, onClose, onCreated }: { initialQuery: 
 		phone: looksLikePhone ? q : "",
 		address: "",
 		gst_number: "",
+		email: "",
 	});
 	const [touched, setTouched] = useState(false);
 	const [saving, setSaving] = useState(false);
@@ -223,6 +224,7 @@ function CustomerFormBody({ initialQuery, onClose, onCreated }: { initialQuery: 
 		phone: digits(form.phone).length < 10 ? "Enter a valid phone number" : "",
 		address: !form.address.trim() ? "Enter the address" : "",
 		gst_number: form.gst_number && form.gst_number.trim().length !== 15 ? "GSTIN has 15 characters" : "",
+		email: form.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim()) ? "Enter a valid email, or leave it empty" : "",
 	};
 	const show = (k: keyof typeof errors) => (touched ? errors[k] : "");
 	const set = (patch: Partial<CustomerForm>) => setForm((f) => ({ ...f, ...patch }));
@@ -243,6 +245,7 @@ function CustomerFormBody({ initialQuery, onClose, onCreated }: { initialQuery: 
 					phone: form.phone.trim(),
 					address: form.address.trim(),
 					gst_number: form.gst_number.trim().toUpperCase() || undefined,
+					email: form.email.trim() || undefined,
 				}),
 			});
 			if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || "Could not save the customer");
@@ -278,6 +281,9 @@ function CustomerFormBody({ initialQuery, onClose, onCreated }: { initialQuery: 
 						placeholder="e.g. 10ABCDE1234F1Z5"
 						className={`${inputCls(!!show("gst_number"))} font-mono uppercase tracking-wide placeholder:font-sans placeholder:normal-case placeholder:tracking-normal`}
 					/>
+				</Field>
+				<Field label="Login email" hint="Optional, gives them a login" error={show("email")} className="sm:col-span-2">
+					<input type="email" inputMode="email" autoComplete="off" value={form.email} onChange={(e) => set({ email: e.target.value })} placeholder="customer@gmail.com" className={inputCls(!!show("email"))} />
 				</Field>
 			</div>
 		</ModalForm>

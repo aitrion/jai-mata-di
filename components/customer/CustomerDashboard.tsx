@@ -12,6 +12,7 @@ import type { Order, Shop } from "@/lib/types";
 import { entryLabel, KhataLedger, KhataSummary } from "./khata";
 import { Icon, type IconName } from "./icons";
 import BillsTab from "./BillsTab";
+import ShopBillingTab from "./billing/ShopBillingTab";
 import OrdersTab, { OrderStatusChip } from "./OrdersTab";
 import ProfileTab from "./ProfileTab";
 import PasswordTab from "./PasswordTab";
@@ -48,6 +49,7 @@ const TABS: { id: DashboardTab; label: string; labelHi: string; short: string; s
 	{ id: "orders", label: "Orders", labelHi: "ऑर्डर", short: "Orders", shortHi: "ऑर्डर", icon: "orders" },
 	{ id: "khata", label: "Khata", labelHi: "खाता", short: "Khata", shortHi: "खाता", icon: "khata" },
 	{ id: "bills", label: "Bills", labelHi: "बिल", short: "Bills", shortHi: "बिल", icon: "bill" },
+	{ id: "billing", label: "Make bills", labelHi: "बिल बनाएँ", short: "Billing", shortHi: "बिलिंग", icon: "calculator" },
 	{ id: "account", label: "Account", labelHi: "अकाउंट", short: "Account", shortHi: "अकाउंट", icon: "user" },
 ];
 
@@ -182,6 +184,7 @@ export default function CustomerDashboard({ email, shop, summary, entries, bills
 						</div>
 					)}
 					{tab === "bills" && <BillsTab bills={bills} openId={openBillId} onOpenChange={setOpenBillId} />}
+					{tab === "billing" && <ShopBillingTab shop={shop} email={email} onGoAccount={() => choose("account")} />}
 					{tab === "account" && (
 						<div className="grid items-start gap-5 lg:grid-cols-[1.35fr_1fr]">
 							<ProfileTab shop={shop} email={email} />
@@ -197,7 +200,7 @@ export default function CustomerDashboard({ email, shop, summary, entries, bills
 				data-bottom-nav
 				className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_20px_rgba(15,23,42,0.06)] backdrop-blur md:hidden"
 			>
-				<div role="tablist" className="mx-auto grid max-w-lg grid-cols-5">
+				<div role="tablist" className="mx-auto grid max-w-lg grid-cols-6">
 					{TABS.map((t) => (
 						<button
 							key={t.id}
@@ -326,7 +329,7 @@ function Overview({
 						["orders", "New order", "नया ऑर्डर", "plus", onNewOrder],
 						["khata", "My khata", "मेरा खाता", "khata", () => onGo("khata")],
 						["bills", "My bills", "मेरे बिल", "bill", () => onGo("bills")],
-						["account", "Shop profile", "दुकान की प्रोफ़ाइल", "user", () => onGo("account")],
+						["billing", "Make a bill", "बिल बनाएँ", "calculator", () => onGo("billing")],
 					] as const
 				).map(([id, label, labelHi, icon, onClick]) => (
 					<button

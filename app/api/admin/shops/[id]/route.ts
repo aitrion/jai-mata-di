@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getShopById, updateShop, deleteShop } from "@/lib/db/shops";
 import { requireAdmin } from "../../_guard";
-import { gstin, phone, str } from "@/lib/validate";
+import { email as asEmail, gstin, phone, str } from "@/lib/validate";
+import { applyShopLogin, isDuplicateEmail, planShopLogin } from "@/lib/db/shopLogin";
 import { Shop } from "@/lib/types";
 
 export async function GET(
@@ -57,14 +58,33 @@ export async function PUT(
 			updates.gst_number = v || undefined;
 		}
 
+		// The login email: only when the form sends it, so other callers that leave it out change nothing.
+		let loginCreated = false;
+		if (body.email !== undefined) {
+			const raw = typeof body.email === "string" ? body.email.trim() : "";
+			const loginEmail = raw ? asEmail(raw) : "";
+			if (loginEmail === null) return fail("Enter a valid email, e.g. name@gmail.com, or leave it empty");
+
+			const existing = await getShopById(id);
+			if (!existing) return NextResponse.json({ error: "Shop not found" }, { status: 404 });
+			const plan = await planShopLogin(loginEmail, existing);
+			if ("error" in plan) return NextResponse.json({ error: plan.error }, { status: plan.status });
+
+			const login = await applyShopLogin(plan, { name: updates.name ?? existing.name, phone: updates.phone ?? existing.phone });
+			updates.userId = login.userId;
+			updates.email = login.email;
+			loginCreated = login.created;
+		}
+
 		const updatedShop = await updateShop(id, updates);
 
 		if (!updatedShop) {
 			return NextResponse.json({ error: "Shop not found" }, { status: 404 });
 		}
 
-		return Response.json(updatedShop);
+		return Response.json({ ...updatedShop, loginCreated });
 	} catch (error) {
+		if (isDuplicateEmail(error)) return NextResponse.json({ error: "That email is already used by another login. Use a different email." }, { status: 409 });
 		console.error("Error updating shop:", error);
 		return NextResponse.json({ error: "Failed to update shop" }, { status: 500 });
 	}

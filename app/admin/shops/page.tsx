@@ -30,6 +30,7 @@ function AdminShopsContent() {
 		phone: "",
 		address: "",
 		gst_number: "",
+		email: "",
 	});
 
 	const currentPage = Number(searchParams.get("page")) || 1;
@@ -81,6 +82,7 @@ function AdminShopsContent() {
 			phone: "",
 			address: "",
 			gst_number: "",
+			email: "",
 		});
 		setShowModal(true);
 	}
@@ -93,6 +95,7 @@ function AdminShopsContent() {
 			phone: shop.phone,
 			address: shop.address,
 			gst_number: shop.gst_number || "",
+			email: shop.email || "",
 		});
 		setShowModal(true);
 	}
@@ -116,7 +119,14 @@ function AdminShopsContent() {
 			}
 
 			if (res.ok) {
-				notify(editingShop ? "Shop updated successfully" : "Shop created successfully");
+				const saved = await res.json().catch(() => ({}));
+				notify(
+					saved.loginCreated
+						? `${editingShop ? "Shop updated" : "Shop created"}. Login made for ${saved.email}: ask the customer to open Account → "Forgot password" with this email to set their password.`
+						: editingShop
+							? "Shop updated successfully"
+							: "Shop created successfully",
+				);
 				setShowModal(false);
 				fetchShops();
 			} else {
@@ -232,11 +242,11 @@ function AdminShopsContent() {
 													<svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
 														<path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
 													</svg>
-													Registered
+													Has login
 												</span>
 											) : (
-												<span className="inline-flex rounded-full bg-gray-100 px-2 py-1 text-xs font-semibold text-gray-600">
-													Manual
+												<span className="inline-flex rounded-full bg-gray-100 px-2 py-1 text-xs font-semibold text-gray-600" title="Add an email to the shop to give the customer a login">
+													No login
 												</span>
 											)}
 										</td>
@@ -316,13 +326,22 @@ function AdminShopsContent() {
 			{/* Modal */}
 			{showModal && (
 				<div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={() => setShowModal(false)}>
-					<div className="card max-h-[90vh] w-full max-w-2xl overflow-y-auto p-6 sm:p-8" onClick={(e) => e.stopPropagation()}>
-						<div className="mb-6 flex items-center justify-between">
-							<h2 className="text-2xl font-bold text-darktext">
+					{/* Not .card: its overflow:hidden would stop the fields from scrolling on short screens. */}
+					<div
+						role="dialog"
+						aria-modal="true"
+						aria-labelledby="shop-modal-title"
+						className="flex max-h-[calc(100dvh-2rem)] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-border-light bg-white shadow-xl"
+						onClick={(e) => e.stopPropagation()}
+					>
+						<div className="flex shrink-0 items-center justify-between border-b border-border-light px-6 py-4 sm:px-8 sm:py-5">
+							<h2 id="shop-modal-title" className="text-2xl font-bold text-darktext">
 								{editingShop ? "Edit Shop" : "Create Shop"}
 							</h2>
 							<button
+								type="button"
 								onClick={() => setShowModal(false)}
+								aria-label="Close"
 								className="rounded-lg p-2 text-muted transition-colors hover:bg-surface-2"
 							>
 								<svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -331,7 +350,9 @@ function AdminShopsContent() {
 							</button>
 						</div>
 
-						<form onSubmit={handleSubmit} className="space-y-5">
+						{/* Only the fields scroll; the title and the Save / Cancel buttons always stay in view. */}
+						<form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
+							<div className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-6 py-5 sm:px-8">
 							<div className="grid gap-5 sm:grid-cols-2">
 								<div className="space-y-2">
 									<label className="block text-sm font-semibold text-darktext">
@@ -398,7 +419,31 @@ function AdminShopsContent() {
 									className="w-full rounded-lg border-2 border-border-light bg-white px-4 py-3 text-darktext transition-all duration-200 focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring"
 								/>
 							</div>
-							<div className="flex gap-3 pt-4">
+							<div className="space-y-2">
+								<label htmlFor="shop-email" className="block text-sm font-semibold text-darktext">
+									Customer login email{" "}
+									{editingShop?.userId ? <span className="text-red-500">*</span> : <span className="font-normal text-muted">(optional)</span>}
+								</label>
+								<input
+									id="shop-email"
+									type="email"
+									inputMode="email"
+									autoComplete="off"
+									value={formData.email}
+									onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+									placeholder="customer@gmail.com"
+									aria-describedby="shop-email-hint"
+									className="w-full rounded-lg border-2 border-border-light bg-white px-4 py-3 text-darktext transition-all duration-200 focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring"
+									required={!!editingShop?.userId}
+								/>
+								<p id="shop-email-hint" className="text-xs leading-relaxed text-muted">
+									{editingShop?.userId
+										? "This shop can log in with this email. Changing it changes the email they log in with."
+										: "Gives the customer a login to see their bills, khata and orders. They set their own password with \"Forgot password\" on the Account page, using this email."}
+								</p>
+							</div>
+							</div>
+							<div className="flex shrink-0 gap-3 border-t border-border-light bg-white px-6 py-4 sm:px-8">
 								<button type="submit" className="btn btn-primary flex-1">
 									{editingShop ? "Update Shop" : "Create Shop"}
 								</button>

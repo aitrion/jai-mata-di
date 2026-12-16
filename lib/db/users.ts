@@ -12,6 +12,8 @@ export interface User {
 	name?: string;
 	phone?: string;
 	emailVerified: boolean;
+	/** Login made by the admin for a shop: no one knows its password until the customer sets one with "Forgot password". */
+	needsPassword?: boolean;
 	createdAt: string;
 	updatedAt: string;
 }
@@ -53,6 +55,7 @@ export async function createUser(data: {
 	role?: UserRole;
 	name?: string;
 	phone?: string;
+	needsPassword?: boolean;
 }): Promise<User> {
 	const db = await getDb();
 	const collection = db.collection<UserDocument>("users");
@@ -74,6 +77,7 @@ export async function createUser(data: {
 		name: data.name,
 		phone: data.phone,
 		emailVerified: false,
+		...(data.needsPassword ? { needsPassword: true } : {}),
 		createdAt: now,
 		updatedAt: now,
 	};
