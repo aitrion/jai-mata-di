@@ -85,7 +85,7 @@ export default function ShopBillingTab({
 		<div className="space-y-5">
 			{/* Section switch */}
 			<div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-				<div role="tablist" aria-label={tr(lang, "Billing sections", "बिलिंग के हिस्से")} className="grid grid-cols-3 gap-1 rounded-2xl bg-white p-1.5 shadow-sm ring-1 ring-slate-200/80 sm:inline-grid">
+				<div role="tablist" aria-label={tr(lang, "Billing sections", "बिलिंग के हिस्से")} className="grid shrink-0 grid-cols-3 gap-1 rounded-2xl bg-white p-1.5 shadow-sm ring-1 ring-slate-200/80 sm:inline-grid">
 					{subTabs.map((t) => (
 						<button
 							key={t.id}
@@ -93,7 +93,7 @@ export default function ShopBillingTab({
 							role="tab"
 							aria-selected={view === t.id}
 							onClick={() => go(t.id)}
-							className={`inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl px-3 text-sm font-semibold transition sm:px-4 ${
+							className={`inline-flex min-h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-3 text-sm font-semibold transition sm:px-4 ${
 								view === t.id ? "bg-[#0A7BBF] text-white shadow-sm" : "text-slate-600 hover:bg-slate-100"
 							}`}
 						>

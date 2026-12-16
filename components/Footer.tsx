@@ -171,7 +171,7 @@ export default function Footer() {
 			<div className="relative max-w-wrap container-px mt-6 sm:mt-8 pt-4 sm:pt-6 border-t border-border-light sm:border-t-2 sm:border-(--border-dark)">
 				<div className="flex flex-col items-center justify-between gap-3 sm:gap-4 text-darktext sm:flex-row text-center sm:text-left">
 					<p className="text-xs sm:text-sm font-semibold whitespace-nowrap"><T en={`© ${currentYear} Jai Mata Di Enterprises. All rights reserved.`} hi={`© ${currentYear} जय माता दी एंटरप्राइजेज़. सर्वाधिकार सुरक्षित।`} /></p>
-					<Link href="/contact" className="text-xs sm:text-sm text-center sm:text-right font-medium text-muted lg:whitespace-nowrap hover:text-primary transition-colors cursor-pointer">
+					<Link href="/contact" className="text-xs sm:text-sm text-center sm:text-right font-medium text-muted xl:whitespace-nowrap hover:text-primary transition-colors cursor-pointer">
 						<T en="We purchase medicines directly from pharmaceutical manufacturers and supply them to local medical shops." hi="हम दवाइयाँ सीधे दवा कंपनियों से ख़रीदकर आस-पास की मेडिकल दुकानों तक पहुँचाते हैं।" />
 					</Link>
 				</div>
