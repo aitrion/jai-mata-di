@@ -25,6 +25,8 @@ import {
 	generateBillNumber,
 	gstBreakup,
 	lineAmount,
+	qtyLabel,
+	toExpiryMonth,
 } from "@/lib/billing";
 
 /* ------------------------------------------------------------------ */
@@ -55,7 +57,7 @@ type OrderDraft = {
 	orderRef: string;
 	bill: { id: string; billNumber: string } | null;
 	shop: Shop;
-	items: { productId: string; productName: string; hsnCode: string; mrp?: number; qty: number; rate: number; stock?: number }[];
+	items: { productId: string; productName: string; hsnCode: string; batchNo?: string; expiry?: string; mrp?: number; qty: number; rate: number; stock?: number }[];
 };
 
 type Action =
@@ -113,7 +115,7 @@ function reducer(state: FormState, action: Action): FormState {
 				...blankState(action.billNumber, action.billDate),
 				linkedShop: { id: o.shop.id, name: o.shop.name },
 				customer: { name: o.shop.name, phone: o.shop.phone || "", address: o.shop.address || "", gst: o.shop.gst_number || "" },
-				items: o.items.map((i) => ({ key: newKey(), productId: i.productId, productName: i.productName, hsnCode: i.hsnCode, mrp: i.mrp, qty: i.qty, rate: i.rate, amount: 0, stock: i.stock })),
+				items: o.items.map((i) => ({ key: newKey(), productId: i.productId, productName: i.productName, hsnCode: i.hsnCode, batchNo: i.batchNo, expiry: i.expiry, mrp: i.mrp, qty: i.qty, rate: i.rate, amount: 0, stock: i.stock })),
 				order: { id: o.orderId, ref: o.orderRef },
 			};
 		}
@@ -149,6 +151,8 @@ function reducer(state: FormState, action: Action): FormState {
 				productId: p.id,
 				productName: p.pack_size ? `${p.name} (${p.pack_size})` : p.name,
 				hsnCode: p.hsn_code || "N/A",
+				batchNo: p.batch_no?.trim() || undefined,
+				expiry: toExpiryMonth(p.expiry_date) || undefined,
 				mrp: p.mrp > 0 ? p.mrp : undefined,
 				qty: Math.max(1, p.min_order_qty || 1),
 				rate: p.wholesale_price,
@@ -205,7 +209,10 @@ function toPayload(s: FormState) {
 			productName: i.productName.trim(),
 			hsnCode: i.hsnCode.trim() || "N/A",
 			mrp: i.mrp && i.mrp > 0 ? i.mrp : undefined,
+			batchNo: i.batchNo?.trim() || undefined,
+			expiry: i.expiry || undefined,
 			qty: i.qty,
+			free: i.free && i.free > 0 ? i.free : undefined,
 			rate: i.rate,
 			amount: lineAmount(i.qty, i.rate),
 		})),
@@ -359,7 +366,10 @@ export default function BillGeneratorPage() {
 	const payload = useMemo(() => toPayload(state), [state]);
 	const snapshot = useMemo(() => JSON.stringify(payload), [payload]);
 	const isDirty = snapshot !== state.savedSnapshot;
-	const totalQty = state.items.reduce((s, i) => s + (i.qty || 0), 0);
+	const totalQty = qtyLabel({
+		qty: state.items.reduce((s, i) => s + (i.qty || 0), 0),
+		free: state.items.reduce((s, i) => s + (i.free || 0), 0),
+	});
 
 	const errors = useMemo(() => {
 		const c = state.customer;

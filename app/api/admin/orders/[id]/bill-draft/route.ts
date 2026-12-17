@@ -29,7 +29,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
 			shop,
 			items: order.items.map((i) => {
 				const p = info.get(i.productId);
-				return { productId: i.productId, productName: p?.label ?? "Product no longer listed", hsnCode: p?.hsnCode ?? "N/A", mrp: p?.mrp, qty: i.qty, rate: i.price, stock: p?.stock };
+				return { productId: i.productId, productName: p?.label ?? "Product no longer listed", hsnCode: p?.hsnCode ?? "N/A", batchNo: p?.batchNo, expiry: p?.expiry, mrp: p?.mrp, qty: i.qty, rate: i.price, stock: p?.stock };
 			}),
 		});
 	} catch (error) {

@@ -2,6 +2,7 @@ import type { BusinessProfile } from "../business";
 import { ObjectId, type ClientSession, type Db, type Document } from "mongodb";
 import { getDb, getMongoClient } from "./mongodb";
 import { anyTermPattern } from "../utils/regex";
+import { lineUnits } from "../billing";
 import { adjustStock, getMrpByIds } from "./products";
 import { PaginatedResponse } from "../types";
 import { findPage } from "./paginate";
@@ -11,7 +12,12 @@ export type BillItem = {
 	productName: string;
 	hsnCode: string;
 	mrp?: number;
+	batchNo?: string;
+	/** Expiry month, "YYYY-MM". */
+	expiry?: string;
 	qty: number;
+	/** Free units ("10+2"): not charged, but taken off stock. */
+	free?: number;
 	rate: number;
 	amount: number;
 };
@@ -181,11 +187,11 @@ export async function getBillByBillNumber(billNumber: string): Promise<Bill | nu
 	return doc ? billFromDoc(doc) : null;
 }
 
-/** Units of each catalogue product on a bill (hand-typed items have no product and are skipped). */
-function unitsByProduct(items: Pick<BillItem, "productId" | "qty">[] | undefined): Map<string, number> {
+/** Units of each catalogue product on a bill, free units included (hand-typed items have no product and are skipped). */
+function unitsByProduct(items: Pick<BillItem, "productId" | "qty" | "free">[] | undefined): Map<string, number> {
 	const units = new Map<string, number>();
 	for (const i of items ?? []) {
-		const qty = Number(i.qty);
+		const qty = lineUnits(i);
 		if (i.productId && ObjectId.isValid(i.productId) && qty > 0) units.set(i.productId, (units.get(i.productId) ?? 0) + qty);
 	}
 	return units;
