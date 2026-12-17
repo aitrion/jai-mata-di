@@ -70,7 +70,7 @@ export default function AdminDashboard({ data, greeting, dateLabel, actions }: P
 			</section>
 
 			{/* Chart + shortcuts */}
-			<div className="grid gap-4 sm:gap-6 lg:grid-cols-3">
+			<div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-3">
 				<Card className="lg:col-span-2" delay={250}>
 					<SalesChart daily={data.daily} today={data.today} />
 				</Card>
@@ -88,7 +88,7 @@ export default function AdminDashboard({ data, greeting, dateLabel, actions }: P
 			</div>
 
 			{/* Recent bills + stock */}
-			<div className="grid gap-4 sm:gap-6 lg:grid-cols-3">
+			<div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-3">
 				<Card className="lg:col-span-2" flush delay={340}>
 					<div className="px-4 pt-4 sm:px-6 sm:pt-6">
 						<CardTitle title="Recent bills" hint="Tap a bill to open it" link={{ href: "/admin/bills/list", label: "View all" }} />
@@ -135,7 +135,7 @@ export default function AdminDashboard({ data, greeting, dateLabel, actions }: P
 			</div>
 
 			{/* Leaders + orders */}
-			<div className="grid gap-4 sm:gap-6 md:grid-cols-2 lg:grid-cols-3">
+			<div className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2 lg:grid-cols-3">
 				<Card delay={430}>
 					<CardTitle title="Best-selling products" hint="All time, by value" />
 					{data.topProducts.length === 0 ? (
