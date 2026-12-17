@@ -55,22 +55,26 @@ export function computeTotals(items: Pick<BillLine, "qty" | "rate">[], gstRate: 
 	return { subtotal, gstAmount, grossTotal, discountAmount, total: round2(grossTotal - discountAmount) };
 }
 
-/** Seller's GST state code: Bihar, the first two digits of our GSTIN (10GZAPK5843L1ZB). */
+/** Seller's GST state code when the seller's GSTIN isn't known: Bihar (10GZAPK5843L1ZB). */
 export const SELLER_STATE_CODE = "10";
+
+/** The state code of a GSTIN (its first two digits), if it looks like one. */
+const stateCode = (gstin?: string | null) => /^(\d{2})[A-Z0-9]{13}$/i.exec(String(gstin ?? "").trim())?.[1];
 
 export type GstLine = { label: string; amount: number };
 
 const rateLabel = (n: number) => String(round2(n));
 
 /**
- * The tax lines printed on a bill. A sale within Bihar splits the GST half-and-half into
- * CGST + SGST; when the buyer's GSTIN is from another state it is a single IGST line.
+ * The tax lines printed on a bill. A sale within the seller's state splits the GST half-and-half
+ * into CGST + SGST; when the buyer's GSTIN is from another state it is a single IGST line.
  */
-export function gstBreakup(gstRate: number, gstAmount: number, customerGST?: string | null): GstLine[] {
+export function gstBreakup(gstRate: number, gstAmount: number, customerGST?: string | null, sellerGST?: string | null): GstLine[] {
 	const rate = Number(gstRate) || 0;
 	const amount = Number(gstAmount) || 0;
-	const buyerState = /^(\d{2})[A-Z0-9]{13}$/i.exec(String(customerGST ?? "").trim())?.[1];
-	if (buyerState && buyerState !== SELLER_STATE_CODE) {
+	const buyerState = stateCode(customerGST);
+	const sellerState = stateCode(sellerGST) ?? SELLER_STATE_CODE;
+	if (buyerState && buyerState !== sellerState) {
 		return [{ label: `IGST (${rateLabel(rate)}%)`, amount }];
 	}
 	const cgst = round2(amount / 2);

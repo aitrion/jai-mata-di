@@ -13,6 +13,7 @@ import { useToast } from "@/components/microcopy/Toast";
 import { useInvoicePdf } from "@/components/bills/useInvoicePdf";
 import { AddCustomerModal, AddProductModal } from "@/components/bills/QuickAddModals";
 import DiscountEditor from "@/components/bills/DiscountEditor";
+import type { BusinessProfile } from "@/lib/business";
 import {
 	DEFAULT_GST_RATE,
 	Discount,
@@ -345,6 +346,15 @@ export default function BillGeneratorPage() {
 			.catch(() => {});
 	}, []);
 
+	// The business details from Settings, printed as the seller (the server saves the same copy on the bill).
+	const [business, setBusiness] = useState<BusinessProfile | null>(null);
+	useEffect(() => {
+		fetch("/api/admin/settings/business")
+			.then((res) => (res.ok ? res.json() : null))
+			.then((data) => data && setBusiness(data))
+			.catch(() => {});
+	}, []);
+
 	const totals = useMemo(() => computeTotals(state.items, state.gstRate, state.discount), [state.items, state.gstRate, state.discount]);
 	const payload = useMemo(() => toPayload(state), [state]);
 	const snapshot = useMemo(() => JSON.stringify(payload), [payload]);
@@ -462,7 +472,7 @@ export default function BillGeneratorPage() {
 
 	/* ---------------- render ---------------- */
 
-	const billData = useMemo(() => ({ ...payload, customerGST: payload.customerGST || undefined, ...totals }), [payload, totals]);
+	const billData = useMemo(() => ({ ...payload, customerGST: payload.customerGST || undefined, ...totals, seller: business }), [payload, totals, business]);
 	const invoicePdf = useInvoicePdf(view === "preview" ? billData : null, notify);
 
 	if (unauthorized) return <AccessDenied />;
@@ -819,7 +829,7 @@ onSelect={(shop) => dispatch({ type: "linkShop", shop })}
 									</div>
 
 									<dl className="mt-4 space-y-3 text-sm">
-										{gstBreakup(state.gstRate, totals.gstAmount, state.customer.gst).map((line) => (
+										{gstBreakup(state.gstRate, totals.gstAmount, state.customer.gst, business?.gstin).map((line) => (
 										<Row key={line.label} label={line.label} value={<span className="tabular-nums">{formatINR(line.amount)}</span>} />
 									))}
 										{totals.discountAmount > 0 && (

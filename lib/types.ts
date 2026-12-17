@@ -1,3 +1,4 @@
+import type { BusinessProfile } from "./business";
 export type Product = {
 	id: string;
 	name: string;
@@ -98,6 +99,8 @@ export type Bill = {
 	orderId?: string;
 	/** Items were taken off stock when saved (deleting the bill puts them back). */
 	stockApplied?: boolean;
+	/** The seller details as they were when the bill was made (older bills have none). */
+	seller?: BusinessProfile;
 };
 
 

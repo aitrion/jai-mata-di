@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { amountInWords, formatINR, gstBreakup } from "@/lib/billing";
+import { billSeller, type BusinessProfile } from "@/lib/business";
 
 interface BillItem {
 	productId: string;
@@ -28,6 +29,8 @@ interface BillData {
 	discountValue?: number | null;
 	discountAmount?: number | null;
 	total: number;
+	/** The seller printed at the top: the bill's own saved copy (older bills have none). */
+	seller?: Partial<BusinessProfile> | null;
 }
 
 interface BillPreviewProps {
@@ -36,15 +39,6 @@ interface BillPreviewProps {
 	variant?: "screen" | "pdf";
 }
 
-const COMPANY = {
-	name: "Jai Mata Di Enterprises",
-	tagline: "Medical Wholesaler",
-	proprietor: "Rani Kumari",
-	gst: "10GZAPK5843L1ZB",
-	address: "Katihar, Bihar (854104)",
-	phone: "+91 87898 53926",
-};
-
 function formatDate(value: string) {
 	const d = new Date(value);
 	return Number.isNaN(d.getTime()) ? value : d.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
@@ -52,6 +46,7 @@ function formatDate(value: string) {
 
 export default function BillPreview({ billData, variant = "screen" }: BillPreviewProps) {
 	const pdf = variant === "pdf";
+	const company = billSeller(billData.seller);
 	const discount = Number(billData.discountAmount) > 0 ? Number(billData.discountAmount) : 0;
 	const totalQty = billData.items.reduce((s, i) => s + (Number(i.qty) || 0), 0);
 
@@ -74,12 +69,19 @@ export default function BillPreview({ billData, variant = "screen" }: BillPrevie
 					<div className="flex items-start gap-4">
 						<Image src="/logo.png" alt="" width={64} height={64} priority={pdf} className="h-14 w-14 shrink-0 rounded-full ring-2 ring-slate-200 @min-[640px]:h-16 @min-[640px]:w-16" />
 						<div className="min-w-0">
-							<p className="text-xl font-bold leading-tight @min-[640px]:text-2xl">{COMPANY.name}</p>
-							<p className="text-sm font-medium text-primary">{COMPANY.tagline}</p>
+							<p className="text-xl font-bold leading-tight @min-[640px]:text-2xl">{company.name}</p>
+							{company.tagline && <p className="text-sm font-medium text-primary">{company.tagline}</p>}
 							<div className="mt-2 space-y-0.5 text-xs leading-relaxed text-slate-600 @min-[640px]:text-sm">
-								<p>Prop. {COMPANY.proprietor} · {COMPANY.address}</p>
-								<p>Phone {COMPANY.phone}</p>
-								<p>GSTIN <span className="font-mono">{COMPANY.gst}</span></p>
+								<p className="whitespace-pre-line">{[company.proprietor && `Prop. ${company.proprietor}`, company.address].filter(Boolean).join(" · ")}</p>
+								<p>
+									Phone {company.phone}
+									{company.email && <> · {company.email}</>}
+								</p>
+								{company.gstin && (
+									<p>
+										GSTIN <span className="font-mono">{company.gstin}</span>
+									</p>
+								)}
 							</div>
 						</div>
 					</div>
@@ -156,7 +158,7 @@ export default function BillPreview({ billData, variant = "screen" }: BillPrevie
 							<dt className="text-slate-600">Subtotal</dt>
 							<dd className="tabular-nums">{formatINR(billData.subtotal)}</dd>
 						</div>
-						{gstBreakup(billData.gstRate, billData.gstAmount, billData.customerGST).map((line) => (
+						{gstBreakup(billData.gstRate, billData.gstAmount, billData.customerGST, company.gstin).map((line) => (
 							<div key={line.label} className="flex justify-between">
 								<dt className="text-slate-600">{line.label}</dt>
 								<dd className="tabular-nums">{formatINR(line.amount)}</dd>
@@ -192,7 +194,7 @@ export default function BillPreview({ billData, variant = "screen" }: BillPrevie
 						</ul>
 					</div>
 					<div className="flex flex-col items-start @min-[640px]:items-end print:items-end">
-						<p className="text-sm font-semibold">For {COMPANY.name}</p>
+						<p className="text-sm font-semibold">For {company.name}</p>
 						<div className="mt-12 w-48 border-t border-slate-400 pt-1.5 text-center text-xs text-slate-500">Authorised signatory</div>
 					</div>
 				</div>

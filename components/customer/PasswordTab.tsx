@@ -13,7 +13,7 @@ const input =
  *   1. current password → a 6-digit code is emailed
  *   2. code + new password (twice) → password changed; other devices are signed out
  */
-export default function PasswordTab({ email }: { email: string }) {
+export default function PasswordTab({ email, apiBase = "/api/me/password" }: { email: string; /** Where the two steps are sent (the admin uses /api/admin/account/password). */ apiBase?: string }) {
 	const lang = useLang();
 	const { notify } = useToast();
 	const [step, setStep] = useState<"current" | "code" | "done">("current");
@@ -39,7 +39,7 @@ export default function PasswordTab({ email }: { email: string }) {
 		setBusy(true);
 		setError("");
 		try {
-			const data = await post("/api/me/password/send-otp", { currentPassword: current });
+			const data = await post(`${apiBase}/send-otp`, { currentPassword: current });
 			setStep("code");
 			notify(tr(lang, `Code sent to ${data.email || email}`, `कोड ${data.email || email} पर भेज दिया गया`));
 			if (data.otp) notify(tr(lang, `Code (development only): ${data.otp}`, `कोड (सिर्फ़ डेवलपमेंट के लिए): ${data.otp}`));
@@ -58,7 +58,7 @@ export default function PasswordTab({ email }: { email: string }) {
 		setBusy(true);
 		setError("");
 		try {
-			await post("/api/me/password", { currentPassword: current, code: code.trim(), newPassword: next });
+			await post(apiBase, { currentPassword: current, code: code.trim(), newPassword: next });
 			setStep("done");
 			setCurrent("");
 			setCode("");
