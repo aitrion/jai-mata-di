@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getProductById, updateProduct, deleteProduct } from "@/lib/db/products";
+import { getProductById, updateProduct, deleteProduct, findProductByName, duplicateNameError } from "@/lib/db/products";
 import { requireAdmin } from "../../_guard";
 import { Product } from "@/lib/types";
-import { num, str } from "@/lib/validate";
+import { month, num, str } from "@/lib/validate";
 
 export async function GET(
 	req: NextRequest,
@@ -68,19 +68,33 @@ export async function PUT(
 		if ((updates.wholesale_price ?? existing.wholesale_price) > (updates.mrp ?? existing.mrp)) {
 			return NextResponse.json({ error: "Wholesale price can't be more than MRP." }, { status: 400 });
 		}
+		// One product per name: renaming onto another product's name is refused.
+		if (updates.name) {
+			const taken = await findProductByName(updates.name, id);
+			if (taken) return NextResponse.json({ error: duplicateNameError(taken.name) }, { status: 409 });
+		}
 		if (body.pack_size !== undefined) updates.pack_size = String(body.pack_size ?? "").trim();
 		if (body.sku !== undefined) updates.sku = String(body.sku ?? "").trim();
 		if (body.hsn_code !== undefined) updates.hsn_code = String(body.hsn_code ?? "").trim();
+		if (body.licence_no !== undefined) updates.licence_no = String(body.licence_no ?? "").trim();
+		if (body.batch_no !== undefined) updates.batch_no = String(body.batch_no ?? "").trim();
 		if (body.description !== undefined) updates.description = String(body.description ?? "");
 		if (body.images !== undefined) updates.images = Array.isArray(body.images) ? body.images.filter((i: unknown) => typeof i === "string") : [];
 		if (body.categories !== undefined) {
 			updates.categories = Array.isArray(body.categories) ? body.categories.filter((c: unknown) => typeof c === "string" && c.trim()).map((c: string) => c.trim()) : [];
 		}
-		if (body.manufacturing_date !== undefined) {
-			updates.manufacturing_date = body.manufacturing_date ? String(body.manufacturing_date) : undefined;
+		// Dates are a month and year ("YYYY-MM"); "" clears one.
+		const mfg = body.manufacturing_date === undefined ? undefined : month(body.manufacturing_date);
+		const exp = body.expiry_date === undefined ? undefined : month(body.expiry_date);
+		if (mfg === null || exp === null) {
+			return NextResponse.json({ error: "Manufacturing and expiry dates must be a month and year (MM/YYYY)." }, { status: 400 });
 		}
-		if (body.expiry_date !== undefined) {
-			updates.expiry_date = body.expiry_date ? String(body.expiry_date) : undefined;
+		if (mfg !== undefined) updates.manufacturing_date = mfg || undefined;
+		if (exp !== undefined) updates.expiry_date = exp || undefined;
+		const finalMfg = mfg !== undefined ? mfg : month(existing.manufacturing_date);
+		const finalExp = exp !== undefined ? exp : month(existing.expiry_date);
+		if (finalMfg && finalExp && finalExp < finalMfg) {
+			return NextResponse.json({ error: "Expiry can't be before the manufacturing month." }, { status: 400 });
 		}
 
 		const updatedProduct = await updateProduct(id, updates);

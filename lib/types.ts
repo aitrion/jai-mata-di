@@ -7,13 +7,21 @@ export type Product = {
 	mrp: number;
 	wholesale_price: number;
 	min_order_qty: number;
+	/** Older products only: the form no longer asks for it. */
 	sku: string;
+	/** HSN code printed on GST bills. No longer on the product form: typed on the bill page instead. */
 	hsn_code: string;
+	/** Drug licence number. */
+	licence_no?: string;
+	batch_no?: string;
+	/** Composition, e.g. "Paracetamol 500 mg". */
 	description: string;
 	images: string[];
 	categories: string[];
-	manufacturing_date?: string; // ISO date string
-	expiry_date?: string; // ISO date string
+	/** "YYYY-MM" (older products may hold a full date, "YYYY-MM-DD"). */
+	manufacturing_date?: string;
+	/** "YYYY-MM" (older products may hold a full date, "YYYY-MM-DD"). */
+	expiry_date?: string;
 	createdAt: string;
 	updatedAt: string;
 	stock: number;
