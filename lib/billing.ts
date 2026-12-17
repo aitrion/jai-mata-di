@@ -9,10 +9,43 @@ export type BillLine = {
 	hsnCode: string;
 	/** Printed MRP per unit, shown on the bill for reference (older bills have none). */
 	mrp?: number;
+	/** Batch number printed on the bill (older bills have none). */
+	batchNo?: string;
+	/** Expiry month, "YYYY-MM", printed as "MM/YY" (older bills have none). */
+	expiry?: string;
+	/** Units charged for: the amount is qty × rate. */
 	qty: number;
+	/** Extra units given free ("10+2": 2 free). Not charged, but they leave stock. Older bills have none. */
+	free?: number;
 	rate: number;
 	amount: number;
 };
+
+/** Units that leave stock for a line: charged plus free. */
+export const lineUnits = (i: Pick<BillLine, "qty" | "free">) => (Number(i.qty) || 0) + (Number(i.free) || 0);
+
+/** "YYYY-MM" (or a full date "YYYY-MM-DD") → "YYYY-MM"; "" when it isn't a month. */
+export function toExpiryMonth(value: unknown): string {
+	const m = /^(\d{4})-(0[1-9]|1[0-2])(?:-\d{2})?$/.exec(String(value ?? "").trim());
+	return m ? `${m[1]}-${m[2]}` : "";
+}
+
+/** "2027-09" → "09/27", as printed on medicine strips and bills. "" when not set. */
+export function expiryLabel(value: unknown): string {
+	const m = toExpiryMonth(value);
+	return m ? `${m.slice(5, 7)}/${m.slice(2, 4)}` : "";
+}
+
+/** What is typed in the bill's Exp box: "0927", "09/27" or "09/2027" → "2027-09"; "" until complete. */
+export function parseExpiryInput(text: string): string {
+	const d = text.replace(/\D/g, "");
+	if (d.length !== 4 && d.length !== 6) return "";
+	const year = d.length === 4 ? `20${d.slice(2)}` : d.slice(2);
+	return toExpiryMonth(`${year}-${d.slice(0, 2)}`);
+}
+
+/** "10+2" when some units are free, otherwise just "10". */
+export const qtyLabel = (i: Pick<BillLine, "qty" | "free">) => (Number(i.free) > 0 ? `${i.qty}+${i.free}` : String(i.qty));
 
 export type DiscountType = "amount" | "percent";
 export type Discount = { type: DiscountType; value: number };
@@ -111,12 +144,18 @@ export function sanitizeLines(raw: unknown): BillLine[] {
 		if (!productName || !Number.isFinite(qty) || qty <= 0 || !Number.isFinite(rate) || rate < 0) continue;
 		const roundedRate = round2(rate);
 		const mrp = Number(item.mrp);
+		const free = Number(item.free);
+		const batchNo = typeof item.batchNo === "string" ? item.batchNo.trim().slice(0, 40) : "";
+		const expiry = toExpiryMonth(item.expiry);
 		lines.push({
 			productId: String(item.productId ?? ""),
 			productName,
 			hsnCode: String(item.hsnCode ?? "").trim() || "N/A",
 			...(Number.isFinite(mrp) && mrp > 0 ? { mrp: round2(mrp) } : {}),
+			...(batchNo ? { batchNo } : {}),
+			...(expiry ? { expiry } : {}),
 			qty,
+			...(Number.isInteger(free) && free > 0 ? { free } : {}),
 			rate: roundedRate,
 			amount: lineAmount(qty, roundedRate),
 		});

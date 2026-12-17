@@ -70,7 +70,10 @@ export type BillItem = {
 	productName: string;
 	hsnCode: string;
 	mrp?: number;
+	batchNo?: string;
+	expiry?: string;
 	qty: number;
+	free?: number;
 	rate: number;
 	amount: number;
 };
