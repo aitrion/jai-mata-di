@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState, Suspense, useCallback } from "react";
+import { useEffect, useRef, useState, Suspense, useCallback } from "react";
 import CategoryPicker from "@/components/admin/CategoryPicker";
+import MonthYearInput from "@/components/admin/MonthYearInput";
 import { useSearchParams } from "next/navigation";
 import { useToast } from "@/components/microcopy/Toast";
 import { Product } from "@/lib/types";
@@ -10,6 +11,29 @@ import PageHeader from "@/components/admin/PageHeader";
 import SearchBar from "@/components/admin/SearchBar";
 import PaginationInfo from "@/components/admin/PaginationInfo";
 import PageSizeSelector from "@/components/admin/PageSizeSelector";
+
+const EMPTY_FORM = {
+	name: "",
+	brand: "",
+	manufacturer: "",
+	pack_size: "",
+	mrp: "",
+	wholesale_price: "",
+	min_order_qty: "1",
+	licence_no: "",
+	batch_no: "",
+	description: "",
+	images: "",
+	categories: "",
+	stock: "",
+	/** "YYYY-MM" */
+	manufacturing_date: "",
+	/** "YYYY-MM" */
+	expiry_date: "",
+};
+
+/** "2026-12" or an older full date "2026-12-14" → "2026-12"; anything else → "". */
+const toMonth = (value?: string) => (value && /^\d{4}-\d{2}/.test(value) ? value.slice(0, 7) : "");
 
 function AdminProductsContent() {
 	const searchParams = useSearchParams();
@@ -26,23 +50,13 @@ function AdminProductsContent() {
 		totalPages: 1,
 		totalCount: 0,
 	});
-	const [formData, setFormData] = useState({
-		name: "",
-		brand: "",
-		manufacturer: "",
-		pack_size: "",
-		mrp: "",
-		wholesale_price: "",
-		min_order_qty: "1",
-		sku: "",
-		hsn_code: "",
-		description: "",
-		images: "",
-		categories: "",
-		stock: "",
-		manufacturing_date: "",
-		expiry_date: "",
-	});
+	const [formData, setFormData] = useState(EMPTY_FORM);
+	// Saving: the button is disabled so a second click can't add the product twice.
+	const [saving, setSaving] = useState(false);
+	const savingRef = useRef(false);
+	/** Name of the existing product that already uses the typed name, if any. */
+	const [nameTaken, setNameTaken] = useState<string | null>(null);
+	const editingId = editingProduct?.id;
 
 	const currentPage = Number(searchParams.get("page")) || 1;
 	const currentPageSize = Number(searchParams.get("pageSize")) || 20;
@@ -85,41 +99,50 @@ function AdminProductsContent() {
 		fetchProducts();
 	}, [fetchProducts]);
 
+	// While the name is typed, check whether a product already uses it (the server checks again on save).
+	useEffect(() => {
+		if (!showModal) return;
+		const name = formData.name.trim();
+		const ctrl = new AbortController();
+		const timer = setTimeout(async () => {
+			if (!name) {
+				setNameTaken(null);
+				return;
+			}
+			try {
+				const params = new URLSearchParams({ checkName: name });
+				if (editingId) params.set("excludeId", editingId);
+				const res = await fetch(`/api/admin/products?${params.toString()}`, { signal: ctrl.signal });
+				if (res.ok) {
+					const data = await res.json();
+					setNameTaken(data.exists ? data.name : null);
+				}
+			} catch {
+				// Cancelled by the next keystroke, or offline: saving checks again.
+			}
+		}, 350);
+		return () => {
+			clearTimeout(timer);
+			ctrl.abort();
+		};
+	}, [formData.name, editingId, showModal]);
+
+	const expiryBeforeMfg = !!(formData.manufacturing_date && formData.expiry_date && formData.expiry_date < formData.manufacturing_date);
+
 	// Search handled by SearchBar component
 
 	function openCreateModal() {
 		setEditingProduct(null);
 		setUploadedImages([]);
-		setFormData({
-			name: "",
-			brand: "",
-			manufacturer: "",
-			pack_size: "",
-			mrp: "",
-			wholesale_price: "",
-			min_order_qty: "1",
-			sku: "",
-			hsn_code: "",
-			description: "",
-			images: "",
-			categories: "",
-			stock: "",
-			manufacturing_date: "",
-			expiry_date: "",
-		});
+		setNameTaken(null);
+		setFormData(EMPTY_FORM);
 		setShowModal(true);
 	}
 
 	function openEditModal(product: Product) {
 		setEditingProduct(product);
 		setUploadedImages(product.images || []);
-		// Format dates for date input (YYYY-MM-DD)
-		const formatDateForInput = (dateStr?: string) => {
-			if (!dateStr) return "";
-			const date = new Date(dateStr);
-			if (isNaN(date.getTime())) return "";
-			return date.toISOString().split("T")[0];
-		};
+		setNameTaken(null);
 		setFormData({
 			name: product.name,
 			brand: product.brand,
@@ -128,14 +151,14 @@ function AdminProductsContent() {
 			mrp: product.mrp.toString(),
 			wholesale_price: product.wholesale_price.toString(),
 			min_order_qty: product.min_order_qty.toString(),
-			sku: product.sku,
-			hsn_code: product.hsn_code,
+			licence_no: product.licence_no ?? "",
+			batch_no: product.batch_no ?? "",
 			description: product.description,
 			images: product.images.join(", "),
 			categories: product.categories.join(", "),
 			stock: product.stock.toString(),
-			manufacturing_date: formatDateForInput(product.manufacturing_date),
-			expiry_date: formatDateForInput(product.expiry_date),
+			manufacturing_date: toMonth(product.manufacturing_date),
+			expiry_date: toMonth(product.expiry_date),
 		});
 		setShowModal(true);
 	}
@@ -183,6 +206,17 @@ function AdminProductsContent() {
 
 	async function handleSubmit(e: React.FormEvent) {
 		e.preventDefault();
+		if (savingRef.current) return; // already saving: ignore the second click
+		if (nameTaken) {
+			notify(`"${nameTaken}" is already in your products.`);
+			return;
+		}
+		if (expiryBeforeMfg) {
+			notify("Expiry can't be before the manufacturing month.");
+			return;
+		}
+		savingRef.current = true;
+		setSaving(true);
 		try {
 			// Combine uploaded images with manually entered images
 			const manualImages = formData.images.split(",").map((s) => s.trim()).filter(Boolean);
@@ -196,8 +230,9 @@ function AdminProductsContent() {
 				stock: Number(formData.stock),
 				images: allImages,
 				categories: formData.categories.split(",").map((s) => s.trim()).filter(Boolean),
-				manufacturing_date: formData.manufacturing_date || undefined,
-				expiry_date: formData.expiry_date || undefined,
+				// "" clears a date when editing.
+				manufacturing_date: formData.manufacturing_date,
+				expiry_date: formData.expiry_date,
 			};
 
 			let res;
@@ -220,11 +255,14 @@ function AdminProductsContent() {
 				setShowModal(false);
 				fetchProducts();
 			} else {
-				const error = await res.json();
+				const error = await res.json().catch(() => ({}));
 				notify(error.error || "Failed to save product");
 			}
 		} catch {
 			notify("Error saving product");
+		} finally {
+			savingRef.current = false;
+			setSaving(false);
 		}
 	}
 
@@ -402,9 +440,16 @@ function AdminProductsContent() {
 										type="text"
 										value={formData.name}
 										onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-										className="w-full rounded-lg border-2 border-border-light bg-white px-4 py-3 text-darktext transition-all duration-200 focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring"
+										className={`w-full rounded-lg border-2 bg-white px-4 py-3 text-darktext transition-all duration-200 focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring ${nameTaken ? "border-red-400" : "border-border-light"}`}
+										aria-invalid={!!nameTaken}
+										aria-describedby={nameTaken ? "product-name-taken" : undefined}
 										required
 									/>
+									{nameTaken && (
+										<p id="product-name-taken" role="alert" className="text-sm text-red-600">
+											&ldquo;{nameTaken}&rdquo; is already in your products. Edit that product instead of adding it again.
+										</p>
+									)}
 								</div>
 								<div className="space-y-2">
 									<label className="block text-sm font-semibold text-darktext">
@@ -446,26 +491,34 @@ function AdminProductsContent() {
 
 							<div className="grid gap-5 sm:grid-cols-2">
 								<div className="space-y-2">
-									<label className="block text-sm font-semibold text-darktext">
-										Manufacturing Date
+									<label htmlFor="mfg-month" className="block text-sm font-semibold text-darktext">
+										Manufacturing Date <span className="font-normal text-muted">(MM/YYYY)</span>
 									</label>
-									<input
-										type="date"
+									<MonthYearInput
+										id="mfg-month"
+										label="Manufacturing date"
 										value={formData.manufacturing_date}
-										onChange={(e) => setFormData({ ...formData, manufacturing_date: e.target.value })}
-										className="w-full rounded-lg border-2 border-border-light bg-white px-4 py-3 text-darktext transition-all duration-200 focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring"
+										onChange={(manufacturing_date) => setFormData((f) => ({ ...f, manufacturing_date }))}
+										years={{ from: -10, to: 0 }}
 									/>
 								</div>
 								<div className="space-y-2">
-									<label className="block text-sm font-semibold text-darktext">
-										Expiry Date
+									<label htmlFor="exp-month" className="block text-sm font-semibold text-darktext">
+										Expiry Date <span className="font-normal text-muted">(MM/YYYY)</span>
 									</label>
-									<input
-										type="date"
+									<MonthYearInput
+										id="exp-month"
+										label="Expiry date"
 										value={formData.expiry_date}
-										onChange={(e) => setFormData({ ...formData, expiry_date: e.target.value })}
-										className="w-full rounded-lg border-2 border-border-light bg-white px-4 py-3 text-darktext transition-all duration-200 focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring"
+										onChange={(expiry_date) => setFormData((f) => ({ ...f, expiry_date }))}
+										years={{ from: -5, to: 10 }}
+										invalid={expiryBeforeMfg}
 									/>
+									{expiryBeforeMfg && (
+										<p role="alert" className="text-sm text-red-600">
+											Expiry can&rsquo;t be before the manufacturing month.
+										</p>
+									)}
 								</div>
 							</div>
 
@@ -512,27 +565,27 @@ function AdminProductsContent() {
 
 							<div className="grid gap-5 sm:grid-cols-2">
 								<div className="space-y-2">
-									<label className="block text-sm font-semibold text-darktext">SKU</label>
+									<label className="block text-sm font-semibold text-darktext">Lic. No.</label>
 									<input
 										type="text"
-										value={formData.sku}
-										onChange={(e) => setFormData({ ...formData, sku: e.target.value })}
+										value={formData.licence_no}
+										onChange={(e) => setFormData({ ...formData, licence_no: e.target.value })}
 										className="w-full rounded-lg border-2 border-border-light bg-white px-4 py-3 text-darktext transition-all duration-200 focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring"
 									/>
 								</div>
 								<div className="space-y-2">
-									<label className="block text-sm font-semibold text-darktext">HSN Code</label>
+									<label className="block text-sm font-semibold text-darktext">Batch No.</label>
 									<input
 										type="text"
-										value={formData.hsn_code}
-										onChange={(e) => setFormData({ ...formData, hsn_code: e.target.value })}
+										value={formData.batch_no}
+										onChange={(e) => setFormData({ ...formData, batch_no: e.target.value })}
 										className="w-full rounded-lg border-2 border-border-light bg-white px-4 py-3 text-darktext transition-all duration-200 focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring"
 									/>
 								</div>
 							</div>
 
 							<div className="space-y-2">
-								<label className="block text-sm font-semibold text-darktext">Description</label>
+								<label className="block text-sm font-semibold text-darktext">Description (Composition)</label>
 								<textarea
 									value={formData.description}
 									onChange={(e) => setFormData({ ...formData, description: e.target.value })}
@@ -624,8 +677,8 @@ function AdminProductsContent() {
 							</div>
 
 							<div className="flex gap-3 pt-4">
-								<button type="submit" className="btn btn-primary flex-1">
-									{editingProduct ? "Update Product" : "Create Product"}
+								<button type="submit" className="btn btn-primary flex-1 disabled:cursor-not-allowed disabled:opacity-60" disabled={saving || uploading || !!nameTaken || expiryBeforeMfg}>
+									{saving ? "Saving…" : editingProduct ? "Update Product" : "Create Product"}
 								</button>
 								<button
 									type="button"

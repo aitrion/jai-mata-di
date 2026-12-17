@@ -116,6 +116,23 @@ export async function getProductById(id: string): Promise<Product | null> {
 	return doc ? productFromDoc(doc) : null;
 }
 
+/**
+ * A product already using this name, ignoring upper/lower case and extra spaces
+ * ("Cufriv-BR 100ml" matches "cufriv-br  100ml"). `excludeId` skips the product being edited.
+ */
+export async function findProductByName(name: string, excludeId?: string): Promise<Pick<Product, "id" | "name"> | null> {
+	const words = name.trim().split(/\s+/).filter(Boolean);
+	if (words.length === 0) return null;
+	const db = await getDb();
+	const filter: Document = { name: { $regex: `^\\s*${words.map(escapeRegex).join("\\s+")}\\s*$`, $options: "i" } };
+	if (excludeId && ObjectId.isValid(excludeId)) filter._id = { $ne: new ObjectId(excludeId) };
+	const doc = await db.collection<ProductDocument>("products").findOne(filter, { projection: { name: 1 } });
+	return doc ? { id: doc._id.toString(), name: doc.name } : null;
+}
+
+/** Message shown when a product with the same name is already in the catalogue. */
+export const duplicateNameError = (name: string) => `"${name}" is already in your products. Edit that product instead of adding it again.`;
+
 export async function createProduct(product: Omit<Product, "id" | "createdAt" | "updatedAt">): Promise<Product> {
 	const db = await getDb();
 	const collection = db.collection<ProductDocument>("products");
@@ -139,14 +156,17 @@ export async function updateProduct(id: string, updates: Partial<Omit<Product, "
 		return null;
 	}
 
-	const updateDoc: Document = {
-		...updates,
-		updatedAt: new Date().toISOString(),
-	};
+	// A field set to undefined (e.g. a cleared expiry date) is removed, not stored as null.
+	const updateDoc: Document = { updatedAt: new Date().toISOString() };
+	const unset: Document = {};
+	for (const [key, value] of Object.entries(updates)) {
+		if (value === undefined) unset[key] = "";
+		else updateDoc[key] = value;
+	}
 
 	const result = await collection.findOneAndUpdate(
 		{ _id: new ObjectId(id) },
-		{ $set: updateDoc },
+		Object.keys(unset).length ? { $set: updateDoc, $unset: unset } : { $set: updateDoc },
 		{ returnDocument: "after" }
 	);
 

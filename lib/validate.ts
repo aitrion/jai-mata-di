@@ -45,4 +45,15 @@ export function num(v: unknown, { min = 0, max = 1e9, integer = false }: { min?:
 	return n;
 }
 
+/**
+ * A month as "YYYY-MM" (a full date such as "2026-12-14" keeps its month); "" when not given;
+ * null when given but not a month.
+ */
+export function month(v: unknown): string | null {
+	if (v === undefined || v === null || v === "") return "";
+	if (typeof v !== "string") return null;
+	const m = /^(\d{4})-(0[1-9]|1[0-2])(?:-\d{2})?$/.exec(v.trim());
+	return m ? `${m[1]}-${m[2]}` : null;
+}
+
 export const bad = (error: string, status = 400) => Response.json({ error }, { status });

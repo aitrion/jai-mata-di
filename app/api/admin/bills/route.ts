@@ -5,6 +5,7 @@ import { getOrderById } from "@/lib/db/orders";
 import { NextRequest, NextResponse } from "next/server";
 import { resolveBillShopId } from "@/lib/db/shops";
 import { computeTotals, sanitizeDiscount, sanitizeGstRate, sanitizeLines } from "@/lib/billing";
+import { getBusinessProfile } from "@/lib/db/settings";
 
 export async function GET(req: NextRequest) {
 	try {
@@ -99,6 +100,8 @@ export async function POST(req: NextRequest) {
 			createdBy: userId || undefined,
 			shopId: orderShopId ?? (await resolveBillShopId(body.shopId, customerPhone)) ?? undefined,
 			...(orderId ? { orderId } : {}),
+			// A copy of the business details as they are today: changing Settings later won't change this bill.
+			seller: await getBusinessProfile(),
 		});
 
 		return NextResponse.json(newBill, { status: 201 });

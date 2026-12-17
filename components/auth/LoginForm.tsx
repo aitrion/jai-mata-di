@@ -8,12 +8,15 @@ import { T } from "@/components/i18n/T";
 import { tr, useLang } from "@/lib/i18n-client";
 
 interface LoginFormProps {
-	/** Callback when forgot password is clicked (with the typed email when the account has no password yet) */
+	/** Callback when forgot password is clicked (with the typed email, if an email was typed) */
 	onForgotPassword: (email?: string) => void;
 }
 
+/** Only an email is passed on to "Forgot password" (codes go by email; a phone number isn't one). */
+const emailOnly = (typed: string) => (typed.includes("@") ? typed.trim() : undefined);
+
 /**
- * Login form component
+ * Login form: email or phone number, and password. The same form for the admin and for shops.
  */
 export default function LoginForm({ onForgotPassword }: LoginFormProps) {
 	const { notify } = useToast();
@@ -26,7 +29,7 @@ export default function LoginForm({ onForgotPassword }: LoginFormProps) {
 		e.preventDefault();
 		if (status !== "idle") return; // a second tap while waiting would log in twice
 		const form = new FormData(e.currentTarget);
-		const email = String(form.get("email") || "");
+		const identifier = String(form.get("identifier") || "").trim();
 		const password = String(form.get("password") || "");
 
 		setStatus("signing-in");
@@ -34,7 +37,7 @@ export default function LoginForm({ onForgotPassword }: LoginFormProps) {
 			const res = await fetch("/api/auth/login", {
 				method: "POST",
 				headers: { "content-type": "application/json" },
-				body: JSON.stringify({ email, password }),
+				body: JSON.stringify({ identifier, password }),
 			});
 
 			if (res.ok) {
@@ -55,10 +58,14 @@ export default function LoginForm({ onForgotPassword }: LoginFormProps) {
 							"आपकी दुकान का अकाउंट तैयार है। अपना पासवर्ड सेट करें: हम आपको ईमेल पर कोड भेजेंगे।",
 						),
 					);
-					onForgotPassword(email.trim());
+					onForgotPassword(emailOnly(identifier));
 					return;
 				}
-				notify(error?.error || tr(lang, "Invalid credentials", "ईमेल या पासवर्ड ग़लत है"));
+				notify(
+					res.status === 401 || !error?.error
+						? tr(lang, "Wrong email/phone number or password", "ईमेल/फ़ोन नंबर या पासवर्ड ग़लत है")
+						: error.error,
+				);
 			}
 		} catch {
 			notify(tr(lang, "Error logging in", "लॉग इन करने में गड़बड़ हो गई"));
@@ -71,13 +78,17 @@ export default function LoginForm({ onForgotPassword }: LoginFormProps) {
 	return (
 		<form className="space-y-4 sm:space-y-5" onSubmit={handleSubmit}>
 			<div className="space-y-2">
-				<label className="block text-sm font-semibold text-darktext">
-					<T en="Email Address" hi="ईमेल" />
+				<label htmlFor="login-identifier" className="block text-sm font-semibold text-darktext">
+					<T en="Email or Phone Number" hi="ईमेल या फ़ोन नंबर" />
 				</label>
 				<input
-					name="email"
-					type="email"
-					placeholder={tr(lang, "Enter your email", "अपना ईमेल डालें")}
+					id="login-identifier"
+					name="identifier"
+					type="text"
+					autoComplete="username"
+					autoCapitalize="none"
+					spellCheck={false}
+					placeholder={tr(lang, "Email or 10-digit phone number", "ईमेल या 10 अंकों का फ़ोन नंबर")}
 					className="w-full rounded-lg border border-border-light bg-white px-4 py-3 text-sm sm:text-base text-darktext transition-all duration-200 focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring placeholder:text-muted"
 					required
 				/>
@@ -100,7 +111,7 @@ export default function LoginForm({ onForgotPassword }: LoginFormProps) {
 				</button>
 				<button
 					type="button"
-					onClick={(e) => onForgotPassword(String(new FormData(e.currentTarget.form ?? undefined).get("email") ?? "").trim())}
+					onClick={(e) => onForgotPassword(emailOnly(String(new FormData(e.currentTarget.form ?? undefined).get("identifier") ?? "")))}
 					className="text-xs sm:text-sm text-primary hover:underline text-center sm:text-right"
 				>
 					<T en="Forgot Password?" hi="पासवर्ड भूल गए?" />

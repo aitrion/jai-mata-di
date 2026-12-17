@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { listProducts, createProduct, getStockStats, type ProductQuery } from "@/lib/db/products";
+import { listProducts, createProduct, getStockStats, findProductByName, duplicateNameError, type ProductQuery } from "@/lib/db/products";
 import { STOCK_FILTERS, type StockFilter } from "@/lib/stock";
 import { requireAdmin } from "../_guard";
 import { Product } from "@/lib/types";
-import { num, str } from "@/lib/validate";
+import { month, num, str } from "@/lib/validate";
 
 const SORTS = ["relevance", "price_asc", "price_desc", "newest"] as const;
 
@@ -14,6 +14,12 @@ export async function GET(req: NextRequest) {
 	const { searchParams } = new URL(req.url);
 	// ?stats=1: just the Inventory counts (total, low, out, value), worked out in the database.
 	if (searchParams.get("stats") === "1") return Response.json(await getStockStats());
+	// ?checkName=…: is this name already used? (the product form asks while the name is typed)
+	const checkName = searchParams.get("checkName");
+	if (checkName !== null) {
+		const match = await findProductByName(checkName, searchParams.get("excludeId") || undefined);
+		return Response.json({ exists: !!match, name: match?.name ?? null });
+	}
 	const page = Number(searchParams.get("page") || "1");
 		const pageSize = Math.min(Math.max(Number(searchParams.get("pageSize")) || 50, 1), 10000);
 	const search = searchParams.get("search") || undefined;
@@ -54,12 +60,12 @@ export async function POST(req: NextRequest) {
 			min_order_qty,
 			sku,
 			hsn_code,
+			licence_no,
+			batch_no,
 			description,
 			images,
 			categories,
 			stock,
-			manufacturing_date,
-			expiry_date,
 		} = body;
 
 		// Validate: required text, real non-negative numbers, wholesale price not above MRP.
@@ -76,6 +82,15 @@ export async function POST(req: NextRequest) {
 		if (moqN === null) return NextResponse.json({ error: "Minimum order quantity must be a whole number of 1 or more." }, { status: 400 });
 		if (priceN > mrpN) return NextResponse.json({ error: "Wholesale price can't be more than MRP." }, { status: 400 });
 
+		const mfg = month(body.manufacturing_date);
+		const exp = month(body.expiry_date);
+		if (mfg === null || exp === null) return NextResponse.json({ error: "Manufacturing and expiry dates must be a month and year (MM/YYYY)." }, { status: 400 });
+		if (mfg && exp && exp < mfg) return NextResponse.json({ error: "Expiry can't be before the manufacturing month." }, { status: 400 });
+
+		// One product per name: also stops a second copy when Save is pressed twice.
+		const taken = await findProductByName(nameS);
+		if (taken) return NextResponse.json({ error: duplicateNameError(taken.name) }, { status: 409 });
+
 		const product: Omit<Product, "id" | "createdAt" | "updatedAt"> = {
 			name: nameS,
 			brand: brandS,
@@ -86,12 +101,14 @@ export async function POST(req: NextRequest) {
 			min_order_qty: moqN,
 			sku: String(sku ?? "").trim(),
 			hsn_code: String(hsn_code ?? "").trim(),
+			licence_no: String(licence_no ?? "").trim(),
+			batch_no: String(batch_no ?? "").trim(),
 			description: String(description ?? ""),
 			images: Array.isArray(images) ? images.filter((i: unknown) => typeof i === "string") : [],
 			categories: Array.isArray(categories) ? categories.filter((c: unknown) => typeof c === "string" && c.trim()).map((c: string) => c.trim()) : [],
 			stock: stockN,
-			manufacturing_date: manufacturing_date ? String(manufacturing_date) : undefined,
-			expiry_date: expiry_date ? String(expiry_date) : undefined,
+			manufacturing_date: mfg || undefined,
+			expiry_date: exp || undefined,
 		};
 
 		const newProduct = await createProduct(product);
@@ -101,5 +118,3 @@ export async function POST(req: NextRequest) {
 		return NextResponse.json({ error: "Failed to create product" }, { status: 500 });
 	}
 }
-
-

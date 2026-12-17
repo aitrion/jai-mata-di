@@ -1,3 +1,4 @@
+import type { BusinessProfile } from "../business";
 import { ObjectId, type ClientSession, type Db, type Document } from "mongodb";
 import { getDb, getMongoClient } from "./mongodb";
 import { anyTermPattern } from "../utils/regex";
@@ -40,6 +41,8 @@ export type Bill = {
 	/** The customer order this bill was made from (so the khata doesn't count it twice). */
 	orderId?: string;
 	stockApplied?: boolean;
+	/** The seller details as they were when the bill was made (older bills have none). */
+	seller?: BusinessProfile;
 };
 
 interface BillDocument extends Omit<Bill, "id"> {
