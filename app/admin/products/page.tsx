@@ -11,6 +11,7 @@ import PageHeader from "@/components/admin/PageHeader";
 import SearchBar from "@/components/admin/SearchBar";
 import PaginationInfo from "@/components/admin/PaginationInfo";
 import PageSizeSelector from "@/components/admin/PageSizeSelector";
+import { CardDetail, MobileCard, MobileList, cardAction, cardActionDanger } from "@/components/admin/MobileList";
 
 const EMPTY_FORM = {
 	name: "",
@@ -31,6 +32,12 @@ const EMPTY_FORM = {
 	/** "YYYY-MM" */
 	expiry_date: "",
 };
+
+/** "2026-12" (or an older "2026-12-14") → "12/2026"; anything else → "". */
+const monthLabel = (value?: string) => (value && /^\d{4}-\d{2}/.test(value) ? `${value.slice(5, 7)}/${value.slice(0, 4)}` : "");
+
+const stockPill = (stock: number) =>
+	`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${stock > 50 ? "bg-green-100 text-green-800" : stock > 10 ? "bg-yellow-100 text-yellow-800" : "bg-red-100 text-red-800"}`;
 
 /** "2026-12" or an older full date "2026-12-14" → "2026-12"; anything else → "". */
 const toMonth = (value?: string) => (value && /^\d{4}-\d{2}/.test(value) ? value.slice(0, 7) : "");
@@ -339,7 +346,38 @@ function AdminProductsContent() {
 						/>
 						<PageSizeSelector currentPageSize={currentPageSize} />
 					</div>
-				<div className="card overflow-hidden p-0">
+				{/* Phones: one card per product, so Edit and Delete are always visible. */}
+				<MobileList label="Product list">
+					{products.map((p) => (
+						<MobileCard
+							key={p.id}
+							title={p.name}
+							subtitle={[p.brand, p.pack_size].filter(Boolean).join(" · ")}
+							badge={<span className={stockPill(p.stock)}>{p.stock} in stock</span>}
+							actions={
+								<>
+									<button type="button" onClick={() => openEditModal(p)} className={`${cardAction} flex-1`}>
+										Edit
+										<span className="sr-only"> {p.name}</span>
+									</button>
+									<button type="button" onClick={() => handleDelete(p.id)} className={cardActionDanger}>
+										Delete
+										<span className="sr-only"> {p.name}</span>
+									</button>
+								</>
+							}
+						>
+							<CardDetail label="MRP">₹{p.mrp.toFixed(2)}</CardDetail>
+							<CardDetail label="Wholesale">
+								<span className="text-primary">₹{p.wholesale_price.toFixed(2)}</span>
+							</CardDetail>
+							{p.batch_no && <CardDetail label="Batch No.">{p.batch_no}</CardDetail>}
+							{monthLabel(p.expiry_date) && <CardDetail label="Expiry">{monthLabel(p.expiry_date)}</CardDetail>}
+						</MobileCard>
+					))}
+				</MobileList>
+				{/* Tablets and laptops: the table. */}
+				<div className="card hidden overflow-hidden p-0 md:block">
 					<div className="overflow-x-auto">
 						<table className="w-full table-auto" role="table" aria-label="Product list">
 							<thead className="bg-surface-2">
@@ -360,7 +398,7 @@ function AdminProductsContent() {
 										<td className="px-6 py-4">₹{p.mrp.toFixed(2)}</td>
 										<td className="px-6 py-4 font-semibold text-primary">₹{p.wholesale_price.toFixed(2)}</td>
 										<td className="px-6 py-4">
-											<span className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${p.stock > 50 ? "bg-green-100 text-green-800" : p.stock > 10 ? "bg-yellow-100 text-yellow-800" : "bg-red-100 text-red-800"}`}>
+											<span className={stockPill(p.stock)}>
 												{p.stock}
 											</span>
 										</td>
